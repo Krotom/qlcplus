@@ -22,7 +22,7 @@ jobs:
     outputs:
       version: ${{ steps.v.outputs.version }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - id: v
         run: |
           VERSION="$(tr -d ' \r\n' < modern-ui/VERSION)"
@@ -57,7 +57,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout (with the history, for the release notes)
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
