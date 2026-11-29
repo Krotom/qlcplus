@@ -3,7 +3,7 @@
 What changed in this fork of QLC+ (the modern UI and the patched QLC+ 5). Releases are tagged `v5.4.0-modern.N`
 and are found in the application itself: Actions → Check for updates.
 
-## Unreleased
+## 5.4.0-modern.2
 
 ### Added
 * **Keyboard shortcuts** dialog (`F1`, Actions menu, command palette) listing every key in one place.
