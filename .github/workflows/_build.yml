@@ -68,7 +68,7 @@ jobs:
           modules: "qt3d qtimageformats qtmultimedia qtserialport qtwebsockets"
 
       - name: Install python-lxml (fixtures tool)
-        run: pip install lxml
+        run: python3 -m pip install lxml || python3 -m pip install --break-system-packages lxml || sudo apt-get install -y python3-lxml
 
       - name: Setup ccache
         uses: hendrikmuhs/ccache-action@v1.2.23

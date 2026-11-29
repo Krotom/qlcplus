@@ -39,6 +39,7 @@ public:
 private slots:
     void nextScreen();
     void nextFile();
+    void nextCheck();
 
 private:
     void audit(QQuickItem *item, const QRectF &window, int depth);
@@ -47,6 +48,8 @@ private:
     QQuickView *m_view;
     QStringList m_files;
     int m_step;
+    QStringList m_checks;
+    int m_checkIdx = 0;
 };
 
 #endif

@@ -1,0 +1,36 @@
+# Behaviour checks for qml-selftest.sh (format: see SelfTest::nextCheck in qmlui/selftest.cpp)
+# Wrong behaviour that prints no error: values that do not come back, state that does not follow.
+
+# ---- blackout follows the engine, both ways
+do | ioManager.blackout = false
+wait 150
+blackout off after release | ioManager.blackout | false
+do | ioManager.blackout = true
+wait 150
+blackout on | ioManager.blackout | true
+do | ioManager.blackout = false
+wait 150
+blackout released | ioManager.blackout | false
+
+# ---- Grand Master: percent in, same percent out (the engine keeps 0-255)
+do | ioManager.grandMasterPercent = 100
+gm at full | ioManager.grandMasterPercent | 100
+gm roundtrip | [0,1,2,10,25,33,50,67,75,99,100].filter(function(p) { ioManager.grandMasterPercent = p; return ioManager.grandMasterPercent !== p }) | []
+gm clamps above | (ioManager.grandMasterPercent = 500, ioManager.grandMasterPercent) | 100
+gm clamps below | (ioManager.grandMasterPercent = -20, ioManager.grandMasterPercent) | 0
+do | ioManager.grandMasterPercent = 100
+
+# ---- keypad: garbage is refused, the history keeps what was run, newest first
+garbage refused | simpleDesk.sendKeypadCommand("zz ### ??") | false
+garbage is an error | simpleDesk.keypadFeedbackError | true
+garbage not in history | simpleDesk.commandHistory.indexOf("zz ### ??") | -1
+empty refused | simpleDesk.sendKeypadCommand("") | false
+history is a list | typeof simpleDesk.commandHistory.length | "number"
+history is capped | simpleDesk.commandHistory.length <= 10 | true
+
+# ---- the main view and its helpers exist
+shortcuts opener | typeof openShortcuts | "function"
+screen cycler | typeof cycleScreen | "function"
+version known | updateChecker.currentVersion.length > 0 | true
+no function running at start | qlcplus.runningFunctionsCount | 0
+stop all is safe | (qlcplus.stopAllFunctions(), qlcplus.runningFunctionsCount) | 0

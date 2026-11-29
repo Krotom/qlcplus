@@ -28,6 +28,7 @@
 #include <QMutex>
 #include <QTimer>
 #include <QSet>
+#include <QQmlExpression>
 #include <QTextStream>
 
 #include "selftest.h"
@@ -92,6 +93,13 @@ void SelfTest::start()
     }
     s_current = "screens";
     qInfo() << "SELFTEST files:" << m_files.count();
+    const QString checksFile = qEnvironmentVariable("QLCPLUS_SELFTEST_CHECKS");
+    if (checksFile.isEmpty() == false)
+    {
+        QFile cf(checksFile);
+        if (cf.open(QIODevice::ReadOnly))
+            m_checks = QString::fromUtf8(cf.readAll()).split('\n');
+    }
     QTimer::singleShot(2500, this, &SelfTest::nextScreen);
 }
 
@@ -188,8 +196,9 @@ void SelfTest::nextScreen()
         QTimer::singleShot(900, this, &SelfTest::nextScreen);
         return;
     }
-    m_step = 0;
-    QTimer::singleShot(100, this, &SelfTest::nextFile);
+    // behaviour checks next, then every file
+    m_checkIdx = 0;
+    QTimer::singleShot(100, this, &SelfTest::nextCheck);
 }
 
 void SelfTest::nextFile()
@@ -242,4 +251,51 @@ void SelfTest::nextFile()
         delete comp;
         QTimer::singleShot(10, this, &SelfTest::nextFile);
     });
+}
+
+/* Behaviour checks: QLCPLUS_SELFTEST_CHECKS=<file>, one check per line:
+ *   name | javascript expression | expected result as JSON      (the expression is evaluated in the context of the interface,
+ *                                                                with qlcplus, ioManager, simpleDesk ... and the functions of the main view)
+ *   do | javascript statement                                     (run, nothing compared)
+ *   wait <ms>                                                     (let the engine run)
+ * A line starting with # is a comment. A wrong result is reported as an error. */
+void SelfTest::nextCheck()
+{
+    while (m_checkIdx < m_checks.count())
+    {
+        const QString line = m_checks.at(m_checkIdx++).trimmed();
+        if (line.isEmpty() || line.startsWith('#'))
+            continue;
+
+        if (line.startsWith("wait "))
+        {
+            QTimer::singleShot(line.mid(5).toInt(), this, &SelfTest::nextCheck);
+            return;
+        }
+
+        const QStringList parts = line.split('|');
+        const QString name = parts.value(0).trimmed();
+        const QString expr = parts.value(1).trimmed();
+        const QString expected = parts.mid(2).join('|').trimmed();
+        s_current = "check";
+
+        QQmlExpression e(m_view->rootContext(), m_view->rootObject(),
+                         expected.isEmpty() ? expr : "JSON.stringify((function() { return (" + expr + ") })())");
+        const QVariant result = e.evaluate();
+        if (e.hasError())
+        {
+            qCritical().noquote() << "CHECK FAIL" << name << ": error" << e.error().toString();
+            continue;
+        }
+        if (expected.isEmpty())
+            continue;
+
+        if (result.toString() == expected)
+            qInfo().noquote() << "CHECK PASS" << name;
+        else
+            qCritical().noquote() << "CHECK FAIL" << name << ": got" << result.toString() << "expected" << expected;
+    }
+
+    m_step = 0;
+    QTimer::singleShot(100, this, &SelfTest::nextFile);
 }
