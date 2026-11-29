@@ -35,18 +35,18 @@ Need (Join-Path $AppDir 'Web\webaccess-v5.html') 'The stock web files (Web\webac
 Need (Join-Path $UiDir 'index.html') 'The modern web interface (index.html)'
 Need $Project 'The example project'
 
-$makensis = $null
-if ($MakeNsis -and (Test-Path $MakeNsis)) { $makensis = $MakeNsis }
+$nsisExe = $null
+if ($MakeNsis -and (Test-Path $MakeNsis)) { $nsisExe = $MakeNsis }
 # the official NSIS installation first, then whatever is on the PATH (w64devkit has one too)
-if (-not $makensis) {
+if (-not $nsisExe) {
   foreach ($p in 'C:\Program Files (x86)\NSIS\makensis.exe', 'C:\Program Files\NSIS\makensis.exe') {
-    if (Test-Path $p) { $makensis = $p; break }
+    if (Test-Path $p) { $nsisExe = $p; break }
   }
 }
-if (-not $makensis) { $makensis = (Get-Command makensis -ErrorAction SilentlyContinue).Source }
-if (-not $makensis) { $makensis = 'C:\w64devkit\bin\makensis.exe' }
-if (-not (Test-Path $makensis)) { $makensis = $null }
-if (-not $makensis) { throw 'makensis (NSIS) was not found' }
+if (-not $nsisExe) { $nsisExe = (Get-Command makensis -ErrorAction SilentlyContinue).Source }
+if (-not $nsisExe) { $nsisExe = 'C:\w64devkit\bin\makensis.exe' }
+if (-not (Test-Path $nsisExe)) { $nsisExe = $null }
+if (-not $nsisExe) { throw 'makensis (NSIS) was not found' }
 
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $OutDir = (Resolve-Path $OutDir).Path
@@ -116,7 +116,7 @@ $nsiArgs = @('/V2', "/DSTAGE=$appStage", "/DEXAMPLES=$exStage", "/DUNINSTITEMS=$
 if (Test-Path $IconFile) { $nsiArgs += "/DICON=$IconFile" }
 $nsiArgs += (Join-Path $PSScriptRoot 'qlcplus-modern.nsi')
 Push-Location $PSScriptRoot
-try { & $makensis @nsiArgs } finally { Pop-Location }
+try { & $nsisExe @nsiArgs } finally { Pop-Location }
 if ($LASTEXITCODE -ne 0) { throw "makensis failed ($LASTEXITCODE)" }
 
 $results = @($setup)
