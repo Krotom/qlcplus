@@ -1,0 +1,25 @@
+/* Simple Desk: one flat strip per DMX channel */
+.sd-pager { display: inline-flex; align-items: center; gap: 4px; }
+.sd-page-label { min-width: 84px; text-align: center; font-family: var(--mono); font-size: 13px; color: var(--dim); }
+
+.sd-stage { position: absolute; inset: 0; display: flex; gap: 6px; padding: 12px; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; }
+.sd-ch {
+  flex: 1 0 58px; max-width: 110px; min-width: 58px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px;
+  background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--line-strong); border-radius: var(--radius-lg);
+}
+.sd-ch.is-active { border-top-color: var(--live); }
+.sd-top { width: 28px; height: 28px; flex: none; border-radius: var(--radius); display: grid; place-items: center; color: var(--dim); background: var(--raised); border: 1px solid var(--line); }
+.sd-top.is-color { border-color: var(--line-strong); }
+.sd-top.is-empty { opacity: 0.4; }
+.sd-value { font-family: var(--mono); font-weight: 600; font-size: 14px; min-height: 1.5em; min-width: 2.6em; text-align: center; color: var(--dim); line-height: 1.5; }
+.sd-ch.is-active .sd-value { color: var(--live); }
+.sd-fader { flex: 1; min-height: 60px; width: 100%; display: grid; place-items: center; }
+.sd-fader .fader { height: 100%; }
+.sd-num { font-weight: 700; font-size: 13px; color: var(--dim); }
+.sd-reset { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: var(--radius); border: 1px solid var(--line); background: var(--raised); color: var(--faint); }
+.sd-reset:hover { color: var(--cut); border-color: var(--cut); }
+.sd-ch.is-active .sd-reset { color: var(--dim); }
+
+@media (max-width: 720px) {
+  .sd-stage { padding: 8px; gap: 5px; }
+}

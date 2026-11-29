@@ -1,0 +1,66 @@
+/* QLC+ Modern UI - design tokens. Source of truth: DESIGN.md ("Pro console, dark"). Dark is the default, light is optional. */
+
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg: #0c0e11;
+  --panel: #13171c;
+  --raised: #1b2027;
+  --hover: #242b34;
+  --line: #2a313b;
+  --line-strong: #3a4450;
+
+  /* text */
+  --text: #e8ecf1;
+  --dim: #8e98a6;
+  --faint: #5b6572;
+
+  /* state colours */
+  --accent: #3ea6ff;
+  --accent-press: #1f6fbf;
+  --live: #2fd68b;
+  --solo: #ffb020;
+  --cut: #ff4d5e;
+  --on-fill: #07090b;
+
+  /* derived tints (never used as the only cue) */
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --live-soft: color-mix(in srgb, var(--live) 14%, transparent);
+  --solo-soft: color-mix(in srgb, var(--solo) 16%, transparent);
+  --cut-soft: color-mix(in srgb, var(--cut) 16%, transparent);
+  --scrim: rgba(4, 6, 8, 0.62);
+
+  /* shape + metrics */
+  --radius: 6px;
+  --radius-lg: 8px;
+  --ctl-h: 36px;
+  --ctl-h-sm: 28px;
+  --topbar-h: 52px;
+  --toolbar-h: 44px;
+  --tabbar-h: 0px;
+  --gap: 8px;
+
+  --font: Inter, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Roboto Mono", monospace;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eef1f5;
+  --panel: #ffffff;
+  --raised: #f3f5f8;
+  --hover: #e6eaf0;
+  --line: #d5dbe3;
+  --line-strong: #b9c2ce;
+  --text: #14181d;
+  --dim: #5a6572;
+  --faint: #8993a1;
+  --accent: #1672d6;
+  --accent-press: #0f58a8;
+  --live: #0f9d63;
+  --solo: #c27a00;
+  --cut: #d6303f;
+  --on-fill: #ffffff;
+  --scrim: rgba(20, 24, 29, 0.4);
+}

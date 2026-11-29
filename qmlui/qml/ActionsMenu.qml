@@ -767,6 +767,20 @@ Popup
 
         ContextMenuEntry
         {
+            id: updateEntry
+            faSource: FontAwesome.fa_arrow_up_from_bracket
+            faColor: UISettings.fgLight
+            entryText: qsTr("Check for updates...")
+            onEntered: submenuItem = null
+            onClicked:
+            {
+                menuRoot.close()
+                mainView.openUpdateDialog(true)
+            }
+        }
+
+        ContextMenuEntry
+        {
             id: info
             faSource: FontAwesome.fa_circle_info
             faColor: UISettings.fgLight

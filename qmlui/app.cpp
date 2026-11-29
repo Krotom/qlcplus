@@ -46,6 +46,7 @@
 
 #include "app.h"
 #include "backupmanager.h"
+#include "updatechecker.h"
 #include "projectdiff.h"
 #include "uimanager.h"
 #include "simpledesk.h"
@@ -201,6 +202,11 @@ void App::startup()
 
     m_backupManager = new BackupManager(this);
     rootContext()->setContextProperty("backupManager", m_backupManager);
+
+    // looks for a newer release on GitHub once a day, a little after the start (it can be turned off in the update dialog)
+    m_updateChecker = new UpdateChecker(this);
+    rootContext()->setContextProperty("updateChecker", m_updateChecker);
+    QTimer::singleShot(20000, m_updateChecker, &UpdateChecker::startupCheck);
 
     initDoc();
 

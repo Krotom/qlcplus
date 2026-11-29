@@ -1,3 +1,18 @@
+> ## QLC+ Modern: a fork of QLC+
+>
+> This repository is [mcallegari/qlcplus](https://github.com/mcallegari/qlcplus) (QLC+ 5, the QML interface) with extra work on top, kept in step with
+> upstream by regular merges: a modern web interface served by the application itself, safer Simple Desk and web keypads, output mute / solo,
+> DMX input priority, project backups, a 3D view that runs on the discrete GPU, and an update check.
+> Everything about it is in [modern-ui/README.md](modern-ui/README.md); what changed in the C++ and QML code is in
+> [modern-ui/qlcplus-patch/README.md](modern-ui/qlcplus-patch/README.md).
+>
+> **Download:** the [latest release](https://github.com/Krotom/qlcplus/releases/latest) has a Windows installer (and a portable zip), a Linux AppImage and a macOS DMG.
+> The application looks for newer releases of this repository (once a day, switch it off in *Actions → Check for updates...*).
+>
+> [![CI](https://github.com/Krotom/qlcplus/actions/workflows/ci.yml/badge.svg)](https://github.com/Krotom/qlcplus/actions/workflows/ci.yml)
+
+---
+
 <p align="center">
   <a href="https://www.qlcplus.org/">
     <img src="resources/icons/png/qlcplus.png" alt="QLC+ Logo" height="60" />

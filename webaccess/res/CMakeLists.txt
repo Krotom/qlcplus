@@ -51,3 +51,10 @@ endif()
 
 # Install the webfiles target to the specified path
 install(FILES ${WEBFILES} DESTINATION ${WEBFILES_PATH})
+
+# The modern web interface (modern-ui/public) is served by the application from Web/modern-ui, see
+# webaccess/src/webaccessbase.cpp (handleModernUiRequest)
+if(qmlui AND EXISTS "${CMAKE_SOURCE_DIR}/modern-ui/public/index.html")
+    install(DIRECTORY ${CMAKE_SOURCE_DIR}/modern-ui/public/ DESTINATION ${WEBFILES_PATH}/modern-ui
+            PATTERN "package.json" EXCLUDE)
+endif()

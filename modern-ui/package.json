@@ -1,0 +1,14 @@
+{
+  "name": "qlcplus-modern-ui",
+  "version": "1.0.0",
+  "description": "Modern, dependency-free web interface for QLC+",
+  "license": "Apache-2.0",
+  "private": true,
+  "main": "server.js",
+  "bin": { "qlcplus-modern-ui": "server.js" },
+  "scripts": {
+    "start": "node server.js",
+    "mock": "node dev/mock-qlc.js"
+  },
+  "engines": { "node": ">=16" }
+}

@@ -1,0 +1,398 @@
+# Builds the application on Linux, Windows and macOS (QLC+ 5 with the QML interface), runs the unit tests on Linux
+# and packages what the release needs:
+#
+#   linux    QLC+_Modern_<version>_x86_64.AppImage
+#   windows  QLC+_Modern_<version>_Setup.exe (NSIS) and QLC+_Modern_<version>_portable.zip
+#   macos    QLC+_Modern_<version>_macos.dmg
+#
+# Used by ci.yml (every push and pull request) and release.yml (a v* tag). It is based on the jobs of the upstream
+# QLC+ project (kept in the history as .github/workflows/build.yml before this fork), without the QLC+ 4 builds.
+name: Build all platforms
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: "Version of the build, for example 5.4.0-modern.1 (modern-ui/VERSION)"
+        type: string
+        required: true
+
+env:
+  QT_VERSION: "6.10.2"
+
+jobs:
+  linux:
+    name: Linux (build, test, AppImage)
+    runs-on: ubuntu-22.04
+    env:
+      CC: gcc
+      CXX: g++
+      PACKAGES: >-
+        gdb libasound2-dev libusb-1.0-0-dev libftdi1-dev shared-mime-info libudev-dev libmad0-dev libsndfile1-dev
+        liblo-dev libgl1-mesa-dev libxml2-utils xvfb chrpath libfuse2 wget libpulse-dev
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set environment
+        run: |
+          echo "QTDIR=/opt/Qt/${QT_VERSION}/gcc_64" >> $GITHUB_ENV
+          echo "INSTALL_ROOT=$PWD/install_root" >> $GITHUB_ENV
+          echo "GIT_REV=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+
+      - name: Install packages
+        run: |
+          PKGS="${PACKAGES}"
+          # Ubuntu 24.04 renamed libfuse2 to libfuse2t64
+          if apt-cache show libfuse2t64 >/dev/null 2>&1; then
+            PKGS="${PKGS/libfuse2/libfuse2t64}"
+          fi
+          # retry: runner mirrors are sometimes out of sync
+          for i in 1 2 3; do
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends ${PKGS} && exit 0
+            echo "apt install failed (attempt $i), retrying in 30s..."
+            sleep 30
+          done
+          exit 1
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          cache: true
+          dir: /opt
+          modules: "qt3d qtimageformats qtmultimedia qtserialport qtwebsockets"
+
+      - name: Install python-lxml (fixtures tool)
+        run: pip install lxml
+
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2.23
+        with:
+          key: linux-build
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QTDIR/lib/cmake/" \
+            -Dqmlui=ON -Dappimage=ON -DINSTALL_ROOT=${INSTALL_ROOT} -DMODERN_VERSION="${{ inputs.version }}" \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: Build
+        run: |
+          sed -i "s/\(#define APPVERSION \".*\)\"/\1 ${GIT_REV}\"/" engine/src/qlcconfig.h
+          cmake --build build --parallel "$(nproc)"
+
+      - name: Test
+        run: cmake --build build --target check
+
+      - name: Install
+        run: |
+          cmake --build build --target install
+          cp -v resources/icons/svg/qlcplus.svg ${INSTALL_ROOT}
+          # recent appimagetool builds only accept .png/.xpm icons
+          cp -v resources/icons/png/qlcplus.png ${INSTALL_ROOT}
+          ln -sf qlcplus.png ${INSTALL_ROOT}/.DirIcon
+          cp -v platforms/linux/qlcplus.desktop ${INSTALL_ROOT}
+          # QLC+ 5 keeps its translations in a separate directory
+          cp -v $QTDIR/translations/qtbase_* ${INSTALL_ROOT}/share/qlcplus/translations5/
+
+      - name: Prepare the AppImage
+        run: |
+          chrpath -r "../lib" ${INSTALL_ROOT}/usr/bin/qlcplus5
+          sed -i -e 's/Exec=qlcplus --open %f/Exec=qlcplus5/g' ${INSTALL_ROOT}/qlcplus.desktop
+          strip -v ${INSTALL_ROOT}/usr/bin/qlcplus5
+          find ${INSTALL_ROOT}/usr/lib/ -name 'libqlcplus*.so*' -exec strip -v {} \;
+          find ${INSTALL_ROOT}/usr/bin/ -name plugins.qmltypes -type f -delete
+          find ${INSTALL_ROOT}/usr/bin -name '*.qmlc' -type f -delete
+
+      - name: Build the AppImage
+        run: |
+          wget -q -c https://github.com/AppImage/AppImageKit/releases/download/continuous/AppRun-x86_64 -O ${INSTALL_ROOT}/AppRun
+          chmod a+x ${INSTALL_ROOT}/AppRun
+          wget -q -c https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O ./appimagetool-x86_64.AppImage
+          chmod a+x ./appimagetool-x86_64.AppImage
+          ./appimagetool-x86_64.AppImage -v ${INSTALL_ROOT}
+          mv -v Q_Light_Controller_Plus_-_QLC+-x86_64.AppImage "QLC+_Modern_${{ inputs.version }}_x86_64.AppImage"
+
+      - name: Start the AppImage (smoke test)
+        run: |
+          "./QLC+_Modern_${{ inputs.version }}_x86_64.AppImage" --platform offscreen --version
+
+      - name: Store the AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: QLC+_Modern_${{ inputs.version }}_x86_64.AppImage
+          if-no-files-found: error
+
+  windows:
+    name: Windows (build, NSIS installer)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2.23
+        with:
+          key: windows-build
+
+      - name: Set environment
+        shell: bash
+        run: |
+          echo "QTDIR=/d/a/qlcplus/qlcplus/qt/Qt/${QT_VERSION}/llvm-mingw_64" >> $GITHUB_ENV
+          echo "GIT_REV=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: "windows"
+          target: "desktop"
+          arch: "win64_llvm_mingw"
+          dir: "${{ github.workspace }}/qt/"
+          modules: "qt3d qtimageformats qtmultimedia qtserialport qtwebsockets"
+
+      - name: Update and install MSYS2 (64bit)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: clang64
+          release: true
+          update: false
+          path-type: inherit
+          install: >-
+            wget
+            unzip
+            mingw-w64-clang-x86_64-clang
+            mingw-w64-clang-x86_64-llvm-tools
+            mingw-w64-clang-x86_64-tools
+            mingw-w64-clang-x86_64-cmake
+            mingw-w64-clang-x86_64-libsndfile
+            mingw-w64-clang-x86_64-lame
+            mingw-w64-clang-x86_64-flac
+            mingw-w64-clang-x86_64-libusb
+            mingw-w64-clang-x86_64-python-lxml
+            mingw-w64-clang-x86_64-nsis
+
+      - name: D2XX SDK (64 bit)
+        shell: msys2 {0}
+        run: |
+          mkdir -p /c/projects/D2XXSDK
+          wget https://qlcplus.org/misc/CDM-v2.12.36.20-WHQL-Certified.zip -O /c/projects/D2XXSDK/cdm.zip
+          cd /c/projects/D2XXSDK
+          unzip cdm.zip
+          cd amd64
+          gendef.exe - ftd2xx64.dll > ftd2xx.def
+          dlltool -m i386:x86-64 -k -d ftd2xx.def -D ftd2xx64.dll -l libftd2xx.a
+
+      - name: Fix build (as upstream does)
+        shell: msys2 {0}
+        run: |
+          # force a release build
+          sed -i -e 's/Debug/Release/g' CMakeLists.txt
+          # disable Velleman plugin
+          sed -i -e 's/    add_subdirectory(velleman)/#    add_subdirectory(velleman)/g' plugins/CMakeLists.txt
+          # fix MSYS2 system path
+          sed -i -e 's/$ENV{SystemDrive}\/msys64/D:\/a\/_temp\/msys64/g' platforms/windows/CMakeLists.txt
+
+      - name: Configure
+        shell: msys2 {0}
+        run: |
+          cmake -S . -B build -DCMAKE_PREFIX_PATH="${{ env.QTDIR }}/lib/cmake" -Dqmlui=ON \
+            -DMODERN_VERSION="${{ inputs.version }}" \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: Build
+        shell: msys2 {0}
+        run: |
+          sed -i "s/\(#define APPVERSION \".*\)\"/\1 ${GIT_REV}\"/" engine/src/qlcconfig.h
+          cd build
+          ninja
+
+      - name: Install
+        shell: msys2 {0}
+        run: |
+          cd build
+          ninja install
+
+      - name: Deploy Qt (windeployqt)
+        shell: msys2 {0}
+        run: |-
+          SRC_DIR=$PWD
+          ./translate.sh release qmlui
+          cp *.qm /c/qlcplus
+          cd /c/qlcplus
+          ${{ env.QTDIR }}/bin/windeployqt --no-compiler-runtime --qmldir $SRC_DIR/qmlui/qml qlcplus5.exe qlcplusengine.dll plugins/dmxusb.dll
+
+      - name: Start the application (smoke test)
+        shell: msys2 {0}
+        run: |
+          cd /c/qlcplus
+          ./qlcplus5.exe --version
+
+      - name: Build the installer (NSIS) and the portable zip
+        shell: pwsh
+        run: |
+          $nsis = "D:\a\_temp\msys64\clang64\bin\makensis.exe"
+          if (-not (Test-Path $nsis)) { throw "makensis not found at $nsis" }
+          ./modern-ui/installer/build-installer.ps1 -AppDir C:\qlcplus -NoOverlay -OutDir "$PWD\dist" `
+            -Version "${{ inputs.version }}" -MakeNsis $nsis
+
+      - name: Store the installer and the zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: |
+            dist/QLC+_Modern_${{ inputs.version }}_Setup.exe
+            dist/QLC+_Modern_${{ inputs.version }}_portable.zip
+          if-no-files-found: error
+
+  macos:
+    name: macOS (build, DMG)
+    runs-on: macos-15
+    env:
+      MACOS_KEYCHAIN: build.keychain
+      MACOS_KEYCHAIN_PASSWORD: ${{ secrets.MACOS_KEYCHAIN_PASSWORD }}
+      MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+      MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+      MACOS_CODESIGN_IDENTITY: ${{ secrets.MACOS_CODESIGN_IDENTITY }}
+      MACOS_NOTARY_KEY_P8: ${{ secrets.MACOS_NOTARY_KEY_P8 }}
+      MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+      MACOS_NOTARY_ISSUER: ${{ secrets.MACOS_NOTARY_ISSUER }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set environment
+        shell: bash
+        run: |
+          echo "GIT_REV=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+          echo "QTDIR=${{ github.workspace }}/qt/Qt/${{ env.QT_VERSION }}/macos" >> $GITHUB_ENV
+          echo "NPROC=$(sysctl -n hw.ncpu)" >> $GITHUB_ENV
+
+      - name: Dependencies
+        run: |
+          brew update
+          brew install mad libsndfile libftdi
+          brew link --overwrite python@3.14
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          dir: "${{ github.workspace }}/qt/"
+          target: "desktop"
+          arch: "clang_64"
+          modules: "qt3d qtimageformats qtmultimedia qtserialport qtwebsockets"
+
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2.23
+        with:
+          key: macos-build
+
+      - name: Configure
+        shell: bash
+        run: |-
+          cmake -S . -B build -DCMAKE_PREFIX_PATH="${{ env.QTDIR }}/lib/cmake" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 \
+            -Dqmlui=ON -DMODERN_VERSION="${{ inputs.version }}" \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: Build
+        shell: bash
+        run: |-
+          sed -i '' "s/\(#define APPVERSION \".*\)\"/\1 ${GIT_REV}\"/" engine/src/qlcconfig.h
+          cd build
+          make -j${{ env.NPROC }}
+
+      - name: Install
+        shell: bash
+        run: |-
+          cd build
+          make install/fast
+
+      - name: Fix dylib dependencies and deploy Qt
+        shell: bash
+        run: |-
+          platforms/macos/fix_dylib_deps.sh ~/QLC+.app/Contents/Frameworks/libsndfile.1.dylib
+          platforms/macos/fix_dylib_deps.sh ~/QLC+.app/Contents/MacOS/qlcplus5
+          ${{ env.QTDIR }}/bin/macdeployqt ~/QLC+.app -qmldir=qmlui/qml
+
+      - name: Import macOS signing certificate
+        # only when the repository has the signing secrets; without them the DMG is not signed
+        shell: bash
+        if: ${{ env.MACOS_CERT_P12 != '' && env.MACOS_CODESIGN_IDENTITY != '' }}
+        run: |-
+          echo "${MACOS_CERT_P12}" | base64 --decode > $RUNNER_TEMP/macos_cert.p12
+          security create-keychain -p "${MACOS_KEYCHAIN_PASSWORD}" "${MACOS_KEYCHAIN}"
+          security set-keychain-settings -lut 3600 "${MACOS_KEYCHAIN}"
+          security unlock-keychain -p "${MACOS_KEYCHAIN_PASSWORD}" "${MACOS_KEYCHAIN}"
+          security list-keychains -d user -s "${MACOS_KEYCHAIN}" $(security list-keychains -d user | tr -d '"')
+          security import $RUNNER_TEMP/macos_cert.p12 -k "${MACOS_KEYCHAIN}" -P "${MACOS_CERT_PASSWORD}" -T /usr/bin/codesign -T /usr/bin/security
+          curl -fsSL https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer -o $RUNNER_TEMP/DeveloperIDG2CA.cer
+          security import $RUNNER_TEMP/DeveloperIDG2CA.cer -k "${MACOS_KEYCHAIN}" || true
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "${MACOS_KEYCHAIN_PASSWORD}" "${MACOS_KEYCHAIN}"
+          rm -f $RUNNER_TEMP/macos_cert.p12 $RUNNER_TEMP/DeveloperIDG2CA.cer
+
+      - name: Sign the app bundle
+        shell: bash
+        if: ${{ env.MACOS_CERT_P12 != '' && env.MACOS_CODESIGN_IDENTITY != '' }}
+        timeout-minutes: 20
+        run: |-
+          platforms/macos/sign_app.sh ~/QLC+.app "${MACOS_CODESIGN_IDENTITY}"
+
+      - name: Create the DMG
+        # a retry loop, because of 'Resource busy' errors of hdiutil on the runners
+        # (https://github.com/actions/runner-images/issues/7522)
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 30
+          max_attempts: 12
+          retry_wait_seconds: 1
+          command: |
+            OUTDIR=$PWD
+            cd platforms/macos/dmg
+            ./create-dmg --volname "QLC+ Modern ${{ inputs.version }}" \
+            --volicon $OUTDIR/resources/icons/qlcplus.icns \
+            --background background.png \
+            --window-size 400 300 \
+            --window-pos 200 100 \
+            --icon-size 64 \
+            --icon "QLC+" 0 150 \
+            --app-drop-link 200 150 \
+            "$OUTDIR/QLC+_Modern_${{ inputs.version }}_macos.dmg" \
+            ~/QLC+.app
+
+      - name: Sign the DMG
+        shell: bash
+        if: ${{ env.MACOS_CERT_P12 != '' && env.MACOS_CODESIGN_IDENTITY != '' }}
+        run: |-
+          codesign --force --timestamp --sign "${MACOS_CODESIGN_IDENTITY}" "QLC+_Modern_${{ inputs.version }}_macos.dmg"
+
+      - name: Notarize and staple the DMG
+        shell: bash
+        if: ${{ env.MACOS_CERT_P12 != '' && env.MACOS_CODESIGN_IDENTITY != '' && env.MACOS_NOTARY_KEY_P8 != '' }}
+        timeout-minutes: 45
+        run: |-
+          DMG_PATH="QLC+_Modern_${{ inputs.version }}_macos.dmg"
+          echo "${MACOS_NOTARY_KEY_P8}" > $RUNNER_TEMP/AuthKey.p8
+          xcrun notarytool submit --key $RUNNER_TEMP/AuthKey.p8 --key-id "${MACOS_NOTARY_KEY_ID}" \
+            --issuer "${MACOS_NOTARY_ISSUER}" --wait --timeout 40m "${DMG_PATH}"
+          xcrun stapler staple "${DMG_PATH}"
+          rm -f $RUNNER_TEMP/AuthKey.p8
+
+      - name: Store the DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-dmg
+          path: QLC+_Modern_${{ inputs.version }}_macos.dmg
+          if-no-files-found: error
+
+      - name: Cleanup keychain
+        shell: bash
+        if: ${{ always() && env.MACOS_CERT_P12 != '' }}
+        run: |-
+          security delete-keychain "${MACOS_KEYCHAIN}" || true

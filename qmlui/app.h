@@ -45,6 +45,7 @@ class FixtureRemapManager;
 class InputOutputManager;
 class ImportManager;
 class BackupManager;
+class UpdateChecker;
 class NetworkManager;
 class VideoProvider;
 class FixtureEditor;
@@ -458,6 +459,7 @@ private:
 
     /** Rolling backups, safe write helpers */
     BackupManager *m_backupManager = nullptr;
+    UpdateChecker *m_updateChecker = nullptr;
 
     /** true while a backup / autosave is loaded in place of the project (no backup, no recent file entry) */
     bool m_restoring = false;

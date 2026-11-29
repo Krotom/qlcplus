@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>Q Light Controller Plus</Name>
+  <Version>5.3.1 GIT</Version>
+  <Author>generated from stage photo</Author>
+ </Creator>
+ <Manufacturer>MARK</Manufacturer>
+ <Model>COB SPOT 80</Model>
+ <Type>Color Changer</Type>
+ <Channel Name="Intensity" Preset="IntensityMasterDimmer"/>
+ <Channel Name="RED" Preset="IntensityRed"/>
+ <Channel Name="GREEN" Preset="IntensityGreen"/>
+ <Channel Name="BLUE" Preset="IntensityBlue"/>
+ <Channel Name="WHITE" Preset="IntensityWhite"/>
+ <Channel Name="STROBE">
+  <Group Byte="0">Shutter</Group>
+  <Capability Min="0" Max="0" Preset="ShutterOpen">Open</Capability>
+  <Capability Min="1" Max="6" Preset="ShutterClose">Closed</Capability>
+  <Capability Min="7" Max="255" Preset="StrobeSlowToFast">Strobe slow to fast</Capability>
+ </Channel>
+ <Channel Name="SPEED">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="255" Preset="SlowToFast">Color change speed, slow to fast (not the sound mode)</Capability>
+ </Channel>
+ <Channel Name="MACRO">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="0">Open</Capability>
+  <Capability Min="1" Max="17" Preset="ColorMacro" Res1="#ff0000">Red</Capability>
+  <Capability Min="18" Max="35" Preset="ColorMacro" Res1="#00ff00">Green</Capability>
+  <Capability Min="36" Max="53" Preset="ColorMacro" Res1="#0000ff">Blue</Capability>
+  <Capability Min="54" Max="71" Preset="ColorMacro" Res1="#ffffff">White</Capability>
+  <Capability Min="72" Max="89" Preset="ColorMacro" Res1="#ffff00">Yellow</Capability>
+  <Capability Min="90" Max="107" Preset="ColorMacro" Res1="#00ffff">Cyan</Capability>
+  <Capability Min="108" Max="125" Preset="ColorMacro" Res1="#ff66cc">Pink</Capability>
+  <Capability Min="126" Max="127" Preset="ColorMacro" Res1="#93fffc">Ice blue</Capability>
+  <Capability Min="128" Max="169">Jump color change, red to blue</Capability>
+  <Capability Min="170" Max="210">Jump color change, all colors</Capability>
+  <Capability Min="211" Max="238">Gradual color change, all colors</Capability>
+  <Capability Min="239" Max="255">Sound color change</Capability>
+ </Channel>
+ <Mode Name="8 CHANNEL">
+  <Channel Number="0">Intensity</Channel>
+  <Channel Number="1">RED</Channel>
+  <Channel Number="2">GREEN</Channel>
+  <Channel Number="3">BLUE</Channel>
+  <Channel Number="4">WHITE</Channel>
+  <Channel Number="5">STROBE</Channel>
+  <Channel Number="6">SPEED</Channel>
+  <Channel Number="7">MACRO</Channel>
+  <Head>
+   <Channel>0</Channel>
+   <Channel>1</Channel>
+   <Channel>2</Channel>
+   <Channel>3</Channel>
+   <Channel>4</Channel>
+   <Channel>5</Channel>
+   <Channel>6</Channel>
+   <Channel>7</Channel>
+  </Head>
+ </Mode>
+ <Physical>
+  <Bulb Type="LED" Lumens="0" ColourTemperature="0"/>
+  <Dimensions Weight="3.5" Width="210" Height="240" Depth="260"/>
+  <Lens Name="Other" DegreesMin="60" DegreesMax="60"/>
+  <Focus Type="Fixed" PanMax="0" TiltMax="0"/>
+  <Technical PowerConsumption="100" DmxConnector="3-pin"/>
+ </Physical>
+</FixtureDefinition>

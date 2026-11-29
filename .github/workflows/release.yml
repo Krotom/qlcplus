@@ -1,0 +1,105 @@
+# Publishing a release: push a tag that matches modern-ui/VERSION (v5.4.0-modern.2 for VERSION 5.4.0-modern.2).
+#
+#   git tag v5.4.0-modern.2 && git push origin v5.4.0-modern.2
+#
+# The tests run, the application is built for Linux (AppImage), Windows (NSIS installer and portable zip) and macOS
+# (DMG), and a GitHub release is created with the packages and a SHA256SUMS file. The update check inside the
+# application (qmlui/updatechecker.cpp) reads the latest release of this repository and, on Windows, downloads the
+# installer and checks it against SHA256SUMS before it starts it.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Tag and version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          VERSION="$(tr -d ' \r\n' < modern-ui/VERSION)"
+          TAG="${GITHUB_REF_NAME}"
+          if [ "v${VERSION}" != "${TAG}" ]; then
+            echo "::error::The tag is ${TAG} but modern-ui/VERSION says ${VERSION}. Change one of them."
+            exit 1
+          fi
+          # the update check has to understand the tag, see engine/src/updatemath.h
+          if ! echo "${VERSION}" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+){0,2}(-modern\.[0-9]+|-(rc|beta|alpha)[0-9]*)?$'; then
+            echo "::error::${VERSION} is not a version the update check understands (5.4.0-modern.2, 5.5.0, 5.5.0-rc1 ...)."
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+  logic-tests:
+    needs: check
+    uses: ./.github/workflows/_logic-tests.yml
+
+  build:
+    needs: [check, logic-tests]
+    uses: ./.github/workflows/_build.yml
+    with:
+      version: ${{ needs.check.outputs.version }}
+    secrets: inherit
+
+  publish:
+    name: Create the release
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout (with the history, for the release notes)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get the packages
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: dist
+        run: |
+          ls -l
+          sha256sum -- * | grep -v ' SHA256SUMS$' > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Release notes
+        run: |
+          PREV="$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
+          {
+            echo "QLC+ Modern ${{ needs.check.outputs.version }}"
+            echo
+            if [ -n "${PREV}" ]; then
+              echo "Changes since ${PREV}:"
+              echo
+              git log --no-merges --pretty='* %s (%h)' "${PREV}..${GITHUB_REF_NAME}" | head -100
+            else
+              echo "The first release. QLC+ 5 with the modern web interface, the safer Simple Desk keypad, a 3D view that"
+              echo "uses the discrete GPU, project backups and the update check. See modern-ui/README.md."
+            fi
+            echo
+            echo "Downloads: the Windows installer (QLC+_Modern_*_Setup.exe, or the portable zip), the Linux AppImage and the macOS DMG."
+            echo "The packages are not code signed: Windows SmartScreen and macOS Gatekeeper warn the first time. SHA256SUMS lists the checksums."
+          } > notes.md
+          cat notes.md
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PRE=""
+          case "${{ needs.check.outputs.version }}" in *-rc*|*-beta*|*-alpha*) PRE="--prerelease" ;; esac
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --repo "${GITHUB_REPOSITORY}" --verify-tag --title "QLC+ Modern ${{ needs.check.outputs.version }}" \
+            --notes-file notes.md ${PRE}

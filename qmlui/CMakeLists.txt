@@ -21,6 +21,7 @@ set(SRC_FILES
     app.cpp app.h
     audioeditor.cpp audioeditor.h
     backupmanager.cpp backupmanager.h
+    updatechecker.cpp updatechecker.h
     projectdiff.cpp projectdiff.h
     chasereditor.cpp chasereditor.h
     collectioneditor.cpp collectioneditor.h
@@ -183,6 +184,18 @@ target_compile_definitions(${module_name} PRIVATE
     NO_SSL
     USE_WEBSOCKET
 )
+
+# The version of this build, for the update check (qmlui/updatechecker.cpp): -DMODERN_VERSION=5.4.0-modern.1,
+# else the one in modern-ui/VERSION
+if(NOT MODERN_VERSION AND EXISTS "${CMAKE_SOURCE_DIR}/modern-ui/VERSION")
+    file(READ "${CMAKE_SOURCE_DIR}/modern-ui/VERSION" MODERN_VERSION)
+    string(STRIP "${MODERN_VERSION}" MODERN_VERSION)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/modern-ui/VERSION")
+endif()
+if(MODERN_VERSION)
+    message(STATUS "Version of this build: ${MODERN_VERSION}")
+    target_compile_definitions(${module_name} PRIVATE QLCPLUS_MODERN_VERSION="${MODERN_VERSION}")
+endif()
 
 # Workaround a nasty Debian/Ubuntu Qt3d packaging issue where
 # a non existent path would break the cmake initialization

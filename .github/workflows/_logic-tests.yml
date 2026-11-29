@@ -1,0 +1,56 @@
+# The tests that need no Qt: the keypad grammar (web and native parser against the same cases and against each
+# other), the update decisions, the passthrough and floor control math. They take a minute.
+name: Logic tests
+
+on:
+  workflow_call:
+
+jobs:
+  logic-tests:
+    name: Parsers and math
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Syntax of the web interface scripts
+        run: |
+          for f in modern-ui/public/assets/js/*.js modern-ui/server.js; do
+            node --check "$f" || exit 1
+          done
+
+      - name: Keypad cases, web parser
+        run: node modern-ui/dev/test-keypad.mjs
+
+      - name: Keypad cases, native parser
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -I engine/src modern-ui/qlcplus-patch/keypad-test.cpp -o "$RUNNER_TEMP/keypad-test"
+          "$RUNNER_TEMP/keypad-test" modern-ui/qlcplus-patch/keypad-cases.txt
+
+      - name: Keypad fuzz, web against native
+        run: |
+          mkdir -p "$RUNNER_TEMP/fuzz"
+          node modern-ui/dev/fuzz-keypad.mjs gen 30000 "$RUNNER_TEMP/fuzz/fuzz-commands.txt" "$RUNNER_TEMP/fuzz/fuzz-web.txt"
+          g++ -std=c++17 -O1 -Wall -Wextra -Werror -I engine/src modern-ui/qlcplus-patch/keypad-fuzz.cpp -o "$RUNNER_TEMP/keypad-fuzz"
+          "$RUNNER_TEMP/keypad-fuzz" "$RUNNER_TEMP/fuzz/fuzz-commands.txt" "$RUNNER_TEMP/fuzz/fuzz-native.txt"
+          node modern-ui/dev/fuzz-keypad.mjs check "$RUNNER_TEMP/fuzz/fuzz-web.txt" "$RUNNER_TEMP/fuzz/fuzz-native.txt"
+
+      - name: Update decisions (versions, downloads, checksums)
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -I engine/src modern-ui/qlcplus-patch/updatemath-test.cpp -o "$RUNNER_TEMP/updatemath-test"
+          "$RUNNER_TEMP/updatemath-test"
+
+      - name: DMX input passthrough math
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -I engine/src modern-ui/qlcplus-patch/passthrough-test.cpp -o "$RUNNER_TEMP/passthrough-test"
+          "$RUNNER_TEMP/passthrough-test"
+
+      - name: Floor control math
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -I qmlui/virtualconsole modern-ui/qlcplus-patch/floormath-test.cpp -o "$RUNNER_TEMP/floormath-test"
+          "$RUNNER_TEMP/floormath-test"

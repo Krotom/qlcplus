@@ -1,0 +1,819 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE Workspace>
+<Workspace xmlns="http://www.qlcplus.org/Workspace" CurrentWindow="VirtualConsole">
+ <Creator>
+  <Name>Q Light Controller Plus</Name>
+  <Version>5.3.1</Version>
+  <Author>generated COB channel tests</Author>
+ </Creator>
+ <Engine>
+  <InputOutputMap>
+   <BeatGenerator BeatType="Internal" BPM="120"/>
+   <Universe Name="Universe 1" ID="0"/>
+  </InputOutputMap>
+  <Fixture>
+   <Manufacturer>MARK</Manufacturer>
+   <Model>COB SPOT 80</Model>
+   <Mode>8 CHANNEL</Mode>
+   <ID>0</ID>
+   <Name>COB SPOT 80 TEST</Name>
+   <Universe>0</Universe>
+   <Address>0</Address>
+   <Channels>8</Channels>
+  </Fixture>
+ <Function ID="0" Type="Scene" Name="A0 all zero" Path="COB tests/A Baseline">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,0,1,0,2,0,3,0,4,0,5,0,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="1" Type="Scene" Name="A1 master only" Path="COB tests/A Baseline">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="2" Type="Scene" Name="A2 red" Path="COB tests/A Baseline">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,255,2,0,3,0,4,0,5,0,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="3" Type="Scene" Name="A3 green" Path="COB tests/A Baseline">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,255,3,0,4,0,5,0,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="4" Type="Scene" Name="A4 blue" Path="COB tests/A Baseline">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,255,4,0,5,0,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="5" Type="Scene" Name="A5 white" Path="COB tests/A Baseline">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,255,5,0,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="6" Type="Scene" Name="A6 R+G+B" Path="COB tests/A Baseline">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,255,2,255,3,255,4,0,5,0,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="7" Type="Scene" Name="A7 master 25%" Path="COB tests/A Baseline">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,64,1,0,2,0,3,0,4,255,5,0,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="8" Type="Scene" Name="A8 master 50%" Path="COB tests/A Baseline">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,128,1,0,2,0,3,0,4,255,5,0,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="9" Type="Scene" Name="A9 master 100%" Path="COB tests/A Baseline">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,255,5,0,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="10" Type="Scene" Name="A10 red, master 0" Path="COB tests/A Baseline">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,0,1,255,2,0,3,0,4,0,5,0,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="11" Type="Scene" Name="B0 CH6 = 0" Path="COB tests/B CH6">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,255,5,0,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="12" Type="Scene" Name="B1 CH6 = 1" Path="COB tests/B CH6">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,255,5,1,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="13" Type="Scene" Name="B5 CH6 = 5" Path="COB tests/B CH6">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,255,5,5,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="14" Type="Scene" Name="B6 CH6 = 6" Path="COB tests/B CH6">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,255,5,6,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="15" Type="Scene" Name="B10 CH6 = 10" Path="COB tests/B CH6">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,255,5,10,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="16" Type="Scene" Name="B11 CH6 = 11" Path="COB tests/B CH6">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,255,5,11,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="17" Type="Scene" Name="B16 CH6 = 16" Path="COB tests/B CH6">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,255,5,16,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="18" Type="Scene" Name="B64 CH6 = 64" Path="COB tests/B CH6">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,255,5,64,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="19" Type="Scene" Name="B128 CH6 = 128" Path="COB tests/B CH6">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,255,5,128,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="20" Type="Scene" Name="B255 CH6 = 255" Path="COB tests/B CH6">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,255,5,255,6,0,7,0</FixtureVal>
+ </Function>
+ <Function ID="21" Type="Scene" Name="C0 CH8 = 0" Path="COB tests/C CH8">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,128,7,0</FixtureVal>
+ </Function>
+ <Function ID="22" Type="Scene" Name="C25 CH8 = 25" Path="COB tests/C CH8">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,128,7,25</FixtureVal>
+ </Function>
+ <Function ID="23" Type="Scene" Name="C50 CH8 = 50" Path="COB tests/C CH8">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,128,7,50</FixtureVal>
+ </Function>
+ <Function ID="24" Type="Scene" Name="C51 CH8 = 51" Path="COB tests/C CH8">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,128,7,51</FixtureVal>
+ </Function>
+ <Function ID="25" Type="Scene" Name="C75 CH8 = 75" Path="COB tests/C CH8">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,128,7,75</FixtureVal>
+ </Function>
+ <Function ID="26" Type="Scene" Name="C100 CH8 = 100" Path="COB tests/C CH8">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,128,7,100</FixtureVal>
+ </Function>
+ <Function ID="27" Type="Scene" Name="C101 CH8 = 101" Path="COB tests/C CH8">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,128,7,101</FixtureVal>
+ </Function>
+ <Function ID="28" Type="Scene" Name="C125 CH8 = 125" Path="COB tests/C CH8">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,128,7,125</FixtureVal>
+ </Function>
+ <Function ID="29" Type="Scene" Name="C150 CH8 = 150" Path="COB tests/C CH8">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,128,7,150</FixtureVal>
+ </Function>
+ <Function ID="30" Type="Scene" Name="C151 CH8 = 151" Path="COB tests/C CH8">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,128,7,151</FixtureVal>
+ </Function>
+ <Function ID="31" Type="Scene" Name="C175 CH8 = 175" Path="COB tests/C CH8">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,128,7,175</FixtureVal>
+ </Function>
+ <Function ID="32" Type="Scene" Name="C200 CH8 = 200" Path="COB tests/C CH8">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,128,7,200</FixtureVal>
+ </Function>
+ <Function ID="33" Type="Scene" Name="C201 CH8 = 201" Path="COB tests/C CH8">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,128,7,201</FixtureVal>
+ </Function>
+ <Function ID="34" Type="Scene" Name="C230 CH8 = 230" Path="COB tests/C CH8">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,128,7,230</FixtureVal>
+ </Function>
+ <Function ID="35" Type="Scene" Name="C255 CH8 = 255" Path="COB tests/C CH8">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,128,7,255</FixtureVal>
+ </Function>
+ <Function ID="36" Type="Scene" Name="D1 gradual, speed 0" Path="COB tests/D CH7">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,0,7,125</FixtureVal>
+ </Function>
+ <Function ID="37" Type="Scene" Name="D2 gradual, speed 32" Path="COB tests/D CH7">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,32,7,125</FixtureVal>
+ </Function>
+ <Function ID="38" Type="Scene" Name="D3 gradual, speed 128" Path="COB tests/D CH7">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,128,7,125</FixtureVal>
+ </Function>
+ <Function ID="39" Type="Scene" Name="D4 gradual, speed 255" Path="COB tests/D CH7">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,255,7,125</FixtureVal>
+ </Function>
+ <Function ID="40" Type="Scene" Name="D5 pulse, speed 0" Path="COB tests/D CH7">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,0,7,175</FixtureVal>
+ </Function>
+ <Function ID="41" Type="Scene" Name="D6 pulse, speed 255" Path="COB tests/D CH7">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,255,7,175</FixtureVal>
+ </Function>
+ <Function ID="42" Type="Scene" Name="D7 jump/select, speed 0" Path="COB tests/D CH7">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,0,7,75</FixtureVal>
+ </Function>
+ <Function ID="43" Type="Scene" Name="D8 jump/select, speed 255" Path="COB tests/D CH7">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,255,7,75</FixtureVal>
+ </Function>
+ <Function ID="44" Type="Scene" Name="D9 CH7 alone (no macro)" Path="COB tests/D CH7">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,255,5,0,6,255,7,0</FixtureVal>
+ </Function>
+ <Function ID="45" Type="Scene" Name="D10 sound band, speed 0" Path="COB tests/D CH7">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,0,7,230</FixtureVal>
+ </Function>
+ <Function ID="46" Type="Scene" Name="D11 sound band, speed 255" Path="COB tests/D CH7">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,255,7,230</FixtureVal>
+ </Function>
+ <Function ID="47" Type="Scene" Name="E1 macro + red 255" Path="COB tests/E Interactions (macro gradual 125, speed 128 unless noted)">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,255,2,0,3,0,4,0,5,0,6,128,7,125</FixtureVal>
+ </Function>
+ <Function ID="48" Type="Scene" Name="E2 macro + white 255" Path="COB tests/E Interactions (macro gradual 125, speed 128 unless noted)">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,255,5,0,6,128,7,125</FixtureVal>
+ </Function>
+ <Function ID="49" Type="Scene" Name="E3 macro, master 0" Path="COB tests/E Interactions (macro gradual 125, speed 128 unless noted)">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,0,1,0,2,0,3,0,4,0,5,0,6,128,7,125</FixtureVal>
+ </Function>
+ <Function ID="50" Type="Scene" Name="E4 macro, master 128" Path="COB tests/E Interactions (macro gradual 125, speed 128 unless noted)">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,128,1,0,2,0,3,0,4,0,5,0,6,128,7,125</FixtureVal>
+ </Function>
+ <Function ID="51" Type="Scene" Name="E5 macro + CH6 = 128" Path="COB tests/E Interactions (macro gradual 125, speed 128 unless noted)">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,128,6,128,7,125</FixtureVal>
+ </Function>
+ <Function ID="52" Type="Scene" Name="E6 jump + CH6 = 128" Path="COB tests/E Interactions (macro gradual 125, speed 128 unless noted)">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,128,6,128,7,75</FixtureVal>
+ </Function>
+ <Function ID="53" Type="Scene" Name="E7 sound + white" Path="COB tests/E Interactions (macro gradual 125, speed 128 unless noted)">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,255,5,0,6,0,7,230</FixtureVal>
+ </Function>
+ <Function ID="54" Type="Scene" Name="E8 sound only" Path="COB tests/E Interactions (macro gradual 125, speed 128 unless noted)">
+  <Speed FadeIn="0" FadeOut="0" Duration="0"/>
+  <FixtureVal ID="0">0,255,1,0,2,0,3,0,4,0,5,0,6,128,7,230</FixtureVal>
+ </Function>
+ </Engine>
+ <VirtualConsole>
+  <Frame Caption="COB tests" ID="0">
+   <Appearance>
+    <Font>Roboto Condensed,16,-1,5,400,0,0,0,0,0,0,0,0,0,0,1</Font>
+   </Appearance>
+   <WindowState Visible="True" X="0" Y="0" Width="1920" Height="1080"/>
+   <AllowResize>False</AllowResize>
+   <ShowHeader>False</ShowHeader>
+   <ShowEnableButton>True</ShowEnableButton>
+   <Collapsed>False</Collapsed>
+   <Disabled>False</Disabled>
+    <Slider Caption="Master" ID="1" WidgetStyle="Slider" InvertedAppearance="false">
+     <WindowState Visible="True" X="20" Y="20" Width="76" Height="300"/>
+     <Appearance>
+      <BackgroundColor>4281545523</BackgroundColor>
+     </Appearance>
+     <SliderMode ValueDisplayStyle="Exact">Level</SliderMode>
+     <Level LowLimit="0" HighLimit="255" Value="0">
+      <Channel Fixture="0">0</Channel>
+     </Level>
+    </Slider>
+    <Slider Caption="Red" ID="2" WidgetStyle="Slider" InvertedAppearance="false">
+     <WindowState Visible="True" X="102" Y="20" Width="76" Height="300"/>
+     <Appearance>
+      <BackgroundColor>4281545523</BackgroundColor>
+     </Appearance>
+     <SliderMode ValueDisplayStyle="Exact">Level</SliderMode>
+     <Level LowLimit="0" HighLimit="255" Value="0">
+      <Channel Fixture="0">1</Channel>
+     </Level>
+    </Slider>
+    <Slider Caption="Green" ID="3" WidgetStyle="Slider" InvertedAppearance="false">
+     <WindowState Visible="True" X="184" Y="20" Width="76" Height="300"/>
+     <Appearance>
+      <BackgroundColor>4281545523</BackgroundColor>
+     </Appearance>
+     <SliderMode ValueDisplayStyle="Exact">Level</SliderMode>
+     <Level LowLimit="0" HighLimit="255" Value="0">
+      <Channel Fixture="0">2</Channel>
+     </Level>
+    </Slider>
+    <Slider Caption="Blue" ID="4" WidgetStyle="Slider" InvertedAppearance="false">
+     <WindowState Visible="True" X="266" Y="20" Width="76" Height="300"/>
+     <Appearance>
+      <BackgroundColor>4281545523</BackgroundColor>
+     </Appearance>
+     <SliderMode ValueDisplayStyle="Exact">Level</SliderMode>
+     <Level LowLimit="0" HighLimit="255" Value="0">
+      <Channel Fixture="0">3</Channel>
+     </Level>
+    </Slider>
+    <Slider Caption="White" ID="5" WidgetStyle="Slider" InvertedAppearance="false">
+     <WindowState Visible="True" X="348" Y="20" Width="76" Height="300"/>
+     <Appearance>
+      <BackgroundColor>4281545523</BackgroundColor>
+     </Appearance>
+     <SliderMode ValueDisplayStyle="Exact">Level</SliderMode>
+     <Level LowLimit="0" HighLimit="255" Value="0">
+      <Channel Fixture="0">4</Channel>
+     </Level>
+    </Slider>
+    <Slider Caption="CH6 (strobe?)" ID="6" WidgetStyle="Slider" InvertedAppearance="false">
+     <WindowState Visible="True" X="430" Y="20" Width="76" Height="300"/>
+     <Appearance>
+      <BackgroundColor>4281545523</BackgroundColor>
+     </Appearance>
+     <SliderMode ValueDisplayStyle="Exact">Level</SliderMode>
+     <Level LowLimit="0" HighLimit="255" Value="0">
+      <Channel Fixture="0">5</Channel>
+     </Level>
+    </Slider>
+    <Slider Caption="CH7 (speed?)" ID="7" WidgetStyle="Slider" InvertedAppearance="false">
+     <WindowState Visible="True" X="512" Y="20" Width="76" Height="300"/>
+     <Appearance>
+      <BackgroundColor>4281545523</BackgroundColor>
+     </Appearance>
+     <SliderMode ValueDisplayStyle="Exact">Level</SliderMode>
+     <Level LowLimit="0" HighLimit="255" Value="0">
+      <Channel Fixture="0">6</Channel>
+     </Level>
+    </Slider>
+    <Slider Caption="CH8 (macro)" ID="8" WidgetStyle="Slider" InvertedAppearance="false">
+     <WindowState Visible="True" X="594" Y="20" Width="76" Height="300"/>
+     <Appearance>
+      <BackgroundColor>4281545523</BackgroundColor>
+     </Appearance>
+     <SliderMode ValueDisplayStyle="Exact">Level</SliderMode>
+     <Level LowLimit="0" HighLimit="255" Value="0">
+      <Channel Fixture="0">7</Channel>
+     </Level>
+    </Slider>
+   <SoloFrame Caption="Tests (only one runs at a time)" ID="9">
+    <Appearance>
+     <Font>Roboto Condensed,16,-1,5,400,0,0,0,0,0,0,0,0,0,0,1</Font>
+    </Appearance>
+    <WindowState Visible="True" X="700" Y="12" Width="1150" Height="816"/>
+    <AllowResize>False</AllowResize>
+    <ShowHeader>False</ShowHeader>
+    <ShowEnableButton>False</ShowEnableButton>
+    <Collapsed>False</Collapsed>
+    <Disabled>False</Disabled>
+    <Label Caption="A  Baseline: mode, channel order, master" ID="10">
+     <WindowState Visible="True" X="8" Y="8" Width="1134" Height="30"/>
+     <Appearance>
+      <Font>Roboto Condensed,15,-1,5,700,0,0,0,0,0,0,0,0,0,0,1</Font>
+     </Appearance>
+    </Label>
+    <Button Caption="A0  all zero" ID="11">
+     <WindowState Visible="True" X="8" Y="42" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4283061608</BackgroundColor>
+     </Appearance>
+     <Function ID="0"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="A1  master only" ID="12">
+     <WindowState Visible="True" X="134" Y="42" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4283061608</BackgroundColor>
+     </Appearance>
+     <Function ID="1"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="A2  red" ID="13">
+     <WindowState Visible="True" X="260" Y="42" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4283061608</BackgroundColor>
+     </Appearance>
+     <Function ID="2"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="A3  green" ID="14">
+     <WindowState Visible="True" X="386" Y="42" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4283061608</BackgroundColor>
+     </Appearance>
+     <Function ID="3"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="A4  blue" ID="15">
+     <WindowState Visible="True" X="512" Y="42" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4283061608</BackgroundColor>
+     </Appearance>
+     <Function ID="4"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="A5  white" ID="16">
+     <WindowState Visible="True" X="638" Y="42" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4283061608</BackgroundColor>
+     </Appearance>
+     <Function ID="5"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="A6  R+G+B" ID="17">
+     <WindowState Visible="True" X="764" Y="42" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4283061608</BackgroundColor>
+     </Appearance>
+     <Function ID="6"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="A7  master 25%" ID="18">
+     <WindowState Visible="True" X="890" Y="42" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4283061608</BackgroundColor>
+     </Appearance>
+     <Function ID="7"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="A8  master 50%" ID="19">
+     <WindowState Visible="True" X="1016" Y="42" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4283061608</BackgroundColor>
+     </Appearance>
+     <Function ID="8"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="A9  master 100%" ID="20">
+     <WindowState Visible="True" X="8" Y="104" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4283061608</BackgroundColor>
+     </Appearance>
+     <Function ID="9"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="A10  red, master 0" ID="21">
+     <WindowState Visible="True" X="134" Y="104" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4283061608</BackgroundColor>
+     </Appearance>
+     <Function ID="10"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Label Caption="B  CH6: strobe? (white on, everything else 0)" ID="22">
+     <WindowState Visible="True" X="8" Y="180" Width="1134" Height="30"/>
+     <Appearance>
+      <Font>Roboto Condensed,15,-1,5,700,0,0,0,0,0,0,0,0,0,0,1</Font>
+     </Appearance>
+    </Label>
+    <Button Caption="B0  CH6 = 0" ID="23">
+     <WindowState Visible="True" X="8" Y="214" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4288436756</BackgroundColor>
+     </Appearance>
+     <Function ID="11"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="B1  CH6 = 1" ID="24">
+     <WindowState Visible="True" X="134" Y="214" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4288436756</BackgroundColor>
+     </Appearance>
+     <Function ID="12"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="B5  CH6 = 5" ID="25">
+     <WindowState Visible="True" X="260" Y="214" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4288436756</BackgroundColor>
+     </Appearance>
+     <Function ID="13"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="B6  CH6 = 6" ID="26">
+     <WindowState Visible="True" X="386" Y="214" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4288436756</BackgroundColor>
+     </Appearance>
+     <Function ID="14"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="B10  CH6 = 10" ID="27">
+     <WindowState Visible="True" X="512" Y="214" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4288436756</BackgroundColor>
+     </Appearance>
+     <Function ID="15"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="B11  CH6 = 11" ID="28">
+     <WindowState Visible="True" X="638" Y="214" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4288436756</BackgroundColor>
+     </Appearance>
+     <Function ID="16"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="B16  CH6 = 16" ID="29">
+     <WindowState Visible="True" X="764" Y="214" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4288436756</BackgroundColor>
+     </Appearance>
+     <Function ID="17"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="B64  CH6 = 64" ID="30">
+     <WindowState Visible="True" X="890" Y="214" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4288436756</BackgroundColor>
+     </Appearance>
+     <Function ID="18"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="B128  CH6 = 128" ID="31">
+     <WindowState Visible="True" X="1016" Y="214" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4288436756</BackgroundColor>
+     </Appearance>
+     <Function ID="19"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="B255  CH6 = 255" ID="32">
+     <WindowState Visible="True" X="8" Y="276" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4288436756</BackgroundColor>
+     </Appearance>
+     <Function ID="20"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Label Caption="C  CH8: macro bands (master 255, RGBW 0, CH7 = 128)" ID="33">
+     <WindowState Visible="True" X="8" Y="352" Width="1134" Height="30"/>
+     <Appearance>
+      <Font>Roboto Condensed,15,-1,5,700,0,0,0,0,0,0,0,0,0,0,1</Font>
+     </Appearance>
+    </Label>
+    <Button Caption="C0  CH8 = 0" ID="34">
+     <WindowState Visible="True" X="8" Y="386" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4281298782</BackgroundColor>
+     </Appearance>
+     <Function ID="21"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="C25  CH8 = 25" ID="35">
+     <WindowState Visible="True" X="134" Y="386" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4281298782</BackgroundColor>
+     </Appearance>
+     <Function ID="22"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="C50  CH8 = 50" ID="36">
+     <WindowState Visible="True" X="260" Y="386" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4281298782</BackgroundColor>
+     </Appearance>
+     <Function ID="23"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="C51  CH8 = 51" ID="37">
+     <WindowState Visible="True" X="386" Y="386" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4281298782</BackgroundColor>
+     </Appearance>
+     <Function ID="24"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="C75  CH8 = 75" ID="38">
+     <WindowState Visible="True" X="512" Y="386" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4281298782</BackgroundColor>
+     </Appearance>
+     <Function ID="25"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="C100  CH8 = 100" ID="39">
+     <WindowState Visible="True" X="638" Y="386" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4281298782</BackgroundColor>
+     </Appearance>
+     <Function ID="26"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="C101  CH8 = 101" ID="40">
+     <WindowState Visible="True" X="764" Y="386" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4281298782</BackgroundColor>
+     </Appearance>
+     <Function ID="27"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="C125  CH8 = 125" ID="41">
+     <WindowState Visible="True" X="890" Y="386" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4281298782</BackgroundColor>
+     </Appearance>
+     <Function ID="28"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="C150  CH8 = 150" ID="42">
+     <WindowState Visible="True" X="1016" Y="386" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4281298782</BackgroundColor>
+     </Appearance>
+     <Function ID="29"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="C151  CH8 = 151" ID="43">
+     <WindowState Visible="True" X="8" Y="448" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4281298782</BackgroundColor>
+     </Appearance>
+     <Function ID="30"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="C175  CH8 = 175" ID="44">
+     <WindowState Visible="True" X="134" Y="448" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4281298782</BackgroundColor>
+     </Appearance>
+     <Function ID="31"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="C200  CH8 = 200" ID="45">
+     <WindowState Visible="True" X="260" Y="448" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4281298782</BackgroundColor>
+     </Appearance>
+     <Function ID="32"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="C201  CH8 = 201" ID="46">
+     <WindowState Visible="True" X="386" Y="448" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4281298782</BackgroundColor>
+     </Appearance>
+     <Function ID="33"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="C230  CH8 = 230" ID="47">
+     <WindowState Visible="True" X="512" Y="448" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4281298782</BackgroundColor>
+     </Appearance>
+     <Function ID="34"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="C255  CH8 = 255" ID="48">
+     <WindowState Visible="True" X="638" Y="448" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4281298782</BackgroundColor>
+     </Appearance>
+     <Function ID="35"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Label Caption="D  CH7: speed? (master 255, RGBW 0)" ID="49">
+     <WindowState Visible="True" X="8" Y="524" Width="1134" Height="30"/>
+     <Appearance>
+      <Font>Roboto Condensed,15,-1,5,700,0,0,0,0,0,0,0,0,0,0,1</Font>
+     </Appearance>
+    </Label>
+    <Button Caption="D1  gradual, speed 0" ID="50">
+     <WindowState Visible="True" X="8" Y="558" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4284172958</BackgroundColor>
+     </Appearance>
+     <Function ID="36"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="D2  gradual, speed 32" ID="51">
+     <WindowState Visible="True" X="134" Y="558" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4284172958</BackgroundColor>
+     </Appearance>
+     <Function ID="37"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="D3  gradual, speed 128" ID="52">
+     <WindowState Visible="True" X="260" Y="558" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4284172958</BackgroundColor>
+     </Appearance>
+     <Function ID="38"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="D4  gradual, speed 255" ID="53">
+     <WindowState Visible="True" X="386" Y="558" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4284172958</BackgroundColor>
+     </Appearance>
+     <Function ID="39"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="D5  pulse, speed 0" ID="54">
+     <WindowState Visible="True" X="512" Y="558" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4284172958</BackgroundColor>
+     </Appearance>
+     <Function ID="40"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="D6  pulse, speed 255" ID="55">
+     <WindowState Visible="True" X="638" Y="558" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4284172958</BackgroundColor>
+     </Appearance>
+     <Function ID="41"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="D7  jump/select, speed 0" ID="56">
+     <WindowState Visible="True" X="764" Y="558" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4284172958</BackgroundColor>
+     </Appearance>
+     <Function ID="42"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="D8  jump/select, speed 255" ID="57">
+     <WindowState Visible="True" X="890" Y="558" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4284172958</BackgroundColor>
+     </Appearance>
+     <Function ID="43"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="D9  CH7 alone (no macro)" ID="58">
+     <WindowState Visible="True" X="1016" Y="558" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4284172958</BackgroundColor>
+     </Appearance>
+     <Function ID="44"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="D10  sound band, speed 0" ID="59">
+     <WindowState Visible="True" X="8" Y="620" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4284172958</BackgroundColor>
+     </Appearance>
+     <Function ID="45"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="D11  sound band, speed 255" ID="60">
+     <WindowState Visible="True" X="134" Y="620" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4284172958</BackgroundColor>
+     </Appearance>
+     <Function ID="46"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Label Caption="E  Interactions (macro gradual 125, speed 128 unless noted)" ID="61">
+     <WindowState Visible="True" X="8" Y="696" Width="1134" Height="30"/>
+     <Appearance>
+      <Font>Roboto Condensed,15,-1,5,700,0,0,0,0,0,0,0,0,0,0,1</Font>
+     </Appearance>
+    </Label>
+    <Button Caption="E1  macro + red 255" ID="62">
+     <WindowState Visible="True" X="8" Y="730" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4287249229</BackgroundColor>
+     </Appearance>
+     <Function ID="47"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="E2  macro + white 255" ID="63">
+     <WindowState Visible="True" X="134" Y="730" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4287249229</BackgroundColor>
+     </Appearance>
+     <Function ID="48"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="E3  macro, master 0" ID="64">
+     <WindowState Visible="True" X="260" Y="730" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4287249229</BackgroundColor>
+     </Appearance>
+     <Function ID="49"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="E4  macro, master 128" ID="65">
+     <WindowState Visible="True" X="386" Y="730" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4287249229</BackgroundColor>
+     </Appearance>
+     <Function ID="50"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="E5  macro + CH6 = 128" ID="66">
+     <WindowState Visible="True" X="512" Y="730" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4287249229</BackgroundColor>
+     </Appearance>
+     <Function ID="51"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="E6  jump + CH6 = 128" ID="67">
+     <WindowState Visible="True" X="638" Y="730" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4287249229</BackgroundColor>
+     </Appearance>
+     <Function ID="52"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="E7  sound + white" ID="68">
+     <WindowState Visible="True" X="764" Y="730" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4287249229</BackgroundColor>
+     </Appearance>
+     <Function ID="53"/>
+     <Action>Toggle</Action>
+    </Button>
+    <Button Caption="E8  sound only" ID="69">
+     <WindowState Visible="True" X="890" Y="730" Width="118" Height="54"/>
+     <Appearance>
+      <BackgroundColor>4287249229</BackgroundColor>
+     </Appearance>
+     <Function ID="54"/>
+     <Action>Toggle</Action>
+    </Button>
+   </SoloFrame>
+  </Frame>
+ </VirtualConsole>
+</Workspace>

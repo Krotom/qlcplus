@@ -614,6 +614,21 @@ Rectangle
             }
 
             // ################## STATUS CLUSTER ##################
+            // only there when a newer release was found
+            StatusChip
+            {
+                id: updateChip
+                Layout.alignment: Qt.AlignVCenter
+                visible: updateChecker.updateAvailable
+                faSource: FontAwesome.fa_arrow_up_from_bracket
+                label: qsTr("Update")
+                showLabel: mainView.width > 1350
+                active: true
+                activeColor: UISettings.liveColor
+                tooltip: qsTr("Version %1 is available. Click for details").arg(updateChecker.latestVersion)
+                onClicked: mainView.openUpdateDialog(false)
+            }
+
             // Output state that matters on stage, always visible: blackout, stop all, widget mute, DMX output
             StatusChip
             {
@@ -746,6 +761,20 @@ Rectangle
                       "It can be adjusted in the UI Settings panel, from the Actions menu.")
                  .arg(UISettings.scalingFactor.toFixed(2))
         standardButtons: Dialog.Ok
+    }
+
+    /** The software update dialog: opened by the Update chip and by the Actions menu */
+    PopupUpdate
+    {
+        id: updatePopup
+    }
+
+    /** Show the update dialog; with checkFirst a new check is started (the Actions menu entry) */
+    function openUpdateDialog(checkFirst)
+    {
+        updatePopup.open()
+        if (checkFirst && !updateChecker.checking)
+            updateChecker.checkNow()
     }
 
     /** Menu to open/load/save a project */
