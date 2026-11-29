@@ -32,10 +32,13 @@ class VCPage : public VCFrame
      * Initialization
      *********************************************************************/
 public:
-    VCPage(QQuickView *view = nullptr, Doc* doc = nullptr, VirtualConsole *vc = nullptr, int pageIndex = 0, QObject *parent = nullptr);
+    explicit VCPage(QQuickView *view = nullptr, Doc* doc = nullptr, VirtualConsole *vc = nullptr, int pageIndex = 0, QObject *parent = nullptr);
     ~VCPage();
 
     void resetProperties(int pageIndex);
+
+    /** @reimp */
+    void setID(quint32 id) override;
 
     /** Return the Preview Context associated to this VC page */
     PreviewContext *previewContext() const;

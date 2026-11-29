@@ -110,7 +110,7 @@ class VCWidget : public QObject
      * Initialization
      *********************************************************************/
 public:
-    VCWidget(Doc* doc = nullptr, QObject* parent = nullptr);
+    explicit VCWidget(Doc* doc = nullptr, QObject* parent = nullptr);
     virtual ~VCWidget();
 
     void setDocModified();
@@ -131,7 +131,7 @@ public:
     virtual bool supportsPresets() const;
 
     /** Remap this widget's channels using the provided $remapMap */
-    virtual void remapChannels(const QMap<SceneValue, SceneValue> &remapMap);
+    virtual void remapChannels(const QMultiMap<SceneValue, SceneValue> &remapMap);
 
     /** Return a QML resource for preset properties */
     virtual QString presetsResource() const;

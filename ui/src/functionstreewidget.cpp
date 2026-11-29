@@ -198,13 +198,13 @@ void FunctionsTreeWidget::addFolder()
     if (fullPath.endsWith('/') == false)
         fullPath.append("/");
 
-    QString newName = "New folder";
+    QString newName(tr("New folder"));
 
     int folderCount = 1;
 
     while (m_foldersMap.contains(fullPath + newName))
     {
-        newName = "New Folder " + QString::number(folderCount++);
+        newName = tr("New folder") + " " + QString::number(folderCount++);
     }
 
     fullPath += newName;
@@ -325,6 +325,10 @@ void FunctionsTreeWidget::slotItemChanged(QTreeWidgetItem *item)
         blockSignals(false);
         return;
     }
+
+    // path separators are not allowed in folder names
+    if (item->text(COL_NAME).contains('/'))
+        item->setText(COL_NAME, item->text(COL_NAME).replace('/', '-'));
 
     QTreeWidgetItem *parent = item->parent();
     if (parent != NULL)

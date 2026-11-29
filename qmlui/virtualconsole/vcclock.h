@@ -37,7 +37,7 @@ class VCClockSchedule : public QObject
     Q_PROPERTY(int weekFlags READ weekFlags WRITE setWeekFlags NOTIFY weekFlagsChanged)
 
 public:
-    VCClockSchedule(QObject* parent = 0);
+    explicit VCClockSchedule(QObject* parent = 0);
 
     virtual ~VCClockSchedule() { }
 
@@ -122,7 +122,7 @@ class VCClock : public VCWidget
      * Initialization
      *********************************************************************/
 public:
-    VCClock(Doc* doc = nullptr, QObject *parent = nullptr);
+    explicit VCClock(Doc* doc = nullptr, QObject *parent = nullptr);
     virtual ~VCClock();
 
     /** @reimp */
@@ -225,6 +225,17 @@ signals:
 private:
     bool m_enableSchedule;
     QList<VCClockSchedule*>m_scheduleList;
+
+    /*********************************************************************
+     * External input
+     *********************************************************************/
+public:
+    /** @reimp */
+    void updateFeedback() override;
+
+public slots:
+    /** @reimp */
+    void slotInputValueChanged(quint8 id, uchar value) override;
 
     /*********************************************************************
      * Load & Save

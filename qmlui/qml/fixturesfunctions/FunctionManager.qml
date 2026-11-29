@@ -328,6 +328,7 @@ Rectangle
                 onToggled:
                 {
                     functionManager.searchFilter = ""
+                    sTextInput.clear()
                     if (checked)
                         sTextInput.forceActiveFocus()
                 }
@@ -364,16 +365,16 @@ Rectangle
               id: sTextInput
               x: parent.height + 2
               anchors.verticalCenter: parent.verticalCenter
-              width: parent.width - x - clearFilter.width - 4
+              width: parent.width - x - parent.height - 4
               color: UISettings.fgMain
-              text: functionManager.searchFilter
+              Component.onCompleted: text = functionManager.searchFilter
               font.family: UISettings.robotoFontName
               font.pixelSize: parent.height * 0.55
               selectionColor: UISettings.highlightPressed
               selectByMouse: true
               clip: true
 
-              onTextEdited: functionManager.searchFilter = text
+              onDisplayTextChanged: functionManager.searchFilter = displayText.trim()
               Keys.onEscapePressed: { text = ""; functionManager.searchFilter = ""; functionsListView.forceActiveFocus() }
 
               Text
@@ -386,24 +387,25 @@ Rectangle
               }
           }
 
-          // clear button
-          Text
+          MouseArea
           {
-              id: clearFilter
-              visible: sTextInput.text !== ""
               anchors.right: parent.right
-              anchors.rightMargin: 8
+              anchors.rightMargin: 3
               anchors.verticalCenter: parent.verticalCenter
-              font.family: UISettings.fontAwesomeFontName
-              font.pixelSize: parent.height * 0.5
-              color: UISettings.fgLight
-              text: FontAwesome.fa_xmark
+              width: height
+              height: parent.height - 6
+              visible: sTextInput.displayText.length > 0
+              hoverEnabled: true
+              cursorShape: Qt.PointingHandCursor
+              onClicked: sTextInput.clear()
 
-              MouseArea
+              Text
               {
-                  anchors.fill: parent
-                  anchors.margins: -6
-                  onClicked: { sTextInput.text = ""; functionManager.searchFilter = "" }
+                  anchors.centerIn: parent
+                  color: parent.pressed ? UISettings.highlight : parent.containsMouse ? UISettings.hover : "gray"
+                  font.family: UISettings.fontAwesomeFontName
+                  font.pixelSize: parent.height - 6
+                  text: FontAwesome.fa_xmark
               }
           }
       }

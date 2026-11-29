@@ -7,10 +7,11 @@ set(TS_FILES
     HID_fr_FR.ts
     HID_it_IT.ts
     HID_nl_NL.ts
-    HID_cz_CZ.ts
+    HID_cs_CZ.ts
     HID_pt_BR.ts
     HID_ca_ES.ts
     HID_ja_JP.ts
+    HID_ru_RU.ts
 )
 
 if(QT_VERSION_MAJOR GREATER 5)
@@ -41,7 +42,17 @@ target_link_libraries(${module_name} PRIVATE
     Qt${QT_MAJOR_VERSION}::Widgets
 )
 
-if(UNIX AND NOT APPLE)
+if(ANDROID)
+    target_sources(${module_name} PRIVATE
+        android/hidapi.cpp
+        android/hidandroid.h
+        ../interfaces/qlcandroidusb.cpp ../interfaces/qlcandroidusb.h
+    )
+
+    target_include_directories(${module_name} PRIVATE
+        android
+    )
+elseif(UNIX AND NOT APPLE)
     target_sources(${module_name} PRIVATE
         linux/hidapi.cpp
         linux/hidlinuxjoystick.cpp linux/hidlinuxjoystick.h
@@ -81,7 +92,7 @@ if(WIN32)
     )
 endif()
 
-if (UNIX AND NOT APPLE)
+if (UNIX AND NOT APPLE AND NOT ANDROID)
    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/linux/z65-fx5-hid.rules"
            DESTINATION ${UDEVRULESDIR})
    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/linux/org.qlcplus.QLCPlus.hid.metainfo.xml"

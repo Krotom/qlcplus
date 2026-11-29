@@ -1207,6 +1207,8 @@ void FunctionManager::setFolderPath(QString oldAbsPath, QString newPath, bool is
 
     if (isRelative)
     {
+        // path separators are not allowed in folder names
+        newPath.replace('/', '-').replace(TreeModel::separator(), '-');
         tokens.removeLast();
         tokens.append(newPath);
         newAbsPath = tokens.join(TreeModel::separator());
@@ -1318,6 +1320,9 @@ bool FunctionManager::createFolder(QString folderName)
 {
     QString basePath;
     QString compPath;
+
+    // path separators are not allowed in folder names
+    folderName.replace('/', '-').replace(TreeModel::separator(), '-');
 
     // check if there is some selected folder
     if (m_selectedFolderList.count())
@@ -1775,7 +1780,7 @@ void FunctionManager::addFunctionTreeItem(Function *func)
             static_cast<Qt::ConnectionType>(Qt::AutoConnection | Qt::UniqueConnection));
 
     if ((m_filter == 0 || m_filter & func->type()) &&
-        (m_searchFilter.length() < SEARCH_MIN_CHARS || func->name().toLower().contains(m_searchFilter)))
+        (m_searchFilter.length() < SEARCH_MIN_CHARS || func->name().contains(m_searchFilter, Qt::CaseInsensitive)))
     {
         QVariantList params;
         params.append(QVariant::fromValue(func)); // classRef
