@@ -18,6 +18,7 @@
   limitations under the License.
 */
 
+#include <QSettings>
 #include <QDebug>
 #include <QTexture>
 #include <QPainter>
@@ -122,6 +123,16 @@ MainView3D::MainView3D(QQuickView *view, Doc *doc, QObject *parent)
     m_genericItemsList->setRoleNames(listRoles);
 
     resetCameraPosition();
+
+    // the look of the 3D view is kept between sessions (it is the same for every project)
+    QSettings settings;
+    int quality = settings.value("View3D/Quality", int(m_renderQuality)).toInt();
+    if (quality >= LowQuality && quality <= UltraQuality)
+        m_renderQuality = RenderQuality(quality);
+    m_ambientIntensity = qBound(0.0f, settings.value("View3D/Ambient", m_ambientIntensity).toFloat(), 1.0f);
+    m_smokeAmount = qBound(0.0f, settings.value("View3D/Smoke", m_smokeAmount).toFloat(), 1.0f);
+    if (settings.value("View3D/ShowFPS", false).toBool())
+        m_frameCountEnabled = true;
 }
 
 MainView3D::~MainView3D()
@@ -399,6 +410,7 @@ void MainView3D::setFrameCountEnabled(bool enable)
         return;
 
     m_frameCountEnabled = enable;
+    QSettings().setValue("View3D/ShowFPS", enable);
 
     if (enable)
     {
@@ -2835,6 +2847,7 @@ void MainView3D::setRenderQuality(MainView3D::RenderQuality renderQuality)
         return;
 
     m_renderQuality = renderQuality;
+    QSettings().setValue("View3D/Quality", int(m_renderQuality));
     emit renderQualityChanged(m_renderQuality);
 
     // The frame graph is built once, and it reads the flags on each fixture item
@@ -2906,6 +2919,7 @@ void MainView3D::setAmbientIntensity(float ambientIntensity)
         return;
 
     m_ambientIntensity = ambientIntensity;
+    QSettings().setValue("View3D/Ambient", m_ambientIntensity);
     emit ambientIntensityChanged(m_ambientIntensity);
 }
 
@@ -2920,6 +2934,7 @@ void MainView3D::setSmokeAmount(float smokeAmount)
         return;
 
     m_smokeAmount = smokeAmount;
+    QSettings().setValue("View3D/Smoke", m_smokeAmount);
     emit smokeAmountChanged(m_smokeAmount);
 }
 

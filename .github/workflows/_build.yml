@@ -36,7 +36,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set environment
         run: |
@@ -109,6 +109,9 @@ jobs:
           find ${INSTALL_ROOT}/usr/bin/ -name plugins.qmltypes -type f -delete
           find ${INSTALL_ROOT}/usr/bin -name '*.qmlc' -type f -delete
 
+      - name: QML smoke test (the application starts a project without QML errors)
+        run: bash modern-ui/dev/qml-smoke.sh "${INSTALL_ROOT}/usr/bin/qlcplus5" modern-ui/stage-config/stage.qxw
+
       - name: Build the AppImage
         run: |
           wget -q -c https://github.com/AppImage/AppImageKit/releases/download/continuous/AppRun-x86_64 -O ${INSTALL_ROOT}/AppRun
@@ -123,7 +126,7 @@ jobs:
           "./QLC+_Modern_${{ inputs.version }}_x86_64.AppImage" --platform offscreen --version
 
       - name: Store the AppImage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: linux-appimage
           path: QLC+_Modern_${{ inputs.version }}_x86_64.AppImage
@@ -134,7 +137,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup ccache
         uses: hendrikmuhs/ccache-action@v1.2.23
@@ -243,7 +246,7 @@ jobs:
             -Version "${{ inputs.version }}" -MakeNsis $nsis
 
       - name: Store the installer and the zip
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: windows-installer
           path: |
@@ -265,7 +268,7 @@ jobs:
       MACOS_NOTARY_ISSUER: ${{ secrets.MACOS_NOTARY_ISSUER }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set environment
         shell: bash
@@ -347,7 +350,7 @@ jobs:
       - name: Create the DMG
         # a retry loop, because of 'Resource busy' errors of hdiutil on the runners
         # (https://github.com/actions/runner-images/issues/7522)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@v4
         with:
           timeout_minutes: 30
           max_attempts: 12
@@ -385,7 +388,7 @@ jobs:
           rm -f $RUNNER_TEMP/AuthKey.p8
 
       - name: Store the DMG
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: macos-dmg
           path: QLC+_Modern_${{ inputs.version }}_macos.dmg

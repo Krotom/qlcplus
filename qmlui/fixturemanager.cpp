@@ -351,7 +351,7 @@ bool FixtureManager::addFixture(QString manuf, QString model, QString mode, QStr
     connect(m_doc, SIGNAL(fixtureAdded(quint32)), this, SLOT(slotFixtureAdded(quint32)));
 
     emit fixturesCountChanged();
-    fixturesMap(); // rebuilds and emits fixturesMapChanged + fixtureNamesMapChanged
+    rebuildFixturesMap(true); // emits fixturesMapChanged + fixtureNamesMapChanged
 
     return true;
 }
@@ -474,7 +474,11 @@ QVariant FixtureManager::groupsTreeModel()
     {
         m_fixtureTree = new TreeModel(this);
         QQmlEngine::setObjectOwnership(m_fixtureTree, QQmlEngine::CppOwnership);
+        // the first read builds the tree: no signals from here, the one of groupsTreeModel would make
+        // the QML binding that is reading it loop on itself
+        bool wasBlocked = blockSignals(true);
         setPropertyEditEnabled(false);
+        blockSignals(wasBlocked);
     }
 
     return QVariant::fromValue(m_fixtureTree);
@@ -1830,6 +1834,13 @@ int FixtureManager::universeChannelOffset(quint32 fxID)
 
 QVariantList FixtureManager::fixturesMap()
 {
+    // a read must not emit the signal of the property it reads: the QML binding of it would loop on itself
+    rebuildFixturesMap(false);
+    return m_fixturesMap;
+}
+
+void FixtureManager::rebuildFixturesMap(bool notify)
+{
     bool odd = true;
     quint32 uniFilter = m_universeFilter == Universe::invalid() ? 0 : m_universeFilter;
 
@@ -1883,10 +1894,16 @@ QVariantList FixtureManager::fixturesMap()
         fixtureNamesMap.append(lastCh - firstCh);
         fixtureNamesMap.append(fx->name());
     }
-    setFixturesMap(fixturesMap);
-    setFixtureNamesMap(fixtureNamesMap);
-
-    return fixturesMap;
+    if (notify)
+    {
+        setFixturesMap(fixturesMap);
+        setFixtureNamesMap(fixtureNamesMap);
+    }
+    else
+    {
+        m_fixturesMap = fixturesMap;
+        m_fixtureNamesMap = fixtureNamesMap;
+    }
 }
 
 void FixtureManager::setFixturesMap(QVariantList fixturesMap)

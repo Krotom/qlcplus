@@ -644,6 +644,22 @@ Rectangle
                 onClicked: ioManager.blackout = !ioManager.blackout
             }
 
+            // a Grand Master left below 100% dims everything and is easy to forget: it shows only when it is not at full
+            StatusChip
+            {
+                id: grandMasterChip
+                Layout.alignment: Qt.AlignVCenter
+                visible: ioManager.grandMasterPercent < 100
+                faSource: FontAwesome.fa_sliders
+                label: qsTr("Grand Master")
+                showLabel: mainView.width > 1700
+                badge: ioManager.grandMasterPercent
+                active: true
+                activeColor: UISettings.soloColor
+                tooltip: qsTr("The Grand Master is at %1%: all the outputs are reduced. Click to bring it back to 100%").arg(ioManager.grandMasterPercent)
+                onClicked: ioManager.grandMasterPercent = 100
+            }
+
             StatusChip
             {
                 id: stopAllChip
@@ -726,6 +742,25 @@ Rectangle
     Shortcut { sequence: "Ctrl+5"; enabled: ioEntry.visible; onActivated: ioEntry.checked = true }
     Shortcut { sequence: "Ctrl+B"; onActivated: ioManager.blackout = !ioManager.blackout }
     Shortcut { sequence: "Ctrl+K"; enabled: mainToolbar.visible; onActivated: commandPalette.open() }
+    Shortcut { sequence: "Ctrl+."; onActivated: qlcplus.stopAllFunctions() }
+    Shortcut { sequence: "F1"; enabled: mainToolbar.visible; onActivated: shortcutsPopup.open() }
+    Shortcut { sequence: "Ctrl+PgDown"; enabled: mainToolbar.visible; onActivated: mainView.cycleScreen(1) }
+    Shortcut { sequence: "Ctrl+PgUp"; enabled: mainToolbar.visible; onActivated: mainView.cycleScreen(-1) }
+
+    PopupShortcuts { id: shortcutsPopup }
+    function openShortcuts() { shortcutsPopup.open() }
+
+    /** The next (1) or previous (-1) of the main screens that are available */
+    function cycleScreen(step)
+    {
+        var entries = [fnfEntry, vcEntry, sdEntry, smEntry, ioEntry].filter(function(e) { return e.visible })
+        if (entries.length < 2)
+            return
+        var cur = 0
+        for (var i = 0; i < entries.length; i++)
+            if (entries[i].checked) cur = i
+        entries[(cur + step + entries.length) % entries.length].checked = true
+    }
 
     CommandPalette
     {
@@ -739,7 +774,9 @@ Rectangle
         ]
         actions: [
             { title: ioManager.blackout ? qsTr("Release blackout") : qsTr("Blackout"), sub: "Ctrl+B", run: function() { ioManager.blackout = !ioManager.blackout } },
-            { title: qsTr("Stop all functions"), run: function() { qlcplus.stopAllFunctions() } },
+            { title: qsTr("Stop all functions"), sub: "Ctrl+.", run: function() { qlcplus.stopAllFunctions() } },
+            { title: qsTr("Keyboard shortcuts"), sub: "F1", run: function() { shortcutsPopup.open() } },
+            { title: qsTr("Check for updates"), run: function() { mainView.openUpdateDialog(true) } },
             { title: virtualConsole && virtualConsole.muteActive ? qsTr("Clear mute and solo") : qsTr("Mute all widgets"),
               run: function() { if (virtualConsole) virtualConsole.setAllMuted(!virtualConsole.muteActive) } },
             { title: qsTr("Save project"), run: function() { mainView.saveProject() } },

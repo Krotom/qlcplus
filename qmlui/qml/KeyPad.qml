@@ -37,6 +37,20 @@ Rectangle
     property bool showDMXcontrol: true
     property bool showTapButton: false
 
+    /** The commands typed before, the latest first: Up and Down in the command box walk through them */
+    property var history: []
+    property int historyIndex: -1
+
+    function recall(step)
+    {
+        if (!history || history.length === 0)
+            return
+        var idx = Math.max(-1, Math.min(history.length - 1, historyIndex + step))
+        historyIndex = idx
+        commandBox.text = idx >= 0 ? history[idx] : ""
+        commandBox.cursorPosition = commandBox.text.length
+    }
+
     property alias commandString: commandBox.text
     property real itemHeight: Math.max(minItemHeight, keyPadRoot.height / keyPadGrid.rows) - 3
 
@@ -49,6 +63,7 @@ Rectangle
     onVisibleChanged: if (visible) commandBox.selectAndFocus()
 
     signal executeCommand(string cmd)
+    onExecuteCommand: historyIndex = -1
     signal escapePressed()
     signal tapTimeChanged(int time)
 
@@ -88,6 +103,8 @@ Rectangle
             color: UISettings.fgLight
             onAccepted: keyPadRoot.executeCommand(keyPadRoot.commandString)
             Keys.onEscapePressed: keyPadRoot.escapePressed()
+            Keys.onUpPressed: keyPadRoot.recall(1)
+            Keys.onDownPressed: keyPadRoot.recall(-1)
         }
 
         GenericButton

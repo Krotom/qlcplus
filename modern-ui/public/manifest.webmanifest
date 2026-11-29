@@ -1,0 +1,14 @@
+{
+  "name": "QLC+ Control",
+  "short_name": "QLC+",
+  "description": "Remote control for QLC+: Virtual Console, Simple Desk, keypad, fixtures and functions",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c0e11",
+  "theme_color": "#0c0e11",
+  "icons": [
+    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

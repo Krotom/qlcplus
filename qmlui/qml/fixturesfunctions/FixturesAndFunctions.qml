@@ -266,8 +266,10 @@ Rectangle
                     width: UISettings.iconSizeMedium * 2
                     implicitHeight: viewToolbar.height - 2
                     fontColor: UISettings.fgMain
-                    onZoomOutClicked: previewLoader.item.setZoom(-0.5)
-                    onZoomInClicked: previewLoader.item.setZoom(0.5)
+                    // not every view can zoom (the DMX and universe views cannot): no button, no error
+                    visible: previewLoader.item && typeof previewLoader.item.setZoom === "function"
+                    onZoomOutClicked: if (visible) previewLoader.item.setZoom(-0.5)
+                    onZoomInClicked: if (visible) previewLoader.item.setZoom(0.5)
                 }
 
                 IconButton
@@ -278,7 +280,8 @@ Rectangle
                     tooltip: qsTr("Show/hide the view settings")
                     faColor: UISettings.fgMain
                     faSource: FontAwesome.fa_bars
-                    onToggled: previewLoader.item.showSettings(checked)
+                    visible: previewLoader.item && typeof previewLoader.item.showSettings === "function"
+                    onToggled: if (visible) previewLoader.item.showSettings(checked)
                 }
             }
         }

@@ -83,6 +83,7 @@
     <file alias="CustomPopupDialog.qml">qml/popup/CustomPopupDialog.qml</file>
     <file alias="PopupAbout.qml">qml/popup/PopupAbout.qml</file>
     <file alias="PopupUpdate.qml">qml/popup/PopupUpdate.qml</file>
+    <file alias="PopupShortcuts.qml">qml/popup/PopupShortcuts.qml</file>
     <file alias="PopupRestoreBackup.qml">qml/popup/PopupRestoreBackup.qml</file>
     <file alias="BackupPopups.qml">qml/popup/BackupPopups.qml</file>
     <file alias="PopupAnimationPreset.qml">qml/popup/PopupAnimationPreset.qml</file>

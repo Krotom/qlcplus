@@ -51,6 +51,7 @@ class InputOutputManager final : public PreviewContext
     Q_PROPERTY(int audioInputLevel READ audioInputLevel NOTIFY audioInputLevelChanged)
     Q_PROPERTY(int audioOutputBuffer READ audioOutputBuffer WRITE setAudioOutputBuffer NOTIFY audioOutputBufferChanged)
     Q_PROPERTY(bool blackout READ blackout WRITE setBlackout NOTIFY blackoutChanged)
+    Q_PROPERTY(int grandMasterPercent READ grandMasterPercent WRITE setGrandMasterPercent NOTIFY grandMasterPercentChanged)
 
     Q_PROPERTY(bool inputCanConfigure READ inputCanConfigure NOTIFY inputCanConfigureChanged)
     Q_PROPERTY(bool outputCanConfigure READ outputCanConfigure NOTIFY outputCanConfigureChanged)
@@ -91,6 +92,10 @@ public:
 
     /** Get/Set the global output blackout state */
     bool blackout() const;
+
+    /** The Grand Master of the engine, 0 - 100. It can be moved by a Virtual Console slider, an input, a script */
+    int grandMasterPercent() const;
+    void setGrandMasterPercent(int percent);
     void setBlackout(bool blackout);
 
 signals:
@@ -99,6 +104,7 @@ signals:
     void universesListModelChanged();
     void selectedIndexChanged();
     void blackoutChanged(bool blackout);
+    void grandMasterPercentChanged();
 
 private:
     /** List of references to the current Universes in Doc */

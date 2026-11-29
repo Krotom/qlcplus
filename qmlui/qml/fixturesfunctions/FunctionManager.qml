@@ -360,6 +360,13 @@ Rectangle
               text: FontAwesome.fa_magnifying_glass
           }
 
+          Shortcut
+          {
+              sequences: [ StandardKey.Find ]
+              enabled: fmContainer.visible
+              onActivated: { sTextInput.forceActiveFocus(); sTextInput.selectAll() }
+          }
+
           TextInput
           {
               id: sTextInput
@@ -433,6 +440,7 @@ Rectangle
                   loadFunctionEditor(ids[0], f.type)
           }
 
+          Keys.onSpacePressed: if (functionManager.selectedFunctionCount > 0) functionManager.previewEnabled = !functionManager.previewEnabled
           Keys.onReturnPressed: openSelected()
           Keys.onEnterPressed: openSelected()
 

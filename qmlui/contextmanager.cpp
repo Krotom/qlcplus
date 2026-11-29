@@ -600,6 +600,10 @@ void ContextManager::handleKeyPress(QKeyEvent *e)
                 else
                     Tardis::instance()->undoAction();
             break;
+            case Qt::Key_Y:
+                // the redo of every other application
+                Tardis::instance()->redoAction();
+            break;
             case Qt::Key_F11:
                 /* Available at any access level: it only affects the window */
                 if (app)

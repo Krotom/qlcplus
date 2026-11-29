@@ -517,6 +517,7 @@ Rectangle
             KeyPad
             {
                 id: keypad
+                history: simpleDesk.commandHistory
                 x: parent.width - width
                 height: parent.height
 

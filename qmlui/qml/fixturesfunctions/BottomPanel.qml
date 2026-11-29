@@ -153,9 +153,9 @@ Rectangle
                 faSource: FontAwesome.fa_sliders
                 faColor: UISettings.fgMain
                 checkable: true
-                checked: sceneEditor ? sceneEditor.externalControlEnabled : false
+                checked: (typeof sceneEditor !== "undefined" && sceneEditor) ? sceneEditor.externalControlEnabled : false
                 tooltip: qsTr("Control the channels with an external controller. The Virtual Console will not receive input signals")
-                onToggled: if (sceneEditor) sceneEditor.externalControlEnabled = checked
+                onToggled: if (typeof sceneEditor !== "undefined" && sceneEditor) sceneEditor.externalControlEnabled = checked
             }
 
             // external controller: normal / pan & tilt mode
@@ -166,9 +166,9 @@ Rectangle
                 height: UISettings.iconSizeDefault
                 faSource: FontAwesome.fa_crosshairs
                 checkable: true
-                checked: sceneEditor ? sceneEditor.panTiltMode : false
+                checked: (typeof sceneEditor !== "undefined" && sceneEditor) ? sceneEditor.panTiltMode : false
                 tooltip: qsTr("Toggle Pan & Tilt mode. The faders will control pan, pan fine, tilt and tilt fine of one fixture")
-                onToggled: if (sceneEditor) sceneEditor.panTiltMode = checked
+                onToggled: if (typeof sceneEditor !== "undefined" && sceneEditor) sceneEditor.panTiltMode = checked
             }
 
             // external controller: previous page
@@ -179,9 +179,9 @@ Rectangle
                 height: UISettings.iconSizeDefault
                 faSource: FontAwesome.fa_angle_left
                 faColor: UISettings.fgMain
-                enabled: sceneEditor ? sceneEditor.externalPage > 0 : false
+                enabled: (typeof sceneEditor !== "undefined" && sceneEditor) ? sceneEditor.externalPage > 0 : false
                 tooltip: qsTr("Shift the faders mapping backward")
-                onClicked: if (sceneEditor) sceneEditor.changeExternalPage(-1)
+                onClicked: if (typeof sceneEditor !== "undefined" && sceneEditor) sceneEditor.changeExternalPage(-1)
             }
 
             // external controller: next page
@@ -192,9 +192,9 @@ Rectangle
                 height: UISettings.iconSizeDefault
                 faSource: FontAwesome.fa_angle_right
                 faColor: UISettings.fgMain
-                enabled: sceneEditor ? sceneEditor.externalPage < sceneEditor.externalPageCount - 1 : false
+                enabled: (typeof sceneEditor !== "undefined" && sceneEditor) ? sceneEditor.externalPage < sceneEditor.externalPageCount - 1 : false
                 tooltip: qsTr("Shift the faders mapping forward")
-                onClicked: if (sceneEditor) sceneEditor.changeExternalPage(1)
+                onClicked: if (typeof sceneEditor !== "undefined" && sceneEditor) sceneEditor.changeExternalPage(1)
             }
 
             // filler
@@ -214,7 +214,7 @@ Rectangle
                 faColor: UISettings.fgMain
                 tooltip: qsTr("Copy the selected channel values to all the fixtures of the same type")
                 enabled: isOpen && sceneEditor.selectedChannelCount > 0 ? true : false
-                onClicked: if (sceneEditor) sceneEditor.pasteToAllFixtureSameType()
+                onClicked: if (typeof sceneEditor !== "undefined" && sceneEditor) sceneEditor.pasteToAllFixtureSameType()
             }
 
             IconButton

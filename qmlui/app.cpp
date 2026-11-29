@@ -47,6 +47,7 @@
 #include "app.h"
 #include "backupmanager.h"
 #include "updatechecker.h"
+#include "selftest.h"
 #include "projectdiff.h"
 #include "uimanager.h"
 #include "simpledesk.h"
@@ -156,7 +157,9 @@ App::~App()
 #if defined(Q_OS_ANDROID)
     settings.setValue(SETTINGS_GEOMETRY, QVariant());
 #else
-    if (m_doc->isKiosk() == false && QLCFile::hasWindowManager())
+    if (SelfTest::requested())
+        ; // the development self test uses odd window sizes: never keep them
+    else if (m_doc->isKiosk() == false && QLCFile::hasWindowManager())
         settings.setValue(SETTINGS_GEOMETRY, geometry());
     else
         settings.setValue(SETTINGS_GEOMETRY, QVariant());
@@ -329,6 +332,10 @@ void App::startup()
 
     if (restoreWindowGeometry)
         setGeometry(rect);
+
+    // development aid, see selftest.h
+    if (SelfTest::requested())
+        (new SelfTest(this, this))->start();
 }
 
 void App::toggleFullscreen()

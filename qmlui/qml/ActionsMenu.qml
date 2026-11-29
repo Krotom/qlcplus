@@ -767,6 +767,20 @@ Popup
 
         ContextMenuEntry
         {
+            id: shortcutsEntry
+            faSource: FontAwesome.fa_keyboard
+            faColor: UISettings.fgLight
+            entryText: qsTr("Keyboard shortcuts")
+            onEntered: submenuItem = null
+            onClicked:
+            {
+                menuRoot.close()
+                mainView.openShortcuts()
+            }
+        }
+
+        ContextMenuEntry
+        {
             id: updateEntry
             faSource: FontAwesome.fa_arrow_up_from_bracket
             faColor: UISettings.fgLight

@@ -207,7 +207,9 @@ Rectangle
         {
             id: groupGrid
             width: fGroupEditor.width - (viewMargin * 2)
-            height: parent.height - (viewMargin * 3)
+            // not parent.height: the parent is the content item of the flickable, which follows contentHeight,
+            // which is set from this height (a binding loop that kept growing the grid)
+            height: gridFlickable.height - (viewMargin * 3)
 
             onHeightChanged: gridFlickable.contentHeight = height + cellSize
             onWidthChanged: gridFlickable.contentWidth = width + cellSize

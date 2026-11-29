@@ -51,6 +51,9 @@ CustomPopupDialog
                 font.family: UISettings.robotoFontName
                 font.pixelSize: UISettings.textSizeDefault
                 text: "<h3>" + qlcplus.appName + "<br>" + qlcplus.appVersion + "</h3>\n" +
+                      (updateChecker.currentVersion !== "" && updateChecker.currentVersion !== "0.0.0-dev"
+                       ? qsTr("Modern UI release") + " <b>" + updateChecker.currentVersion + "</b> · " +
+                         "<a href='https://github.com/Krotom/qlcplus'>github.com/Krotom/qlcplus</a><br>" : "") +
                       "Copyright Ⓒ <b>Massimo Callegari, Heikki Junnila</b> " + qsTr("and contributors") + "<br>" +
                       qsTr("Website") + ": <a href='https://www.qlcplus.org'>https://www.qlcplus.org</a><br><br>" +
                       qsTr("This application is licensed under the terms of the") +

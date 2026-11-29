@@ -70,6 +70,7 @@ InputOutputManager::InputOutputManager(QQuickView *view, Doc *doc, QObject *pare
     // the blackout can also be changed by a VC button, a script or a web client: follow the engine
     connect(m_ioMap, SIGNAL(blackoutChanged(bool)), this, SLOT(slotBlackoutChanged(bool)));
     m_blackout = m_ioMap->blackout();
+    connect(m_ioMap, &InputOutputMap::grandMasterValueChanged, this, &InputOutputManager::grandMasterPercentChanged);
 }
 
 void InputOutputManager::slotDocLoaded()
@@ -1052,3 +1053,13 @@ void InputOutputManager::setBpmNumber(int bpmNumber)
     emit bpmNumberChanged(bpmNumber);
 }
 
+
+int InputOutputManager::grandMasterPercent() const
+{
+    return qRound(m_ioMap->grandMasterValue() * 100.0 / 255.0);
+}
+
+void InputOutputManager::setGrandMasterPercent(int percent)
+{
+    m_ioMap->setGrandMasterValue(uchar(qBound(0, qRound(qBound(0, percent, 100) * 255.0 / 100.0), 255)));
+}

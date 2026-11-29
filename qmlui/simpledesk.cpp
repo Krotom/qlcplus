@@ -18,6 +18,7 @@
 */
 
 #include <QQmlContext>
+#include <QSettings>
 
 #include "simpledesk.h"
 #include "inputoutputmap.h"
@@ -73,6 +74,9 @@ SimpleDesk::SimpleDesk(QQuickView *view, Doc *doc,
     m_channelList->setRoleNames(listRoles);
 
     m_keyPadParser = new KeyPadParser();
+
+    // the keypad commands of the last sessions
+    m_keypadCommandHistory = QSettings().value(QStringLiteral("SimpleDesk/KeypadHistory")).toStringList().mid(0, MAX_KEYPAD_HISTORY);
 
     // initialize channel value data
     for (quint32 i = 0; i < m_doc->inputOutputMap()->universesCount(); i++)
@@ -600,6 +604,7 @@ bool SimpleDesk::sendKeypadCommand(QString command)
     if (m_keypadCommandHistory.count() > MAX_KEYPAD_HISTORY)
         m_keypadCommandHistory.removeLast();
 
+    QSettings().setValue(QStringLiteral("SimpleDesk/KeypadHistory"), m_keypadCommandHistory);
     emit commandHistoryChanged();
 
     QString feedback = tr("%n channel(s) set", "", changes.count());

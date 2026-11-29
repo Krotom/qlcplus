@@ -347,6 +347,7 @@ public:
     /** Returns data for representation in a GridEditor QML component */
     QVariantList fixturesMap();
     void setFixturesMap(QVariantList fixturesMap);
+    void rebuildFixturesMap(bool notify);
 
     Q_INVOKABLE int pasteFromClipboard(QVariantList fixtureIDs);
 

@@ -22,6 +22,7 @@ set(SRC_FILES
     audioeditor.cpp audioeditor.h
     backupmanager.cpp backupmanager.h
     updatechecker.cpp updatechecker.h
+    selftest.cpp selftest.h
     projectdiff.cpp projectdiff.h
     chasereditor.cpp chasereditor.h
     collectioneditor.cpp collectioneditor.h
