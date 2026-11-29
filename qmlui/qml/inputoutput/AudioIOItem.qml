@@ -25,9 +25,7 @@ Rectangle
     id: audioItem
     width: parent.width
     height: UISettings.bigItemHeight
-    color: isSelected ? UISettings.highlightPressed : "transparent"
-    border.width: 2
-    border.color: isSelected ? UISettings.selection : "transparent"
+    color: isSelected ? Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.14) : "transparent"
 
     property int wireBoxWidth: (audioItem.width - audioBox.width) / 8 // one quarter of a audioItem side
     property bool isSelected: false
@@ -71,7 +69,7 @@ Rectangle
         {
             id: inDropRect
             anchors.fill: parent
-            color: inputDropTarget.containsDrag ? UISettings.highlight : "transparent"
+            color: inputDropTarget.containsDrag ? Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.3) : "transparent"
         }
     }
 
@@ -82,16 +80,10 @@ Rectangle
         anchors.centerIn: parent
         width: UISettings.bigItemHeight * 1.2
         height: UISettings.bigItemHeight * 0.8
-        radius: 5
-        //color: "#1C2255"
-        gradient: Gradient
-        {
-            id: bgGradient
-            GradientStop { position: 0 ; color: "#1A551B" }
-            GradientStop { position: 1 ; color: "#3C832B" }
-        }
+        radius: UISettings.controlRadius
+        color: UISettings.bgControl
         border.width: 2
-        border.color: UISettings.borderColorDark
+        border.color: UISettings.liveColor
 
         RobotoText
         {
@@ -100,7 +92,9 @@ Rectangle
             label: qsTr("Global Audio")
             wrapText: true
             textHAlign: Text.AlignHCenter
+            textVAlign: Text.AlignVCenter
             fontSize: UISettings.textSizeDefault
+            fontBold: true
         }
     }
 
@@ -143,7 +137,7 @@ Rectangle
         {
             id: outDropRect
             anchors.fill: parent
-            color: outputDropTarget.containsDrag ? UISettings.highlight : "transparent"
+            color: outputDropTarget.containsDrag ? Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.3) : "transparent"
         }
     }
 
@@ -162,13 +156,22 @@ Rectangle
         }
     }
 
+    // selection edge
+    Rectangle
+    {
+        visible: isSelected
+        width: 3
+        height: parent.height
+        color: UISettings.highlight
+    }
+
     // divider
     Rectangle
     {
         width: parent.width
-        height: 2
-        y: parent.height - 2
-        color: isSelected ? UISettings.selection : UISettings.bgLight
+        height: 1
+        y: parent.height - 1
+        color: UISettings.lineColor
     }
 }
 

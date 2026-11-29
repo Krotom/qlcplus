@@ -62,11 +62,7 @@ Rectangle
         implicitWidth: parent.width
         implicitHeight: UISettings.iconSizeMedium
         z: 5
-        gradient: Gradient
-        {
-            GradientStop { position: 0; color: UISettings.toolbarStartSub }
-            GradientStop { position: 1; color: UISettings.toolbarEnd }
-        }
+        color: UISettings.toolbarStartSub
 
         RowLayout
         {
@@ -97,7 +93,7 @@ Rectangle
                 visible: profEditor.isEditing
                 checkable: true
                 faSource: FontAwesome.fa_wand_magic_sparkles
-                faColor: "cyan"
+                faColor: UISettings.highlight
                 tooltip: qsTr("Toggle the automatic detection procedure")
 
                 onToggled:
@@ -116,7 +112,7 @@ Rectangle
                 width: height
                 height: topBar.height - 2
                 faSource: FontAwesome.fa_plus
-                faColor: "limegreen"
+                faColor: UISettings.liveColor
                 tooltip: profEditor.isEditing ? profEditor.addTooltip : qsTr("Create a new input profile")
 
                 onClicked:
@@ -162,7 +158,7 @@ Rectangle
                 width: height
                 height: topBar.height - 2
                 faSource: FontAwesome.fa_minus
-                faColor: "crimson"
+                faColor: UISettings.cutColor
                 tooltip: profEditor.isEditing ? profEditor.removeTooltip : qsTr("Delete the selected input profile(s)")
                 enabled: profEditor.isEditing ? profEditor.canRemoveItem : profListView.selectedIndex >= 0 && profListView.selectedIsUser
 

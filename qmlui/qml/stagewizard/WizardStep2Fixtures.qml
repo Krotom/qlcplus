@@ -37,7 +37,7 @@ Item
         "#E94560", "#5B9BD5", "#DDDDDD", "#AAAAAA", "#88CC66"
     ]
     readonly property var roleIcons: [
-        "💡", "🔦", "🔙", "📐", "✨", "▬", "💥", "💨", "⬆"
+        "", "", "", "", "", "", "", "", ""
     ]
 
     /* Called by FixtureDrag.js (WIZARD context) on drop. (sx, sy) are scene
@@ -85,7 +85,7 @@ Item
                 {
                     Layout.fillWidth: true
                     height: UISettings.listItemHeight * 1.1
-                    color: "#1A1A3A"
+                    color: UISettings.bgStrong
                     radius: 6
 
                     Text
@@ -97,7 +97,7 @@ Item
                         font.family: UISettings.robotoFontName
                         font.pixelSize: UISettings.textSizeDefault
                         font.bold: true
-                        color: "#AAAACC"
+                        color: UISettings.fgLight
                     }
                 }
 
@@ -108,7 +108,7 @@ Item
                     text: qsTr("Drag a fixture onto a group box on the right to patch and assign it.")
                     font.family: UISettings.robotoFontName
                     font.pixelSize: UISettings.textSizeDefault * 0.78
-                    color: "#777799"
+                    color: UISettings.fgMedium
                     wrapMode: Text.WordWrap
                 }
 
@@ -139,7 +139,7 @@ Item
                 {
                     Layout.fillWidth: true
                     height: UISettings.listItemHeight * 1.1
-                    color: "#1A1A3A"
+                    color: UISettings.bgStrong
                     radius: 6
 
                     RowLayout
@@ -155,7 +155,7 @@ Item
                             font.family: UISettings.robotoFontName
                             font.pixelSize: UISettings.textSizeDefault
                             font.bold: true
-                            color: "#AAAACC"
+                            color: UISettings.fgLight
                             verticalAlignment: Text.AlignVCenter
                         }
 
@@ -164,9 +164,9 @@ Item
                             label: qsTr("+ Add group")
                             height: UISettings.listItemHeight
                             width: UISettings.bigItemHeight * 1.5
-                            bgColor: "#0550AA"
-                            hoverColor: "#0978FF"
-                            fgColor: "white"
+                            bgColor: UISettings.highlightPressed
+                            hoverColor: UISettings.highlight
+                            fgColor: UISettings.fgMain
                             onClicked: { if (stageWizard) stageWizard.addGroup() }
                         }
                     }
@@ -211,9 +211,10 @@ Item
                             Text
                             {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: "📦"
+                                text: FontAwesome.fa_box
+                                font.family: UISettings.fontAwesomeFontName
                                 font.pixelSize: UISettings.bigItemHeight * 0.4
-                                color: "#333355"
+                                color: UISettings.fgMedium
                             }
                             Text
                             {
@@ -221,7 +222,7 @@ Item
                                 text: qsTr("Add a group, then drag fixtures from the browser into it.")
                                 font.family: UISettings.robotoFontName
                                 font.pixelSize: UISettings.textSizeDefault
-                                color: "#555577"
+                                color: UISettings.fgMedium
                                 horizontalAlignment: Text.AlignHCenter
                                 wrapMode: Text.WordWrap
                             }
@@ -249,7 +250,7 @@ Item
                 {
                     Layout.fillWidth: true
                     height: UISettings.listItemHeight * 1.1
-                    color: "#1A1A3A"
+                    color: UISettings.bgStrong
                     radius: 6
 
                     Text
@@ -261,7 +262,7 @@ Item
                         font.family: UISettings.robotoFontName
                         font.pixelSize: UISettings.textSizeDefault
                         font.bold: true
-                        color: "#AAAACC"
+                        color: UISettings.fgLight
                     }
                 }
 
@@ -306,9 +307,10 @@ Item
                         Text
                         {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: "☑"
+                            text: FontAwesome.fa_square_check
+                            font.family: UISettings.fontAwesomeFontName
                             font.pixelSize: UISettings.bigItemHeight * 0.4
-                            color: "#333355"
+                            color: UISettings.fgMedium
                         }
 
                         Text
@@ -317,7 +319,7 @@ Item
                             text: qsTr("Tick a group box to detect its capabilities here.")
                             font.family: UISettings.robotoFontName
                             font.pixelSize: UISettings.textSizeDefault
-                            color: "#555577"
+                            color: UISettings.fgMedium
                             horizontalAlignment: Text.AlignHCenter
                             wrapMode: Text.WordWrap
                         }

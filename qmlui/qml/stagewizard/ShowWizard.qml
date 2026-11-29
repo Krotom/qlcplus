@@ -27,7 +27,7 @@ Rectangle
 {
     id: wizardRoot
     anchors.fill: parent
-    color: "#1A1A2E"
+    color: UISettings.bgStronger
     z: 100
 
     property int step: stageWizard ? stageWizard.currentStep : 0
@@ -111,12 +111,7 @@ Rectangle
         {
             var ctx = getContext("2d")
             ctx.clearRect(0, 0, width, height)
-            // Subtle diagonal gradient stripes
-            var grad = ctx.createLinearGradient(0, 0, width, height)
-            grad.addColorStop(0,   "#1A1A2E")
-            grad.addColorStop(0.5, "#16213E")
-            grad.addColorStop(1,   "#0F3460")
-            ctx.fillStyle = grad
+            ctx.fillStyle = String(UISettings.bgStronger)
             ctx.fillRect(0, 0, width, height)
         }
     }
@@ -142,7 +137,7 @@ Rectangle
                 label: qsTr("Show Wizard")
                 fontSize: UISettings.textSizeDefault * 1.8
                 fontBold: true
-                labelColor: "#0978FF"
+                labelColor: UISettings.highlight
             }
 
             Item { Layout.fillWidth: true }
@@ -153,7 +148,7 @@ Rectangle
                 implicitWidth: width
                 label: wizardRoot.stepTitles[wizardRoot.step] || ""
                 fontSize: UISettings.textSizeDefault * 1.4
-                labelColor: "#AAAACC"
+                labelColor: UISettings.fgLight
             }
 
             Item { width: UISettings.iconSizeMedium }
@@ -237,7 +232,7 @@ Rectangle
         anchors.bottom: parent.bottom
         width: parent.width
         height: UISettings.bigItemHeight * 0.5
-        color: "#0D0D1A"
+        color: UISettings.bgStronger
 
         RowLayout
         {
@@ -251,9 +246,9 @@ Rectangle
                 label: qsTr("← Back")
                 visible: wizardRoot.step > 0
                 enabled: !stageWizard.isGenerating
-                bgColor: "#333355"
-                hoverColor: "#222244"
-                fgColor: "white"
+                bgColor: UISettings.bgMedium
+                hoverColor: UISettings.bgStrong
+                fgColor: UISettings.fgMain
                 width: UISettings.bigItemHeight * 2
                 height: UISettings.bigItemHeight * 0.4
                 onClicked: stageWizard.currentStep = wizardRoot.step - 1
@@ -266,7 +261,7 @@ Rectangle
             {
                 visible: stageWizard && stageWizard.isGenerating
                 label: qsTr("Generating…")
-                labelColor: "#0978FF"
+                labelColor: UISettings.highlight
                 fontSize: UISettings.textSizeDefault
             }
 
@@ -280,9 +275,9 @@ Rectangle
                        ? qsTr("Next →")
                        : qsTr("Generate ✦")
                 enabled: stageWizard ? (stageWizard.canGoNext && !stageWizard.isGenerating) : false
-                bgColor: enabled ? "#0550AA" : "#444455"
-                hoverColor: "#0978FF"
-                fgColor: "white"
+                bgColor: enabled ? UISettings.highlightPressed : UISettings.bgControl
+                hoverColor: UISettings.highlight
+                fgColor: UISettings.fgMain
                 width: UISettings.bigItemHeight * 2
                 height: UISettings.bigItemHeight * 0.4
 

@@ -26,7 +26,7 @@ Rectangle
     width: 330
     height: 370
     color: UISettings.bgMedium
-    border.color: "#222"
+    border.color: UISettings.lineColor
     border.width: 2
 
     property int colorsMask: 0

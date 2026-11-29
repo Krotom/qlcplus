@@ -27,14 +27,14 @@ Rectangle
     implicitWidth: UISettings.iconSizeDefault * 2
     implicitHeight: UISettings.iconSizeDefault
 
-    color: UISettings.bgLight
+    color: UISettings.bgControl
 
-    border.color: "#1D1D1D"
-    border.width: 2
-    radius: 5
+    border.color: UISettings.lineColor
+    border.width: 1
+    radius: UISettings.controlRadius
     clip: true
 
-    property color fontColor: "white"
+    property color fontColor: UISettings.fgLight
 
     signal zoomInClicked
     signal zoomOutClicked
@@ -45,7 +45,7 @@ Rectangle
         height: parent.height
         color: zoMouseArea.pressed ? UISettings.highlight :
                                      (zoMouseArea.containsMouse ? UISettings.bgLighter : "transparent")
-        radius: 5
+        radius: UISettings.controlRadius
 
         Text
         {
@@ -81,7 +81,7 @@ Rectangle
         height: parent.height
         color: ziMouseArea.pressed ? UISettings.highlight :
                                      (ziMouseArea.containsMouse ? UISettings.bgLighter : "transparent")
-        radius: 5
+        radius: UISettings.controlRadius
 
         Text
         {

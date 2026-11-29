@@ -51,21 +51,21 @@ VCWidgetItem
             if (playbackStatus === VCCueList.Playing)
                 playbackBtn.bgColor = "darkorange"
             else if (playbackStatus === VCCueList.Paused)
-                playbackBtn.bgColor = "green"
+                playbackBtn.bgColor = UISettings.liveColor
             else
                 playbackBtn.bgColor = UISettings.bgLight
 
             if (playbackStatus === VCCueList.Stopped)
                 stopBtn.bgColor = UISettings.bgLight
             else
-                stopBtn.bgColor = "red"
+                stopBtn.bgColor = UISettings.cutColor
         }
         else
         {
             if (playbackStatus === VCCueList.Stopped)
                 playbackBtn.bgColor = UISettings.bgLight
             else
-                playbackBtn.bgColor = "red"
+                playbackBtn.bgColor = UISettings.soloColor
 
             if (playbackStatus === VCCueList.Paused)
                 stopBtn.bgColor = "darkorange"
@@ -108,9 +108,9 @@ VCWidgetItem
                 }
                 else
                 {
-                    topLabelBox.color = primaryTop ? UISettings.highlight : "orange"
+                    topLabelBox.color = primaryTop ? UISettings.highlight : UISettings.soloColor
                     topLabel.label = "#" + ((primaryTop ? playbackIndex : nextStepIndex) + 1)
-                    bottomLabelBox.color = primaryTop ? "orange" : UISettings.highlight
+                    bottomLabelBox.color = primaryTop ? UISettings.soloColor : UISettings.highlight
                     bottomLabel.label = "#" + ((primaryTop ? nextStepIndex : playbackIndex) + 1)
                 }
             }
@@ -254,7 +254,7 @@ VCWidgetItem
                     height: parent.height
                     radius: 2
                     color: progressStatus === VCCueList.ProgressIdle ? "transparent" :
-                           progressStatus === VCCueList.ProgressFadeIn ? "#477f07" : "#0f76c5";
+                           progressStatus === VCCueList.ProgressFadeIn ? UISettings.liveColor : UISettings.highlight;
                 }
 
                 RobotoText

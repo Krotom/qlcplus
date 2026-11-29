@@ -683,10 +683,18 @@ VCCueList::PlaybackStatus VCCueList::playbackStatus() const
     return ch->isRunning() ? Playing : Stopped;
 }
 
+void VCCueList::silenceChanged(bool silenced)
+{
+    // cut: stop the chaser this cue list started
+    Chaser *ch = chaser();
+    if (silenced && ch != nullptr && ch->isRunning())
+        stopChaser();
+}
+
 void VCCueList::startChaser(int startIndex)
 {
     Chaser *ch = chaser();
-    if (ch == nullptr)
+    if (ch == nullptr || silenced())
         return;
 
     adjustFunctionIntensity(ch, intensity());

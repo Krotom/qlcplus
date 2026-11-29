@@ -59,6 +59,9 @@ public:
     bool modified() const;
     void setModified(bool newModified = true);
 
+    /** What changed in the profile since it was opened or saved, in plain words, one line each */
+    Q_INVOKABLE QStringList unsavedChanges();
+
     /* Get/Set the manufacturer of the profile currently being edited */
     QString manufacturer() const;
     void setManufacturer(const QString &newManufacturer);
@@ -89,6 +92,10 @@ private:
     Doc *m_doc;
     QLCInputProfile *m_profile;
     bool m_modified;
+
+    /** The profile as XML, and a copy of it as it was when it was opened or saved */
+    QByteArray profileXml() const;
+    QByteArray m_savedXml;
     bool m_detection;
 
     /************************************************************************

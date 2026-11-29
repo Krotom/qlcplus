@@ -36,10 +36,10 @@ Rectangle
         width: parent.width
         height: parent.height
         z: 1
-        radius: 3
-        color: UISettings.bgLighter
-        border.width: 2
-        border.color: UISettings.borderColorDark
+        radius: UISettings.controlRadius
+        color: UISettings.bgControl
+        border.width: 1
+        border.color: UISettings.bgLighter
 
         Row
         {
@@ -61,7 +61,7 @@ Rectangle
                 height: deviceBox.height
                 width: deviceBox.width - deviceIcon.width - 6
                 label: deviceName
-                labelColor: "black"
+                labelColor: UISettings.fgMain
                 fontSize: UISettings.textSizeDefault
                 wrapText: true
             }

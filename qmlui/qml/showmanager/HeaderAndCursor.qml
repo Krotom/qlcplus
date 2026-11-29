@@ -135,7 +135,7 @@ Rectangle
             width: 10
             x: -5
             y: headerHeight - 10
-            color: UISettings.selection
+            color: UISettings.highlight
         }
 
         Rectangle
@@ -143,7 +143,7 @@ Rectangle
             width: 1
             height: cursorHeight - headerHeight
             y: headerHeight
-            color: UISettings.selection
+            color: UISettings.highlight
         }
     }
 
@@ -170,14 +170,14 @@ Rectangle
 
             if (showTimeMarkers)
             {
-                context.strokeStyle = "white"
-                context.fillStyle = "black"
+                context.strokeStyle = String(UISettings.fgMain)
+                context.fillStyle = String(UISettings.bgStrong)
                 context.font = fontSize + "px \"" + UISettings.robotoFontName + "\""
                 context.fillRect(0, 0, width, headerHeight)
             }
             else
             {
-                context.strokeStyle = UISettings.bgLight
+                context.strokeStyle = String(UISettings.bgLighter)
                 context.clearRect(0, 0, width, headerHeight)
             }
 
@@ -215,12 +215,12 @@ Rectangle
                     subMsTime -= timeScale * 1000
                 }
             }
-            context.strokeStyle = UISettings.bgLight
+            context.strokeStyle = String(UISettings.bgLighter)
             context.stroke()
 
             context.beginPath()
-            context.strokeStyle = showTimeMarkers ? "white" : UISettings.bgLight
-            context.fillStyle = "white"
+            context.strokeStyle = showTimeMarkers ? String(UISettings.fgLight) : String(UISettings.bgLighter)
+            context.fillStyle = String(UISettings.fgLight)
 
             // paint bars and text markers from the end to the beginning
             for (var i = 0; i < divNum; i++)

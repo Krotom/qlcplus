@@ -63,7 +63,7 @@ SidePanel
                 visible: qlcplus.accessMask & App.AC_FixtureEditing
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/fixture.svg"
+                faSource: FontAwesome.fa_lightbulb
                 tooltip: qsTr("Add Fixtures")
                 ButtonGroup.group: fxManagerGroup
                 autoExclusive: false
@@ -75,14 +75,15 @@ SidePanel
                     animatePanel(checked)
                 }
 
-                Image
+                // small "+" badge: this button opens the fixture browser to add fixtures
+                Text
                 {
-                    x: parent.width - width - 3
-                    y: 3
-                    width: parent.height / 3
-                    height: width
-                    source: "qrc:/add.svg"
-                    sourceSize: Qt.size(width, height)
+                    x: parent.width - width - 4
+                    y: 2
+                    font.family: UISettings.fontAwesomeFontName
+                    font.pixelSize: parent.height * 0.32
+                    color: UISettings.liveColor
+                    text: FontAwesome.fa_plus
                 }
             }
 
@@ -91,7 +92,7 @@ SidePanel
                 id: grpEditor
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/group.svg"
+                faSource: FontAwesome.fa_layer_group
                 tooltip: qsTr("Fixture Groups")
                 ButtonGroup.group: fxManagerGroup
                 autoExclusive: false
@@ -114,7 +115,7 @@ SidePanel
                 id: paletteEditor
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/palette.svg"
+                faSource: FontAwesome.fa_palette
                 tooltip: qsTr("Palettes")
                 ButtonGroup.group: fxManagerGroup
                 autoExclusive: false
@@ -133,7 +134,7 @@ SidePanel
                 objectName: "capIntensity"
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/intensity.svg"
+                faSource: FontAwesome.fa_sun
                 tooltip: qsTr("Intensity")
                 counter: 0
                 ButtonGroup.group: capabilitiesGroup
@@ -169,7 +170,7 @@ SidePanel
                 objectName: "capShutter"
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/shutter.svg"
+                faSource: FontAwesome.fa_circle_half_stroke
                 tooltip: qsTr("Shutter")
                 counter: 0
                 ButtonGroup.group: capabilitiesGroup
@@ -201,7 +202,7 @@ SidePanel
                 objectName: "capPosition"
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/position.svg"
+                faSource: FontAwesome.fa_up_down_left_right
                 tooltip: qsTr("Position")
                 counter: 0
                 ButtonGroup.group: capabilitiesGroup
@@ -229,7 +230,7 @@ SidePanel
                 objectName: "capColor"
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/color.svg"
+                faSource: FontAwesome.fa_droplet
                 tooltip: qsTr("Color")
                 counter: 0
                 ButtonGroup.group: capabilitiesGroup
@@ -272,7 +273,7 @@ SidePanel
                 objectName: "capColorWheel"
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/colorwheel.svg"
+                faSource: FontAwesome.fa_circle_notch
                 tooltip: qsTr("Color Wheel")
                 counter: 0
                 ButtonGroup.group: capabilitiesGroup
@@ -302,7 +303,7 @@ SidePanel
                 objectName: "capGobos"
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/gobo.svg"
+                faSource: FontAwesome.fa_asterisk
                 tooltip: qsTr("Gobos")
                 counter: 0
                 ButtonGroup.group: capabilitiesGroup
@@ -332,7 +333,7 @@ SidePanel
                 objectName: "capBeam"
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/beam.svg"
+                faSource: FontAwesome.fa_bullseye
                 tooltip: qsTr("Beam")
                 counter: 0
                 ButtonGroup.group: capabilitiesGroup
@@ -394,7 +395,7 @@ SidePanel
             {
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/multiple.svg"
+                faSource: FontAwesome.fa_clone
                 tooltip: qsTr("Toggle multiple item selection")
                 checkable: true
                 checked: contextManager ? contextManager.multipleSelection : false
@@ -405,7 +406,7 @@ SidePanel
             {
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/selectall.svg"
+                faSource: FontAwesome.fa_expand
                 tooltip: qsTr("Select/Deselect all fixtures") + " (CTRL+A)"
                 onClicked: contextManager.toggleFixturesSelection()
             }

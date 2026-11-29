@@ -19,6 +19,7 @@
 
 import QtQuick
 import QtQuick.Controls.Basic
+import QtQuick.Effects
 
 import "."
 
@@ -36,17 +37,20 @@ Button
     rightPadding: 0
 
     property int counter: 1
-    property color bgColor: UISettings.bgLight
-    property color hoverColor: UISettings.hover
+    property color bgColor: UISettings.bgControl
+    property color hoverColor: UISettings.bgLighter
     property color pressColor: UISettings.highlightPressed
     property color checkedColor: UISettings.highlight
 
     property alias border: contentBody.border
     property alias radius: contentBody.radius
     property string imgSource: ""
+    /* Draw image icons in one flat colour (the pro console look) instead of their own colours */
+    property bool monochrome: true
+    property color imgTint: control.checked ? UISettings.fgMain : UISettings.fgLight
     property int imgMargins: 6
     property string faSource: ""
-    property color faColor: UISettings.bgStrong
+    property color faColor: UISettings.fgMain
 
     property string tooltip: ""
 
@@ -101,6 +105,14 @@ Button
                 height: width
                 source: imgSource
                 sourceSize: Qt.size(width, height)
+                layer.enabled: control.monochrome && imgSource !== ""
+                layer.effect: MultiEffect
+                {
+                    colorization: 1.0
+                    colorizationColor: control.imgTint
+                    brightness: 0.35
+                    contrast: 0.2
+                }
             }
 
             Text
@@ -120,9 +132,9 @@ Button
         {
             id: contentBody
             color: bgColor
-            radius: 5
-            border.color: "#1D1D1D"
-            border.width: 2
+            radius: UISettings.controlRadius
+            border.color: UISettings.lineColor
+            border.width: 1
 
             states: [
                 State

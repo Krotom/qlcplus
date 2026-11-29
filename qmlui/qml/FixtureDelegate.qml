@@ -27,7 +27,7 @@ Rectangle
 {
     id: fxDelegate
     width: 100
-    height: UISettings.listItemHeight
+    height: UISettings.rowHeight
 
     color: "transparent"
 
@@ -41,12 +41,27 @@ Rectangle
 
     signal mouseEvent(int type, int iID, int iType, var qItem, int mouseMods)
 
+    HoverHandler { id: rowHover }
+
     Rectangle
     {
         anchors.fill: parent
-        radius: 3
-        color: UISettings.highlight
+        color: UISettings.hoverFill
+        visible: rowHover.hovered && !isSelected
+    }
+
+    Rectangle
+    {
+        anchors.fill: parent
+        color: UISettings.selectionFill
         visible: isSelected
+
+        Rectangle
+        {
+            width: 3
+            height: parent.height
+            color: UISettings.highlight
+        }
     }
 
     RowLayout
@@ -87,6 +102,6 @@ Rectangle
         width: parent.width
         height: 1
         y: parent.height - 1
-        color: UISettings.bgLight
+        color: UISettings.lineColor
     }
 }

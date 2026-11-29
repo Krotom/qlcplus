@@ -34,7 +34,7 @@ RenderTarget
         id: colorAttachment
         width: 1024
         height: 1024
-        format: Texture.RGBA32F
+        format: Texture.RGBA16F
         generateMipMaps: false
         magnificationFilter: Texture.Linear
         minificationFilter: Texture.Linear
@@ -50,9 +50,9 @@ RenderTarget
         id: normalAttachment
         width: 1024
         height: 1024
-        // We use RGBA32F here instead of a more fitting format because
+        // RGBA16F: half the memory traffic of RGBA32F, and plenty for colours and normals. Used instead of a more fitting format because
         // OpenGL vendors might not support other formats
-        format: Texture.RGBA32F
+        format: Texture.RGBA16F
         generateMipMaps: false
         magnificationFilter: Texture.Linear
         minificationFilter: Texture.Linear
@@ -68,9 +68,9 @@ RenderTarget
         id: specularAttachment
         width: 1024
         height: 1024
-        // We use RGBA32F here instead of a more fitting format because
+        // RGBA16F: half the memory traffic of RGBA32F, and plenty for colours and normals. Used instead of a more fitting format because
         // OpenGL vendors might not support other formats
-        format: Texture.RGBA32F
+        format: Texture.RGBA16F
         generateMipMaps: false
         magnificationFilter: Texture.Linear
         minificationFilter: Texture.Linear

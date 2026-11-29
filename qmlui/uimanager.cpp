@@ -29,6 +29,9 @@
 
 #define UISTYLEFILE "qlcplusUiStyle.json"
 
+/** Bumped when the default palette changes: a saved palette of an older version is ignored */
+#define UITHEMEVERSION 2
+
 UiManager::UiManager(QQuickView *view, Doc *doc, QObject *parent)
     : QObject(parent)
     , m_view(view)
@@ -119,8 +122,13 @@ bool UiManager::initialize()
     else
     {
         QJsonObject jsonObject = jsonDoc.object();
+        const bool oldPalette = jsonObject.value("themeVersion").toInt(1) < UITHEMEVERSION;
         for (QString &category : jsonObject.keys())
         {
+            // a palette saved by an older theme would override the new look: keep the sizes only
+            if (category == "colors" && oldPalette)
+                continue;
+
             QJsonObject categoryObj = jsonObject.value(category).toObject();
             for (QString &paramName : categoryObj.keys())
             {
@@ -219,6 +227,8 @@ bool UiManager::saveSettings() const
         cIt.next();
         objRoot[cIt.key()] = *cIt.value();
     }
+
+    objRoot["themeVersion"] = UITHEMEVERSION;
 
     /** Finally, store on file */
     QByteArray ba = QJsonDocument(objRoot).toJson();

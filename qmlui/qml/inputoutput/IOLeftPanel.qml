@@ -74,7 +74,8 @@ SidePanel
                 visible: showAudioButton
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/audiocard.svg"
+                faSource: FontAwesome.fa_headphones
+                faColor: checked ? UISettings.fgMain : UISettings.fgLight
                 ButtonGroup.group: ioInputGroup
                 tooltip: qsTr("Show the audio input sources")
                 onClicked:
@@ -93,7 +94,8 @@ SidePanel
                 visible: showPluginsButton
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/inputoutput.svg"
+                faSource: FontAwesome.fa_plug
+                faColor: checked ? UISettings.fgMain : UISettings.fgLight
                 ButtonGroup.group: ioInputGroup
                 tooltip: qsTr("Show the universe input sources")
                 onClicked:
@@ -112,7 +114,8 @@ SidePanel
                 visible: showPluginsButton
                 width: iconSize
                 height: iconSize
-                imgSource: ""
+                faSource: FontAwesome.fa_sliders
+                faColor: checked ? UISettings.fgMain : UISettings.fgLight
                 ButtonGroup.group: ioInputGroup
                 tooltip: qsTr("Show the universe input profiles")
                 onClicked:
@@ -124,14 +127,6 @@ SidePanel
                         ioManager.finishInputProfile()
                     animatePanel(checked)
                 }
-
-                RobotoText
-                {
-                    anchors.centerIn: parent
-                    label: "P"
-                    fontSize: UISettings.textSizeDefault * 1.1
-                    fontBold: true
-                }
             }
 
             IconButton
@@ -141,7 +136,7 @@ SidePanel
                 visible: ioManager.inputCanConfigure
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/configure.svg"
+                faSource: FontAwesome.fa_gear
                 tooltip: qsTr("Open the plugin configuration")
                 onClicked: ioManager.configurePlugin(true)
             }
@@ -153,7 +148,7 @@ SidePanel
                 visible: showAudioButton
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/configure.svg"
+                faSource: FontAwesome.fa_gear
                 tooltip: qsTr("Open the audio input configuration")
                 onClicked: ioMgrContainer.showAudioConfiguration(true)
             }

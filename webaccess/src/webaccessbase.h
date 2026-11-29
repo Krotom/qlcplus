@@ -74,6 +74,51 @@ protected:
     bool handleCommonWebSocketCommand(QHttpConnection *conn, const WebAccessUser *user,
                                       const QStringList &cmdList, const QString &logTag,
                                       bool logWarning);
+    /**
+     * Read-only "info" API shared by both web servers (classic and QML UI).
+     * Handles QLC+API calls about the project layout (fixtures, universes, groups) and appends the
+     * reply payload to @a reply. Returns false if @a apiCmd is not one of them.
+     * All universe numbers and DMX addresses in requests/replies are 1-based, like getChannelsValues.
+     *
+     *   getFixturesNumber                 -> count
+     *   getFixturesList                   -> id|name|universe|address|channels|id|name|...
+     *   getFixtureInfo|id                 -> id|name|manufacturer|model|mode|type|universe|address|channels
+     *   getFixtureChannels|id             -> index|name|group|colour|index|name|...   (index is 1-based within the fixture)
+     *   getFixtureForAddress|uni|address  -> fixtureId|channelIndex   (-1|0 when nothing is patched there)
+     *   getUniversesNumber                -> count
+     *   getUniversesList                  -> index|name|index|name|...
+     *   getFixtureGroupsList              -> id|name|fixtureId,fixtureId,...|id|name|...
+     */
+    bool handleInfoApiCommand(const QString &apiCmd, const QStringList &cmdList, QString &reply) const;
+
+    /**
+     * Output safety calls, shared by both web servers. Appends the reply payload to @a reply,
+     * returns false if @a apiCmd is not one of them.
+     *
+     *   getBlackout               -> 0|1
+     *   setBlackout|0|1           -> 0|1   (the new state; also broadcast as QLC+API|getBlackout|state to every client)
+     *   stopAllFunctions          -> ok    (stops every running function now)
+     */
+    bool handleControlApiCommand(const QString &apiCmd, const QStringList &cmdList, QString &reply);
+
+    /**
+     * The modern web interface (qlcplus-modern-ui) served by this server itself, on the same port as the websocket.
+     * Its files are read from the folder named by the QLCPLUS_MODERN_UI environment variable, or else from
+     * "modern-ui" in the web files folder next to the application. Without an index.html there, nothing of it is
+     * served and the classic page stays at "/".
+     *
+     *   /, /desk.html, /assets/...   the files of the modern interface
+     *   /__status                    {"upstream", "reachable"}: what the interface asks when its connection is lost
+     *   /__fixtures                  the fixture patch of the open project as JSON (what the interface falls back to
+     *                                when the websocket info calls are not available)
+     *
+     * Returns true when the request has been answered. The classic page and its files are served at /classic by the
+     * callers, whatever the modern interface has.
+     */
+    bool handleModernUiRequest(const QHttpRequest *req, QHttpResponse *resp, const QString &reqUrl) const;
+
+    /** The folder the modern interface is served from, empty if there is none */
+    QString modernUiRoot() const;
     CommonRequestResult handleCommonHTTPRequest(const QHttpRequest *req, QHttpResponse *resp,
                                                 const WebAccessUser &user, const QString &reqUrl,
                                                 QString &content);
@@ -82,6 +127,7 @@ protected:
     virtual bool storeFixtureDefinition(const QString &fxName, const QByteArray &fixtureXML);
 
 protected slots:
+    void slotBlackoutChanged(bool state);
     virtual void slotHandleHTTPRequest(QHttpRequest *req, QHttpResponse *resp) = 0;
     virtual void slotHandleWebSocketRequest(QHttpConnection *conn, QString data) = 0;
     virtual void slotHandleWebSocketClose(QHttpConnection *conn) = 0;

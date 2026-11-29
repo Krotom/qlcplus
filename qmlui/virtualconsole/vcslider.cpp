@@ -1266,8 +1266,37 @@ void VCSlider::setGrandMasterChannelMode(GrandMaster::ChannelMode mode)
  * DMXSource
  *********************************************************************/
 
+void VCSlider::writeZero(QList<Universe *> universes)
+{
+    QMutexLocker locker(&m_levelValueMutex);
+
+    for (const SceneValue &scv : m_levelChannels)
+    {
+        Fixture *fxi = m_doc->fixture(scv.fxi);
+        if (fxi == nullptr)
+            continue;
+
+        quint32 universe = fxi->universe();
+        if (universe == Universe::invalid() || universe >= quint32(universes.size()) || universes[universe] == nullptr)
+            continue;
+
+        universes[universe]->write(int(fxi->address() + scv.channel), 0, true);
+    }
+}
+
 void VCSlider::writeDMX(MasterTimer* timer, QList<Universe*> universes)
 {
+    // muted: stop commanding the channels; if asked for, put them to 0 once
+    if (silenced())
+    {
+        if (m_zeroPending)
+        {
+            writeZero(universes);
+            m_zeroPending = false;
+        }
+        return;
+    }
+
     if (sliderMode() == Level)
         writeDMXLevel(timer, universes);
     else if (sliderMode() == Adjust)
@@ -1544,6 +1573,25 @@ void VCSlider::setDisabled(bool disable)
         m_lastInputValue = -1;
 
     VCWidget::setDisabled(disable);
+}
+
+void VCSlider::silenceChanged(bool silenced)
+{
+    // A level slider keeps its channels alive through faders it requested from the universes,
+    // so muting has to remove them; unmuting writes the current level again.
+    QMutexLocker locker(&m_levelValueMutex);
+
+    m_zeroPending = silenced && VCWidget::zeroOnMute() && sliderMode() == Level;
+
+    if (silenced)
+    {
+        removeActiveFaders();
+        m_lastInputValue = -1;
+    }
+    else
+    {
+        m_levelValueChanged = true;
+    }
 }
 
 void VCSlider::setVisible(bool isVisible)

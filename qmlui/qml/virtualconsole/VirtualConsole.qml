@@ -80,6 +80,25 @@ Rectangle
         addMatrixPopup.open()
     }
 
+    /* Edit mode keyboard: arrows nudge the selection by 1 px (Shift = 10), Delete removes it,
+       Ctrl+C / X / V use the widgets clipboard, Esc clears the selection. Not active while typing in a field. */
+    property bool shortcutsActive: virtualConsole.editMode && vcContainer.visible &&
+                                   !(Window.activeFocusItem && Window.activeFocusItem.hasOwnProperty("cursorPosition"))
+
+    Shortcut { sequence: "Left"; enabled: shortcutsActive; onActivated: virtualConsole.nudgeSelectedWidgets(-1, 0) }
+    Shortcut { sequence: "Right"; enabled: shortcutsActive; onActivated: virtualConsole.nudgeSelectedWidgets(1, 0) }
+    Shortcut { sequence: "Up"; enabled: shortcutsActive; onActivated: virtualConsole.nudgeSelectedWidgets(0, -1) }
+    Shortcut { sequence: "Down"; enabled: shortcutsActive; onActivated: virtualConsole.nudgeSelectedWidgets(0, 1) }
+    Shortcut { sequence: "Shift+Left"; enabled: shortcutsActive; onActivated: virtualConsole.nudgeSelectedWidgets(-10, 0) }
+    Shortcut { sequence: "Shift+Right"; enabled: shortcutsActive; onActivated: virtualConsole.nudgeSelectedWidgets(10, 0) }
+    Shortcut { sequence: "Shift+Up"; enabled: shortcutsActive; onActivated: virtualConsole.nudgeSelectedWidgets(0, -10) }
+    Shortcut { sequence: "Shift+Down"; enabled: shortcutsActive; onActivated: virtualConsole.nudgeSelectedWidgets(0, 10) }
+    Shortcut { sequence: "Delete"; enabled: shortcutsActive && virtualConsole.selectedWidgetsCount > 0; onActivated: rightSidePanel.requestDelete() }
+    Shortcut { sequence: "Escape"; enabled: shortcutsActive && virtualConsole.selectedWidgetsCount > 0; onActivated: virtualConsole.resetWidgetSelection() }
+    Shortcut { sequences: [ StandardKey.Copy ]; enabled: shortcutsActive; onActivated: virtualConsole.copyToClipboard() }
+    Shortcut { sequences: [ StandardKey.Cut ]; enabled: shortcutsActive; onActivated: virtualConsole.cutToClipboard() }
+    Shortcut { sequences: [ StandardKey.Paste ]; enabled: shortcutsActive; onActivated: virtualConsole.pasteFromClipboard() }
+
     VCRightPanel
     {
         id: rightSidePanel
@@ -103,11 +122,22 @@ Rectangle
             width: parent.width
             height: UISettings.iconSizeMedium
             z: 10
-            gradient: Gradient
+            color: UISettings.bgStrong
+
+            // the page tabs share this (flat) face
+            Gradient
             {
                 id: vcTbGradient
-                GradientStop { position: 0; color: UISettings.toolbarStartSub }
-                GradientStop { position: 1; color: UISettings.toolbarEnd }
+                GradientStop { position: 0; color: UISettings.bgStrong }
+                GradientStop { position: 1; color: UISettings.bgStrong }
+            }
+
+            Rectangle
+            {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: 1
+                color: UISettings.lineColor
             }
 
             RowLayout
@@ -187,16 +217,126 @@ Rectangle
                 // filler
                 Rectangle { Layout.fillWidth: true }
 
+                // edit mode status
+                Rectangle
+                {
+                    visible: virtualConsole.editMode
+                    Layout.alignment: Qt.AlignVCenter
+                    height: vcToolbar.height - 10
+                    width: editInfoRow.width + 16
+                    radius: UISettings.controlRadius
+                    color: "transparent"
+                    border.width: 1
+                    border.color: UISettings.highlight
+
+                    Row
+                    {
+                        id: editInfoRow
+                        anchors.centerIn: parent
+                        spacing: 6
+
+                        Rectangle
+                        {
+                            width: 8
+                            height: 8
+                            radius: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: UISettings.highlight
+                        }
+
+                        Text
+                        {
+                            anchors.verticalCenter: parent.verticalCenter
+                            font.family: UISettings.robotoFontName
+                            font.pixelSize: UISettings.textSizeDefault * 0.8
+                            font.bold: true
+                            color: UISettings.highlight
+                            text: virtualConsole.selectedWidgetsCount > 0 ?
+                                      qsTr("Edit \u00B7 %1").arg(virtualConsole.selectedWidgetsCount) :
+                                      qsTr("Edit")
+                        }
+                    }
+                }
+
+                IconButton
+                {
+                    width: vcToolbar.height
+                    height: width
+                    visible: virtualConsole.editMode
+                    faSource: FontAwesome.fa_lock
+                    faColor: checked ? UISettings.onFillColor : UISettings.fgMain
+                    tooltip: qsTr("Lock the layout: widgets can still be selected and edited, but not moved or resized")
+                    checkable: true
+                    checked: virtualConsole.layoutLocked
+                    onToggled: virtualConsole.layoutLocked = checked
+                }
+
                 IconButton
                 {
                     width: vcToolbar.height
                     height: width
                     visible: qlcplus.accessMask & App.AC_VCEditing
                     imgSource: "qrc:/grid.svg"
-                    tooltip: qsTr("Enable/Disable widgets snapping")
+                    tooltip: qsTr("Snap widgets to the grid while moving and resizing")
                     checkable: true
                     checked: virtualConsole.snapping
                     onToggled: virtualConsole.snapping = checked
+                }
+
+                // separator
+                Rectangle
+                {
+                    Layout.alignment: Qt.AlignVCenter
+                    width: 1
+                    height: vcToolbar.height * 0.6
+                    color: UISettings.lineColor
+                }
+
+                IconButton
+                {
+                    width: vcToolbar.height
+                    height: width
+                    faSource: FontAwesome.fa_eye
+                    faColor: checked ? UISettings.onFillColor : UISettings.fgMain
+                    tooltip: qsTr("Always show the mute/solo buttons on the widgets")
+                    checkable: true
+                    checked: UISettings.vcMuteControlsPinned
+                    onToggled: UISettings.vcMuteControlsPinned = checked
+                }
+
+                IconButton
+                {
+                    width: vcToolbar.height
+                    height: width
+                    faSource: FontAwesome.fa_volume_xmark
+                    faColor: virtualConsole.muteActive ? UISettings.onFillColor : UISettings.fgMain
+                    tooltip: virtualConsole.muteActive ? qsTr("Clear all mute and solo") : qsTr("Mute all widgets")
+                    checkable: true
+                    checked: virtualConsole.muteActive
+                    checkedColor: UISettings.cutColor
+                    onClicked: virtualConsole.setAllMuted(!virtualConsole.muteActive)
+                }
+
+                IconButton
+                {
+                    width: vcToolbar.height
+                    height: width
+                    faSource: FontAwesome.fa_arrow_down
+                    faColor: virtualConsole.zeroOnMute ? UISettings.onFillColor : UISettings.fgMain
+                    tooltip: qsTr("When a widget is muted, set the channels it holds to 0 (XY pads: pan and tilt)")
+                    checkable: true
+                    checked: virtualConsole.zeroOnMute
+                    checkedColor: UISettings.soloColor
+                    onToggled: virtualConsole.zeroOnMute = checked
+                }
+
+                // separator
+                Rectangle
+                {
+                    Layout.alignment: Qt.AlignVCenter
+                    width: 1
+                    height: vcToolbar.height * 0.6
+                    color: UISettings.lineColor
                 }
 
                 ZoomItem

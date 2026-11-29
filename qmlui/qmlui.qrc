@@ -82,6 +82,8 @@
     <!-- Popup system -->
     <file alias="CustomPopupDialog.qml">qml/popup/CustomPopupDialog.qml</file>
     <file alias="PopupAbout.qml">qml/popup/PopupAbout.qml</file>
+    <file alias="PopupRestoreBackup.qml">qml/popup/PopupRestoreBackup.qml</file>
+    <file alias="BackupPopups.qml">qml/popup/BackupPopups.qml</file>
     <file alias="PopupAnimationPreset.qml">qml/popup/PopupAnimationPreset.qml</file>
     <file alias="PopupAudioConfiguration.qml">qml/popup/PopupAudioConfiguration.qml</file>
     <file alias="PopupChannelModifiers.qml">qml/popup/PopupChannelModifiers.qml</file>
@@ -237,6 +239,7 @@
     <file alias="IOLeftPanel.qml">qml/inputoutput/IOLeftPanel.qml</file>
     <file alias="IORightPanel.qml">qml/inputoutput/IORightPanel.qml</file>
     <file alias="UniverseIOItem.qml">qml/inputoutput/UniverseIOItem.qml</file>
+    <file alias="PopupPassthrough.qml">qml/inputoutput/PopupPassthrough.qml</file>
     <file alias="AudioIOItem.qml">qml/inputoutput/AudioIOItem.qml</file>
     <file alias="AudioCardsList.qml">qml/inputoutput/AudioCardsList.qml</file>
     <file alias="AudioDeviceItem.qml">qml/inputoutput/AudioDeviceItem.qml</file>
@@ -256,6 +259,9 @@
     <file alias="WidgetsList.qml">qml/virtualconsole/WidgetsList.qml</file>
     <file alias="WidgetDragItem.qml">qml/virtualconsole/WidgetDragItem.qml</file>
     <file alias="VCWidgetItem.qml">qml/virtualconsole/VCWidgetItem.qml</file>
+    <file alias="VCMuteChips.qml">qml/virtualconsole/VCMuteChips.qml</file>
+    <file alias="StatusChip.qml">qml/StatusChip.qml</file>
+    <file alias="CommandPalette.qml">qml/CommandPalette.qml</file>
     <file alias="VCWidgetProperties.qml">qml/virtualconsole/VCWidgetProperties.qml</file>
     <file alias="VCWidgetsList.qml">qml/virtualconsole/VCWidgetsList.qml</file>
     <file alias="VCFrameItem.qml">qml/virtualconsole/VCFrameItem.qml</file>

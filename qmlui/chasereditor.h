@@ -127,6 +127,11 @@ protected:
      *  otherwise it will be applied to all the steps */
     void setSelectedValue(Function::PropType type, QString param, uint value, bool selectedOnly = true);
 
+    /** In "Default" mode every step uses the fade in (or fade out) time of its own Function, and a step has no
+     *  fade time of its own to edit. Switch the mode to "Per Step", giving every step the time it uses now,
+     *  so that nothing changes but the possibility to edit it. Does nothing in the other modes. */
+    void makeFadePerStep(bool fadeIn);
+
     static QVariantMap stepDataMap(Doc *doc, Chaser *chaser, ChaserStep *step);
 
     static void addStepToListModel(Doc *doc, Chaser *chaser, ListModel *stepsList, ChaserStep *step);

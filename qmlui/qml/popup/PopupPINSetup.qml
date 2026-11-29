@@ -142,7 +142,7 @@ CustomPopupDialog
                 Layout.columnSpan: 2
                 Layout.fillWidth: true
                 height: UISettings.listItemHeight
-                labelColor: "red"
+                labelColor: UISettings.cutColor
                 label: qsTr("New PIN mismatch")
             }
         }

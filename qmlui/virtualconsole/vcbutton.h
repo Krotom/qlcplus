@@ -105,6 +105,11 @@ public:
      *  flash here to avoid the button staying stuck on. */
     void setVisible(bool isVisible) override;
 
+protected:
+    void silenceChanged(bool silenced) override;
+
+public:
+
 signals:
     void functionIDChanged(quint32 id);
 
@@ -117,6 +122,9 @@ protected slots:
 
     /** Basically the same as slotFunctionStopped() but for flash signal */
     void slotFunctionFlashing(quint32 fid, bool state);
+
+    /** A Blackout button shows the engine blackout state, whoever changed it (web, UI chip, script, another button) */
+    void slotBlackoutChanged(bool on);
 
 private:
     FunctionParent functionParent() const;

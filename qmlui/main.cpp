@@ -40,6 +40,19 @@ Q_IMPORT_PLUGIN(OS2LPlugin)
 
 QFile logFile;
 
+#if defined(Q_OS_WIN)
+// Use the discrete (external) GPU when the computer has one, the integrated one otherwise.
+// On a laptop with two graphics chips Windows starts an application on the integrated one unless
+// it is told otherwise. These two exported variables are what the NVIDIA (Optimus) and AMD drivers
+// look for to run the 3D preview on the discrete GPU instead; on a computer without such a GPU
+// they are simply never read. A GPU chosen for QLC+ in the Windows graphics settings still wins.
+extern "C"
+{
+    __declspec(dllexport) unsigned long NvOptimusEnablement = 0x00000001;
+    __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
+}
+#endif
+
 /**
  * Prints the application version
  */
@@ -58,6 +71,13 @@ void printVersion()
 
 int main(int argc, char *argv[])
 {
+#if defined(Q_OS_LINUX)
+    // Same on Linux with Mesa drivers: ask for the discrete GPU (DRI_PRIME=1). Mesa ignores it on a
+    // computer with a single GPU. Set DRI_PRIME yourself, or QLCPLUS_DEFAULT_GPU, to keep the default.
+    if (qEnvironmentVariableIsEmpty("DRI_PRIME") && !qEnvironmentVariableIsSet("QLCPLUS_DEFAULT_GPU"))
+        qputenv("DRI_PRIME", "1");
+#endif
+
     QApplication app(argc, argv);
 
     // Since Qt6, the default rendering backend is Rhi.
@@ -118,8 +138,12 @@ int main(int argc, char *argv[])
     parser.addOption(noWmOption);
 
     QCommandLineOption webAccessOption(QStringList() << "w" << "web",
-                                      "Enable remote web access");
+                                      "Enable remote web access (this is the default)");
     parser.addOption(webAccessOption);
+
+    QCommandLineOption noWebAccessOption(QStringList() << "no-web",
+                                      "Do not start the web server, which is on by default");
+    parser.addOption(noWebAccessOption);
 
     QCommandLineOption webPortOption(QStringList() << "wp" << "web-port",
                                       "Set the port to use for web access",
@@ -145,10 +169,8 @@ int main(int argc, char *argv[])
 
     parser.process(app);
 
-    bool enableWebAccess = parser.isSet(webAccessOption)
-        || parser.isSet(webPortOption)
-        || parser.isSet(webAuthOption)
-        || parser.isSet(webAuthFileOption);
+    // the web server is on by default; --no-web turns it off
+    bool enableWebAccess = parser.isSet(noWebAccessOption) == false;
     bool enableWebAuth = parser.isSet(webAuthOption);
     int webAccessPort = parser.value(webPortOption).toInt();
     QString webAccessPasswordFile = parser.value(webAuthFileOption);

@@ -20,6 +20,7 @@
 #include <QXmlStreamReader>
 #include <QXmlStreamWriter>
 
+#include "inputoutputmap.h"
 #include "chaseraction.h"
 #include "qlcmacros.h"
 #include "vcbutton.h"
@@ -64,6 +65,9 @@ VCButton::VCButton(Doc *doc, QObject *parent)
     setType(VCWidget::ButtonWidget);
 
     registerExternalControl(INPUT_PRESSURE_ID, tr("Pressure"), true);
+
+    connect(m_doc->inputOutputMap(), SIGNAL(blackoutChanged(bool)),
+            this, SLOT(slotBlackoutChanged(bool)));
 }
 
 VCButton::~VCButton()
@@ -292,6 +296,12 @@ void VCButton::slotFunctionStopped(quint32 fid)
     }
 }
 
+void VCButton::slotBlackoutChanged(bool on)
+{
+    if (actionType() == Blackout)
+        setState(on ? Active : Inactive);
+}
+
 void VCButton::slotFunctionFlashing(quint32 fid, bool state)
 {
     // Do not change the state of the button for Blackout or Stop All Functions buttons
@@ -380,9 +390,32 @@ void VCButton::setVisible(bool isVisible)
     VCWidget::setVisible(isVisible);
 }
 
+void VCButton::silenceChanged(bool silenced)
+{
+    // cut: stop what this button started
+    if (!silenced || state() != Active)
+        return;
+
+    if (actionType() == Flash)
+    {
+        requestStateChange(false);
+        return;
+    }
+
+    Function *f = m_doc->function(m_functionID);
+    if (f != nullptr)
+        f->stop(functionParent());
+    resetIntensityOverrideAttribute();
+    setState(Inactive);
+}
+
 void VCButton::requestStateChange(bool pressed)
 {
     qDebug() << "Requested button state" << pressed;
+
+    // a muted button starts nothing (releasing is always allowed)
+    if (pressed && silenced())
+        return;
 
     switch(actionType())
     {
@@ -447,8 +480,10 @@ void VCButton::requestStateChange(bool pressed)
         break;
         case Blackout:
         {
-            m_doc->inputOutputMap()->toggleBlackout();
-            setState(pressed ? Active : Inactive);
+            // the requested state is the opposite of what the button shows, which follows the engine
+            // (slotBlackoutChanged), so this also works when the blackout was changed from elsewhere
+            m_doc->inputOutputMap()->setBlackout(pressed);
+            setState(m_doc->inputOutputMap()->blackout() ? Active : Inactive);
         }
         break;
         case StopAll:
@@ -485,6 +520,9 @@ void VCButton::setActionType(ButtonAction actionType)
 
     m_actionType = actionType;
     emit actionTypeChanged(actionType);
+
+    if (m_actionType == Blackout)
+        setState(m_doc->inputOutputMap()->blackout() ? Active : Inactive);
 }
 
 QString VCButton::actionToString(VCButton::ButtonAction action)

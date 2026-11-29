@@ -41,7 +41,7 @@ Popup
         id: addFuncMenuEntries
         ContextMenuEntry
         {
-            imgSource: "qrc:/folder.svg"
+            faSource: FontAwesome.fa_folder
             entryText: qsTr("New folder")
             onClicked:
             {
@@ -52,61 +52,61 @@ Popup
 
         ContextMenuEntry
         {
-            imgSource: "qrc:/scene.svg"
+            faSource: FontAwesome.fa_image
             entryText: qsTr("New Scene")
             onClicked: entryClicked(QLCFunction.SceneType)
         }
         ContextMenuEntry
         {
-            imgSource: "qrc:/chaser.svg"
+            faSource: FontAwesome.fa_arrows_rotate
             entryText: qsTr("New Chaser")
             onClicked: entryClicked(QLCFunction.ChaserType)
         }
         ContextMenuEntry
         {
-            imgSource: "qrc:/sequence.svg"
+            faSource: FontAwesome.fa_list_ol
             entryText: qsTr("New Sequence")
             onClicked: entryClicked(QLCFunction.SequenceType)
         }
         ContextMenuEntry
         {
-            imgSource: "qrc:/efx.svg"
+            faSource: FontAwesome.fa_wave_square
             entryText: qsTr("New EFX")
             onClicked: entryClicked(QLCFunction.EFXType)
         }
         ContextMenuEntry
         {
-            imgSource: "qrc:/collection.svg"
+            faSource: FontAwesome.fa_layer_group
             entryText: qsTr("New Collection")
             onClicked: entryClicked(QLCFunction.CollectionType)
         }
         ContextMenuEntry
         {
-            imgSource: "qrc:/rgbmatrix.svg"
+            faSource: FontAwesome.fa_table_cells
             entryText: qsTr("New RGB Matrix")
             onClicked: entryClicked(QLCFunction.RGBMatrixType)
         }
         ContextMenuEntry
         {
-            imgSource: "qrc:/showmanager.svg"
+            faSource: FontAwesome.fa_film
             entryText: qsTr("New Show")
             onClicked: entryClicked(QLCFunction.ShowType)
         }
         ContextMenuEntry
         {
-            imgSource: "qrc:/script.svg"
+            faSource: FontAwesome.fa_code
             entryText: qsTr("New Script")
             onClicked: entryClicked(QLCFunction.ScriptType)
         }
         ContextMenuEntry
         {
-            imgSource: "qrc:/audio.svg"
+            faSource: FontAwesome.fa_music
             entryText: qsTr("New Audio")
             onClicked: entryClicked(QLCFunction.AudioType)
         }
         ContextMenuEntry
         {
-            imgSource: "qrc:/video.svg"
+            faSource: FontAwesome.fa_video
             entryText: qsTr("New Video")
             onClicked: entryClicked(QLCFunction.VideoType)
         }

@@ -224,7 +224,7 @@ Rectangle
                 {
                     width: UISettings.listItemHeight
                     height: width
-                    imgSource: "qrc:/sequence.svg"
+                    faSource: FontAwesome.fa_list_ol
                     tooltip: qsTr("Save this matrix to a sequence")
                     onClicked: rgbMatrixEditor.saveToSequence()
                 }
@@ -367,7 +367,7 @@ Rectangle
                         width: UISettings.listItemHeight
                         height: width
                         faSource: FontAwesome.fa_xmark
-                        faColor: "darkred"
+                        faColor: UISettings.cutColor
                         tooltip: qsTr("Reset color 2")
                         visible: rgbMatrixEditor.algoColorsCount > 1 ? true : false
                         onClicked:
@@ -425,7 +425,7 @@ Rectangle
                         width: UISettings.listItemHeight
                         height: width
                         faSource: FontAwesome.fa_xmark
-                        faColor: "darkred"
+                        faColor: UISettings.cutColor
                         tooltip: qsTr("Reset color 3")
                         visible: rgbMatrixEditor.algoColorsCount > 2 ? true : false
                         onClicked:
@@ -464,7 +464,7 @@ Rectangle
                         width: UISettings.listItemHeight
                         height: width
                         faSource: FontAwesome.fa_xmark
-                        faColor: "darkred"
+                        faColor: UISettings.cutColor
                         tooltip: qsTr("Reset color 4")
                         visible: rgbMatrixEditor.algoColorsCount > 3 ? true : false
                         onClicked:
@@ -522,7 +522,7 @@ Rectangle
                         width: UISettings.listItemHeight
                         height: width
                         faSource: FontAwesome.fa_xmark
-                        faColor: "darkred"
+                        faColor: UISettings.cutColor
                         tooltip: qsTr("Reset color 5")
                         visible: rgbMatrixEditor.algoColorsCount > 4 ? true : false
                         onClicked:
@@ -816,7 +816,7 @@ Rectangle
                     height: width
                     anchors.right: parent.right
                     faSource: FontAwesome.fa_font
-                    faColor: "lightcyan"
+                    faColor: UISettings.fgLight
 
                     onClicked:
                     {
@@ -965,7 +965,7 @@ Rectangle
                     height: width
                     anchors.right: parent.right
                     faSource: FontAwesome.fa_image
-                    faColor: "lightyellow"
+                    faColor: UISettings.soloColor
                     tooltip: qsTr("Set a custom background")
 
                     onClicked: fileDialog.visible = true

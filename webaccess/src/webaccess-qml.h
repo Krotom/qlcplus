@@ -80,6 +80,8 @@ protected slots:
     void slotAudioTriggersToggled();
     void slotAudioTriggersVolumeChanged();
     void slotWidgetDisableStateChanged(bool disable);
+    void slotWidgetMuteStateChanged();
+    void slotZeroOnMuteChanged();
     void slotCueIndexChanged(int idx);
     void slotCuePlaybackStateChanged();
     void slotCueSideFaderLevelChanged();
@@ -91,6 +93,7 @@ protected slots:
     void slotMatrixAlgorithmChanged();
     void slotXYPadPositionChanged();
     void slotXYPadPresetChanged();
+    void slotXYPadFloorChanged();
     void slotSpeedDialTimeChanged();
     void slotSpeedDialFactorChanged();
     void slotClockTimeChanged(int time);

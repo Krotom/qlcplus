@@ -28,7 +28,9 @@ Rectangle
 {
     id: keyPadRoot
     width: UISettings.bigItemHeight * 2.5
-    implicitHeight: UISettings.iconSizeDefault * keyPadGrid.rows
+    // the DMX keypad has a seventh row (OF / AND / %): squeeze the rows so it fits the same height
+    property real minItemHeight: showDMXcontrol ? UISettings.iconSizeDefault * 6 / 7 : UISettings.iconSizeDefault
+    implicitHeight: minItemHeight * keyPadGrid.rows
     height: keyPadGrid.height
     color: "transparent"
 
@@ -36,7 +38,7 @@ Rectangle
     property bool showTapButton: false
 
     property alias commandString: commandBox.text
-    property real itemHeight: Math.max(UISettings.iconSizeDefault, keyPadRoot.height / keyPadGrid.rows) - 3
+    property real itemHeight: Math.max(minItemHeight, keyPadRoot.height / keyPadGrid.rows) - 3
 
     //needed for bpm tapping
     property double tapTimeValue: 0
@@ -59,10 +61,10 @@ Rectangle
 
         onTriggered:
         {
-            if (tapButton.border.color == UISettings.bgMedium)
-                tapButton.border.color = "#00FF00"
+            if (tapButton.border.color == UISettings.lineColor)
+                tapButton.border.color = UISettings.liveColor
             else
-                tapButton.border.color = UISettings.bgMedium
+                tapButton.border.color = UISettings.lineColor
         }
     }
 
@@ -71,7 +73,7 @@ Rectangle
         id: keyPadGrid
         width: parent.width
         columns: showDMXcontrol ? 4 : 3
-        rows: 6
+        rows: showDMXcontrol ? 7 : 6
         rowSpacing: 3
         columnSpacing: 3
 
@@ -102,7 +104,7 @@ Rectangle
                 if (mouseButton === Qt.RightButton)
                 {
                     tapTimer.stop()
-                    tapButton.border.color = UISettings.bgMedium
+                    tapButton.border.color = UISettings.lineColor
                     lastTap = 0
                     tapHistory = []
                 }
@@ -270,24 +272,22 @@ Rectangle
             onClicked: commandBox.appendText(" ZERO ")
         }
 
-        // row 6
+        // row 6, same keys as the keypad of the web interface
         GenericButton
         {
-            Layout.columnSpan: 2
+            visible: showDMXcontrol
             Layout.fillWidth: true
             implicitHeight: itemHeight
-            label: "ENTER"
-            bgColor: "#43B008"
-            hoverColor: "#61FF0C"
-            pressedColor: "#225B04"
-            onClicked: keyPadRoot.executeCommand(keyPadRoot.commandString)
+            label: "%"
+            onClicked: commandBox.appendText(" % ")
         }
         GenericButton
         {
+            visible: showDMXcontrol
             Layout.fillWidth: true
             implicitHeight: itemHeight
-            label: "CLR"
-            onClicked: keyPadRoot.commandString = ""
+            label: "OF"
+            onClicked: commandBox.appendText(" OF ")
         }
         GenericButton
         {
@@ -296,6 +296,35 @@ Rectangle
             implicitHeight: itemHeight
             label: "BY"
             onClicked: commandBox.appendText(" BY ")
+        }
+        GenericButton
+        {
+            visible: showDMXcontrol
+            Layout.fillWidth: true
+            implicitHeight: itemHeight
+            label: "AND"
+            onClicked: commandBox.appendText(" AND ")
+        }
+
+        // row 7
+        GenericButton
+        {
+            Layout.columnSpan: showDMXcontrol ? 3 : 2
+            Layout.fillWidth: true
+            implicitHeight: itemHeight
+            label: "ENTER"
+            bgColor: UISettings.highlightPressed
+            hoverColor: UISettings.highlight
+            pressedColor: UISettings.bgControl
+            border.color: UISettings.highlight
+            onClicked: keyPadRoot.executeCommand(keyPadRoot.commandString)
+        }
+        GenericButton
+        {
+            Layout.fillWidth: true
+            implicitHeight: itemHeight
+            label: "CLR"
+            onClicked: keyPadRoot.commandString = ""
         }
     }
 }

@@ -29,7 +29,7 @@ Rectangle
     width: UISettings.bigItemHeight * 3
     height: UISettings.bigItemHeight
     color: UISettings.bgMedium
-    border.color: "#222"
+    border.color: UISettings.lineColor
     border.width: 2
 
     property real maxDegrees: 360

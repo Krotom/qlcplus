@@ -78,11 +78,7 @@ Rectangle
         {
             Layout.fillWidth: true
             height: UISettings.iconSizeDefault
-            gradient: Gradient
-            {
-                GradientStop { position: 0; color: UISettings.toolbarStartSub }
-                GradientStop { position: 1; color: UISettings.toolbarEnd }
-            }
+            color: UISettings.toolbarStartSub
 
             RowLayout
             {
@@ -91,7 +87,7 @@ Rectangle
                 IconButton
                 {
                     faSource: FontAwesome.fa_plus
-                    faColor: "limegreen"
+                    faColor: UISettings.liveColor
                     tooltip: qsTr("Add an alias")
                     enabled: editor ? editor.applicableModes.length > 0 && editor.allChannels.length > 0 : false
                     onClicked:
@@ -232,7 +228,7 @@ Rectangle
                             border.width: 0
                             visible: aliasRowDelegate.warning !== ""
                             faSource: FontAwesome.fa_triangle_exclamation
-                            faColor: "yellow"
+                            faColor: UISettings.soloColor
                             tooltip: aliasRowDelegate.warning
                         }
 
@@ -241,7 +237,7 @@ Rectangle
                             height: UISettings.listItemHeight
                             width: height
                             faSource: FontAwesome.fa_minus
-                            faColor: "crimson"
+                            faColor: UISettings.cutColor
                             tooltip: qsTr("Remove this alias")
                             onClicked: if (editor) editor.removeAliasAtIndex(aliasRowDelegate.rowIndex)
                         }

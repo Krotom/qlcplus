@@ -45,7 +45,7 @@ Rectangle
     // a plain height).
     implicitHeight: optRow.implicitHeight + 20
     radius: 8
-    color: hovered && rowEnabled ? "#151530" : "#0E0E20"
+    color: hovered && rowEnabled ? UISettings.bgStronger : UISettings.bgStronger
     opacity: rowEnabled ? 1.0 : 0.4
 
     Behavior on color   { ColorAnimation { duration: 100 } }
@@ -79,8 +79,8 @@ Rectangle
             width:  UISettings.listItemHeight * 1.4
             height: UISettings.listItemHeight * 0.6
             radius: height / 2
-            color:  optRoot.checked ? "#E94560" : "#222244"
-            border.color: optRoot.checked ? "transparent" : "#333366"
+            color: optRoot.checked ? UISettings.highlight : UISettings.bgStrong
+            border.color: optRoot.checked ? "transparent" : UISettings.lineColor
             Behavior on color { ColorAnimation { duration: 150 } }
 
             // Knob
@@ -89,7 +89,7 @@ Rectangle
                 width: parent.height - 4
                 height: width
                 radius: width / 2
-                color: "white"
+                color: UISettings.fgMain
                 anchors.verticalCenter: parent.verticalCenter
                 x: optRoot.checked ? parent.width - width - 2 : 2
                 Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.InOutQuad } }
@@ -107,7 +107,7 @@ Rectangle
                 label: optRoot.title
                 fontBold: true
                 fontSize: UISettings.textSizeDefault
-                labelColor: optRoot.checked ? "white" : "#8888AA"
+                labelColor: optRoot.checked ? UISettings.fgMain : UISettings.fgLight
                 Behavior on labelColor { ColorAnimation { duration: 150 } }
             }
             RobotoText
@@ -115,7 +115,7 @@ Rectangle
                 Layout.fillWidth: true
                 label: optRoot.body
                 fontSize: UISettings.textSizeDefault * 0.85
-                labelColor: "#777799"
+                labelColor: UISettings.fgMedium
                 wrapText: true
             }
         }

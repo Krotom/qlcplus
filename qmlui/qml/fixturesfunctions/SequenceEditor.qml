@@ -104,7 +104,7 @@ Rectangle
                     width: height
                     height: UISettings.iconSizeMedium - 2
                     faSource: FontAwesome.fa_plus
-                    faColor: "limegreen"
+                    faColor: UISettings.liveColor
                     tooltip: qsTr("Add a new step")
                     onClicked: chaserEditor.addStep(chaserEditor.playbackIndex)
                 }
@@ -115,7 +115,7 @@ Rectangle
                     visible: fixturesView.checked
                     width: height
                     height: UISettings.iconSizeMedium - 2
-                    imgSource: "qrc:/fixture.svg"
+                    faSource: FontAwesome.fa_lightbulb
                     checkable: true
                     tooltip: qsTr("Add a fixture/group")
 
@@ -164,7 +164,7 @@ Rectangle
                     width: height
                     height: UISettings.iconSizeMedium - 2
                     faSource: FontAwesome.fa_minus
-                    faColor: "crimson"
+                    faColor: UISettings.cutColor
                     tooltip: stepsView.checked ? qsTr("Remove the selected steps") : qsTr("Remove the selected fixtures")
                     onClicked: seqContainer.deleteSelectedItems()
                 }

@@ -29,38 +29,52 @@ QtObject
     property real scalingFactor: 1.0
 
     /* Colors */
-    property color bgStronger:      "#161616"
-    property color bgStrong:        "#232323"
-    property color bgMedium:        "#333"
-    property color bgControl:       "#555"
-    property color bgLight:         "#6F6F6F"
-    property color bgLighter:       "#8F8F8F"
-    property color bgFixtureOdd:    "#414b41"
-    property color bgFixtureEven:   "#42444b"
+    property color bgStronger:      "#0C0E11"
+    property color bgStrong:        "#13171C"
+    property color bgMedium:        "#1B2027"
+    property color bgControl:       "#262D36"
+    property color bgLight:         "#343D49"
+    property color bgLighter:       "#4A5666"
+    property color bgFixtureOdd:    "#161C19"
+    property color bgFixtureEven:   "#161A1F"
 
-    property color fgMain:          "white"
-    property color fgMedium:        "#888"
-    property color fgLight:         "#aaa"
+    property color fgMain:          "#E8ECF1"
+    property color fgMedium:        "#8E98A6"
+    property color fgLight:         "#AEB7C3"
 
-    property color sectionHeader:     "#31456B"
-    property color sectionHeaderDiv:  "#22304a"
-    property color highlight:         "#0978FF"
-    property color highlightPressed:  "#044089"
-    property color hover:             "#B6B6B6"
-    property color selection:         "yellow"
-    property color activeDropArea:    "#9DFF52"
-    property color borderColorDark:   "#111"
+    property color sectionHeader:     "#1D2B40"
+    property color sectionHeaderDiv:  "#141D2B"
+    property color highlight:         "#3EA6FF"
+    property color highlightPressed:  "#1F6FBF"
+    property color hover:             "#5B6B80"
+    property color selection:         "#FFB020"
+    property color activeDropArea:    "#2FD68B"
+    property color borderColorDark:   "#07090B"
 
-    property color toolbarStartMain:  "#222"
-    property color toolbarStartSub:   "#333"
-    property color toolbarEnd:        "#111"
-    property color toolbarHoverStart: "#444"
-    property color toolbarHoverEnd:   "#171717"
+    property color toolbarStartMain:  "#13171C"
+    property color toolbarStartSub:   "#13171C"
+    property color toolbarEnd:        "#13171C"
+    property color toolbarHoverStart: "#262D36"
+    property color toolbarHoverEnd:   "#262D36"
 
-    property color toolbarSelectionMain: "#12B4FF"
-    property color toolbarSelectionSub:  "yellow"
+    property color toolbarSelectionMain: "#3EA6FF"
+    property color toolbarSelectionSub:  "#3EA6FF"
+
+    /* Output state colors, shared by the Virtual Console and the web UI (see DESIGN.md) */
+    property color liveColor:       "#2FD68B"
+    property color soloColor:       "#FFB020"
+    property color cutColor:        "#FF4D5E"
+    property color onFillColor:     "#07090B"
+    property color lineColor:       "#2A313B"
+    property color hoverFill:       "#1F262E"
+    property color selectionFill:   "#2E3EA6FF"
+
+    /* Show the mute / solo buttons on every widget, not only on hover (touch screens) */
+    property bool vcMuteControlsPinned: false
 
     /* Sizes */
+    property real controlRadius:    4
+    property real rowHeight:        Math.max(36, listItemHeight * 1.25)
     property int  textSizeDefault:  screenPixelDensity * scalingFactor * 4.5
     property real iconSizeDefault:  screenPixelDensity * scalingFactor * 10 // more or less the size of a finger
     property real iconSizeMedium:   screenPixelDensity * scalingFactor * 8

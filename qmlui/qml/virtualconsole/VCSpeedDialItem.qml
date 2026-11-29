@@ -31,7 +31,7 @@ VCWidgetItem
     property VCSpeedDial speedObj: null
     property int vMask: speedObj ? speedObj.visibilityMask : VCSpeedDial.Nothing
 
-    property color activeColor: "green"
+    property color activeColor: UISettings.liveColor
     property var speedLabels: [ "", "", "1/16", "1/8", "1/4", "1/2", "1", "2", "4", "8", "16" ]
 
     property int currTime: speedObj ? speedObj.currentTime : 0
@@ -87,7 +87,7 @@ VCWidgetItem
         onTriggered:
         {
             if (tapButton.border.color == UISettings.bgMedium)
-                tapButton.border.color = "#00FF00"
+                tapButton.border.color = UISettings.liveColor
             else
                 tapButton.border.color = UISettings.bgMedium
         }

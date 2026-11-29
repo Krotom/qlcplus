@@ -28,6 +28,7 @@ VCWidgetItem
     id: frameRoot
     property VCFrame frameObj: null
     property bool dropActive: false
+    showMuteChips: false
     property bool isSolo: false
     property bool isCollapsed: frameObj ? frameObj.isCollapsed : false
 
@@ -38,7 +39,7 @@ VCWidgetItem
     {
         setCommonProperties(frameObj)
         if (isSolo)
-            frameRoot.border.color = "red"
+            frameRoot.border.color = UISettings.highlight
     }
 
     onIsCollapsedChanged:
@@ -85,10 +86,15 @@ VCWidgetItem
             {
                 height: parent.height
                 //radius: 3
-                gradient: Gradient
+                color: UISettings.bgControl
+
+                // solo frames carry an accent tick
+                Rectangle
                 {
-                    GradientStop { position: 0; color: isSolo ? "#BC0A0A" : "#666666" }
-                    GradientStop { position: 1; color: isSolo ? "#370303" : "#000000" }
+                    visible: isSolo
+                    width: 3
+                    height: parent.height
+                    color: UISettings.highlight
                 }
                 Layout.fillWidth: true
 
@@ -104,6 +110,15 @@ VCWidgetItem
                 }
             }
 
+            // output mute / solo
+            VCMuteChips
+            {
+                Layout.alignment: Qt.AlignVCenter
+                visible: frameObj && !virtualConsole.editMode
+                wObj: frameObj
+                chipSize: parent.height - 4
+            }
+
             // enable button
             IconButton
             {
@@ -114,7 +129,7 @@ VCWidgetItem
                 checkable: true
                 tooltip: qsTr("Enable/Disable this frame")
                 faSource: FontAwesome.fa_check
-                faColor: "lime"
+                faColor: UISettings.liveColor
                 imgMargins: 1
                 checked: frameObj ? !frameObj.isDisabled : true
                 visible: frameObj ? frameObj.showEnable : true

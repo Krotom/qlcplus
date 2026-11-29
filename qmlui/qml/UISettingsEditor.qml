@@ -106,7 +106,8 @@ Rectangle
                 id: colorRect
                 height: origIconMedium
                 width: height * 4
-                border.color: csMouseArea.containsMouse ? "white" : "gray"
+                radius: UISettings.controlRadius
+                border.color: csMouseArea.containsMouse ? UISettings.highlight : UISettings.bgLighter
                 border.width: 2
 
                 MouseArea
@@ -168,9 +169,10 @@ Rectangle
             }
             RowLayout
             {
-                Slider
+                CustomSlider
                 {
                     id: sfSlider
+                    showValueBubble: false
                     orientation: Qt.Horizontal
                     from: 0.3
                     to: 2
@@ -674,6 +676,29 @@ Rectangle
                 function updateColor(col)
                 {
                     uiManager.setModified(kName, col)
+                }
+            }
+
+            GenericButton
+            {
+                Layout.columnSpan: 4
+                Layout.alignment: Qt.AlignHCenter
+                width: origIconMedium * 10
+                height: origIconDefault
+                fontSize: origTextSizeDefault
+                label: qsTr("Reset to the pro console theme")
+                onClicked:
+                {
+                    // every colour back to its built-in (pro console) value, scaling included
+                    var names = [ "bgStronger", "bgStrong", "bgMedium", "bgControl", "bgLight", "bgLighter",
+                                  "fgMain", "fgMedium", "fgLight", "sectionHeader", "sectionHeaderDiv",
+                                  "highlight", "highlightPressed", "hover", "selection", "activeDropArea",
+                                  "borderColorDark", "toolbarStartMain", "toolbarStartSub", "toolbarEnd",
+                                  "toolbarHoverStart", "toolbarHoverEnd", "toolbarSelectionMain", "toolbarSelectionSub" ]
+                    for (var i = 0; i < names.length; i++)
+                        uiManager.setModified(names[i], uiManager.getDefault(names[i]))
+                    uiManager.setModified("scalingFactor", uiManager.getDefault("scalingFactor"))
+                    mainView.reloadResource("qrc:/UISettingsEditor.qml")
                 }
             }
 

@@ -27,7 +27,7 @@ Dialog
 {
     id: control
     anchors.centerIn: parent
-    width: mainView.width / 3
+    width: Math.max(UISettings.bigItemHeight * 8, mainView.width / 3)
     parent: mainView
 
     modal: true
@@ -38,6 +38,13 @@ Dialog
 
     property string message: ""
 
+    /** Optional list of lines shown under the message, in a scrolling list: what is about to be lost, for example.
+     *  Lines starting with Added / Removed / Changed are coloured. */
+    property var details: []
+    property string detailsTitle: qsTr("What changed since the last save")
+    /* header strip height, shared by the title and the button bar */
+    readonly property real stripHeight: Math.max(40, UISettings.iconSizeDefault * 0.9)
+
     signal clicked(int role)
 
     function setButtonStatus(index, status)
@@ -46,33 +53,51 @@ Dialog
     }
 
     header:
-        Label
+        Rectangle
         {
-            text: control.title
-            color: "white"
-            visible: control.title
-            elide: Label.ElideRight
-            font.family: UISettings.robotoFontName
-            font.pixelSize: UISettings.textSizeDefault
-            font.bold: true
-            padding: 12
-            background:
-                Rectangle
-                {
-                    color: UISettings.sectionHeader
-                    x: 2
-                    y: 2
-                    width: parent.width - 4
-                    height: parent.height - 2
-                }
+            visible: control.title !== ""
+            implicitHeight: control.title !== "" ? control.stripHeight : 0
+            color: UISettings.bgControl
+            radius: UISettings.controlRadius * 2
+
+            // square off the bottom corners: only the top ones are rounded
+            Rectangle
+            {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: parent.radius
+                color: parent.color
+            }
+            Rectangle
+            {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: 1
+                color: UISettings.lineColor
+            }
+
+            Label
+            {
+                anchors.fill: parent
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
+                text: control.title
+                color: UISettings.fgMain
+                elide: Label.ElideRight
+                verticalAlignment: Text.AlignVCenter
+                font.family: UISettings.robotoFontName
+                font.pixelSize: UISettings.textSizeDefault * 1.1
+                font.bold: true
+            }
         }
 
     background:
         Rectangle
         {
-            color: UISettings.bgMedium
-            border.color: UISettings.bgLight
-            border.width: 2
+            color: UISettings.bgStrong
+            border.color: UISettings.bgLighter
+            border.width: 1
+            radius: UISettings.controlRadius * 2
 
             focus: true
             Keys.onPressed: (event) =>
@@ -86,17 +111,88 @@ Dialog
         }
 
     contentItem:
-        Text
+        Item
         {
-            visible: message
-            anchors.centerIn: parent
-            font.family: UISettings.robotoFontName
-            font.pixelSize: UISettings.textSizeDefault
-            color: UISettings.fgMain
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            wrapMode: Text.Wrap
-            text: message
+            // the message alone is centred; with a list of details it sits on top of the list
+            // with details: the message, the title of the list and the list as tall as it is, up to about half the window
+            implicitHeight: control.details.length ? messageText.implicitHeight + 40 + Math.min(detailsList.contentHeight + 14, mainView.height * 0.45)
+                                                    : messageText.implicitHeight
+
+            Text
+            {
+                id: messageText
+                visible: message
+                anchors.centerIn: control.details.length ? undefined : parent
+                anchors.top: control.details.length ? parent.top : undefined
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: parent.width
+                padding: 16
+                font.family: UISettings.robotoFontName
+                font.pixelSize: UISettings.textSizeDefault
+                color: UISettings.fgMain
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                wrapMode: Text.Wrap
+                text: message
+            }
+
+            Column
+            {
+                visible: control.details.length > 0
+                anchors.top: messageText.visible ? messageText.bottom : parent.top
+                anchors.topMargin: messageText.visible ? -6 : 0
+                anchors.bottom: parent.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
+                anchors.bottomMargin: 8
+                spacing: 6
+
+                Label
+                {
+                    width: parent.width
+                    text: control.detailsTitle
+                    color: UISettings.fgMedium
+                    font.family: UISettings.robotoFontName
+                    font.pixelSize: UISettings.textSizeDefault * 0.85
+                    font.bold: true
+                }
+
+                Rectangle
+                {
+                    width: parent.width
+                    height: parent.height - y
+                    radius: UISettings.controlRadius
+                    color: UISettings.bgControl
+                    border.width: 1
+                    border.color: UISettings.lineColor
+
+                    ListView
+                    {
+                        id: detailsList
+                        anchors.fill: parent
+                        anchors.margins: 6
+                        clip: true
+                        model: control.details
+                        spacing: 2
+                        boundsBehavior: Flickable.StopAtBounds
+                        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+
+                        delegate:
+                            Label
+                            {
+                                width: detailsList.width - 10
+                                text: modelData
+                                wrapMode: Text.Wrap
+                                font.family: UISettings.robotoFontName
+                                font.pixelSize: UISettings.textSizeDefault * 0.9
+                                color: modelData.indexOf("Added") === 0 ? UISettings.liveColor :
+                                       modelData.indexOf("Removed") === 0 ? UISettings.cutColor : UISettings.fgMain
+                            }
+                    }
+                }
+            }
         }
 
     footer:
@@ -104,8 +200,13 @@ Dialog
         {
             id: buttonBoxControl
             visible: count > 0
+            alignment: Qt.AlignRight
+            spacing: 8
+            padding: 10
+            leftPadding: 16
+            rightPadding: 16
 
-            contentItem.implicitHeight: UISettings.iconSizeDefault
+            contentItem.implicitHeight: control.stripHeight * 0.8
 
             onClicked: function(button)
             {
@@ -125,30 +226,48 @@ Dialog
             background:
                 Rectangle
                 {
-                    implicitHeight: UISettings.iconSizeDefault
-                    color: UISettings.bgMedium
-                    x: 2
-                    y: 2
-                    width: parent.width - 4
+                    color: UISettings.bgStrong
+                    radius: UISettings.controlRadius * 2
+
+                    Rectangle
+                    {
+                        anchors.top: parent.top
+                        width: parent.width
+                        height: parent.radius
+                        color: parent.color
+                    }
+                    Rectangle
+                    {
+                        anchors.top: parent.top
+                        width: parent.width
+                        height: 1
+                        color: UISettings.lineColor
+                    }
                 }
 
             delegate:
                 Button
                 {
                     id: buttonControl
-                    implicitWidth: UISettings.bigItemHeight * 2
-                    //implicitWidth: width
+                    implicitWidth: Math.max(UISettings.bigItemHeight * 1.6, buttonLabel.implicitWidth + 32)
+
+                    // accept / yes / apply are the primary action of the dialog
+                    readonly property bool primary: DialogButtonBox.buttonRole === DialogButtonBox.AcceptRole ||
+                                                    DialogButtonBox.buttonRole === DialogButtonBox.YesRole ||
+                                                    DialogButtonBox.buttonRole === DialogButtonBox.ApplyRole
 
                     hoverEnabled: true
 
                     contentItem:
                         Text
                         {
+                            id: buttonLabel
                             text: buttonControl.text
                             font.family: UISettings.robotoFontName
                             font.pixelSize: UISettings.textSizeDefault
-                            opacity: enabled ? 1.0 : 0.3
-                            color: UISettings.fgMain
+                            font.bold: buttonControl.primary
+                            opacity: enabled ? 1.0 : 0.35
+                            color: buttonControl.primary ? UISettings.onFillColor : UISettings.fgMain
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                             elide: Text.ElideRight
@@ -157,11 +276,13 @@ Dialog
                     background:
                         Rectangle
                         {
-                            color: buttonControl.hovered ?
-                                       buttonControl.down ? UISettings.highlightPressed : UISettings.highlight : UISettings.bgLight
-                            opacity: enabled ? 1 : 0.3
-                            border.color: UISettings.bgStrong
-                            border.width: 2
+                            radius: UISettings.controlRadius
+                            opacity: enabled ? 1 : 0.35
+                            color: buttonControl.primary
+                                   ? (buttonControl.down ? UISettings.highlightPressed : (buttonControl.hovered ? Qt.lighter(UISettings.highlight, 1.15) : UISettings.highlight))
+                                   : (buttonControl.down ? UISettings.bgLighter : (buttonControl.hovered ? UISettings.bgLight : UISettings.bgControl))
+                            border.color: buttonControl.primary ? "transparent" : UISettings.lineColor
+                            border.width: 1
                         }
                 }
         }

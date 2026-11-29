@@ -58,6 +58,7 @@ Rectangle
                 MouseArea
                 {
                     id: delegateRoot
+                    hoverEnabled: true
                     width: pluginsContainer.width
                     height: parent.height
 
@@ -93,7 +94,7 @@ Rectangle
                     {
                         id: pluginItem
                         x: 3
-                        color: delegateRoot.pressed ? UISettings.highlightPressed : "transparent"
+                        color: delegateRoot.pressed ? UISettings.highlightPressed : (delegateRoot.containsMouse ? UISettings.bgControl : "transparent")
 
                         // this key must match the one in UniverseIOItem, to avoid dragging
                         // an input plugin on output and vice-versa
@@ -116,7 +117,7 @@ Rectangle
                             width: parent.width - 6
                             height: 1
                             y: parent.height - 1
-                            color: UISettings.bgLight
+                            color: UISettings.lineColor
                         }
                     } // PluginDragItem
                 } // MouseArea

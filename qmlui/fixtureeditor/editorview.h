@@ -221,6 +221,9 @@ public:
     Q_INVOKABLE QString save();
     Q_INVOKABLE QString saveAs(QString path);
 
+    /** What changed in the definition since it was opened or saved, in plain words, one line each */
+    Q_INVOKABLE QStringList unsavedChanges();
+
     QString fileName();
     void setFilenameFromModel();
 
@@ -238,6 +241,10 @@ private:
     QString m_fileName;
     /** Definition modification flag */
     bool m_isModified;
+
+    /** The definition as XML, and a copy of it as it was when it was opened or saved */
+    QByteArray definitionXml();
+    QByteArray m_savedXml;
 };
 
 #endif // EDITORVIEW_H

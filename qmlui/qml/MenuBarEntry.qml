@@ -37,7 +37,7 @@ Button
 
     property string imgSource: ""
     property string faSource: ""
-    property color faColor: UISettings.bgStrong
+    property color faColor: control.checked ? UISettings.highlight : UISettings.fgLight
     property string entryText: ""
     property real mFontSize: UISettings.textSizeDefault * 0.70
     property int iconSize: imgSource ? height - 4 - topPadding - bottomPadding : 0
@@ -64,16 +64,16 @@ Button
     Gradient
     {
         id: defPressedGradient
-        GradientStop { position: 0; color: UISettings.bgLight }
-        GradientStop { position: 1; color: UISettings.bgMedium }
+        GradientStop { position: 0; color: UISettings.bgControl }
+        GradientStop { position: 1; color: UISettings.bgControl }
     }
 
     contentItem:
         Row
         {
             id: entryContents
-            width: btnIcon.width + btnLabel.width
-            spacing: 4
+            width: (btnIcon.visible ? btnIcon.width : 0) + (faIcon.visible ? faIcon.width : 0) + btnLabel.width + (spacing * ((btnIcon.visible || faIcon.visible) ? 1 : 0))
+            spacing: 6
 
             Image
             {
@@ -95,7 +95,7 @@ Button
                 anchors.verticalCenter: parent.verticalCenter
                 color: faColor
                 font.family: UISettings.fontAwesomeFontName
-                font.pixelSize: control.height * 0.80
+                font.pixelSize: control.height * 0.46
                 text: faSource
             }
 
@@ -114,7 +114,7 @@ Button
                     height: UISettings.listItemHeight * 0.1
                     width: parent.width
                     radius: height / 2
-                    color: checked ? checkedColor : "transparent"
+                    color: checked ? UISettings.highlight : "transparent"
 
                 }
             }

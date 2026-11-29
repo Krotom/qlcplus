@@ -64,7 +64,7 @@ CustomPopupDialog
                 Layout.fillWidth: true
                 height: UISettings.listItemHeight
                 label: networkManager.webServerStarted ? qsTr("Started") : qsTr("Stopped")
-                labelColor: networkManager.webServerStarted ? "green" : "red"
+                labelColor: networkManager.webServerStarted ? UISettings.liveColor : UISettings.cutColor
             }
 
             IconButton
@@ -73,7 +73,7 @@ CustomPopupDialog
                 height: width
                 tooltip: networkManager.webServerStarted ? qsTr("Stop the web server") : qsTr("Start the web server")
                 faSource: networkManager.webServerStarted ? FontAwesome.fa_stop : FontAwesome.fa_play
-                faColor: networkManager.webServerStarted ? "red" : UISettings.fgMain
+                faColor: networkManager.webServerStarted ? UISettings.cutColor : UISettings.fgMain
                 onClicked: networkManager.toggleServerType(NetworkManager.WebServer)
             }
 
@@ -89,7 +89,7 @@ CustomPopupDialog
                 Layout.fillWidth: true
                 height: UISettings.listItemHeight
                 label: networkManager.nativeServerStarted ? qsTr("Started") : qsTr("Stopped")
-                labelColor: networkManager.nativeServerStarted ? "green" : "red"
+                labelColor: networkManager.nativeServerStarted ? UISettings.liveColor : UISettings.cutColor
             }
 
             IconButton
@@ -98,7 +98,7 @@ CustomPopupDialog
                 height: width
                 tooltip: networkManager.nativeServerStarted ? qsTr("Stop the native server") : qsTr("Start the native server")
                 faSource: networkManager.nativeServerStarted ? FontAwesome.fa_stop : FontAwesome.fa_play
-                faColor: networkManager.nativeServerStarted ? "red" : UISettings.fgMain
+                faColor: networkManager.nativeServerStarted ? UISettings.cutColor : UISettings.fgMain
                 onClicked: networkManager.toggleServerType(NetworkManager.NativeServer)
             }
 

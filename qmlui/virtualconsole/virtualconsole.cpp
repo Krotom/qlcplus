@@ -23,6 +23,7 @@
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QSet>
+#include <QSettings>
 #include <algorithm>
 
 #include "virtualconsole.h"
@@ -536,6 +537,7 @@ void VirtualConsole::addWidgetToMap(VCWidget* widget)
         if (!m_widgetsMap.contains(widget->id()))
         {
             m_widgetsMap.insert(widget->id(), widget);
+            connect(widget, &VCWidget::muteFlagsChanged, this, &VirtualConsole::slotMuteFlagsChanged, Qt::UniqueConnection);
             return;
         }
 
@@ -555,6 +557,7 @@ void VirtualConsole::addWidgetToMap(VCWidget* widget)
     qDebug() << Q_FUNC_INFO << "id=" << wid;
     widget->setID(wid);
     m_widgetsMap.insert(wid, widget);
+    connect(widget, &VCWidget::muteFlagsChanged, this, &VirtualConsole::slotMuteFlagsChanged, Qt::UniqueConnection);
 }
 
 void VirtualConsole::removeWidgetFromMap(VCWidget *widget)
@@ -562,7 +565,115 @@ void VirtualConsole::removeWidgetFromMap(VCWidget *widget)
     if (widget == nullptr)
         return;
 
+    disconnect(widget, &VCWidget::muteFlagsChanged, this, &VirtualConsole::slotMuteFlagsChanged);
     m_widgetsMap.remove(widget->id());
+    updateSilencing();
+}
+
+/*********************************************************************
+ * Output mute / solo
+ *********************************************************************/
+
+bool VirtualConsole::muteActive() const
+{
+    return m_muteActive;
+}
+
+#define SETTINGS_ZERO_ON_MUTE "virtualconsole/zeroonmute"
+
+bool VirtualConsole::zeroOnMute() const
+{
+    // the first call also loads the stored choice
+    static bool loaded = false;
+    if (!loaded)
+    {
+        loaded = true;
+        QSettings settings;
+        VCWidget::setZeroOnMute(settings.value(SETTINGS_ZERO_ON_MUTE, false).toBool());
+    }
+    return VCWidget::zeroOnMute();
+}
+
+void VirtualConsole::setZeroOnMute(bool enable)
+{
+    if (zeroOnMute() == enable)
+        return;
+
+    VCWidget::setZeroOnMute(enable);
+    QSettings settings;
+    settings.setValue(SETTINGS_ZERO_ON_MUTE, enable);
+    emit zeroOnMuteChanged();
+}
+
+void VirtualConsole::setAllMuted(bool mute)
+{
+    m_bulkMuteChange = true;
+    for (VCWidget *widget : std::as_const(m_widgetsMap))
+    {
+        widget->setMuted(mute);
+        if (!mute)
+            widget->setSolo(false);
+    }
+    m_bulkMuteChange = false;
+    updateSilencing();
+}
+
+void VirtualConsole::clearMuteAndSolo()
+{
+    setAllMuted(false);
+}
+
+void VirtualConsole::slotMuteFlagsChanged()
+{
+    if (m_bulkMuteChange)
+        return;
+    updateSilencing();
+}
+
+void VirtualConsole::updateSilencing()
+{
+    // widgets that are, contain, or sit inside a soloed widget stay audible
+    bool anySolo = false;
+    QSet<VCWidget *> soloRelated;
+    for (VCWidget *widget : std::as_const(m_widgetsMap))
+    {
+        if (!widget->solo())
+            continue;
+
+        anySolo = true;
+        for (QObject *o = widget; o != nullptr; o = o->parent())
+        {
+            VCWidget *ancestor = qobject_cast<VCWidget *>(o);
+            if (ancestor == nullptr)
+                break;
+            soloRelated.insert(ancestor);
+        }
+    }
+
+    bool anyFlag = false;
+    for (VCWidget *widget : std::as_const(m_widgetsMap))
+    {
+        bool mutedUp = false;
+        bool soloUp = false;
+        for (QObject *o = widget; o != nullptr; o = o->parent())
+        {
+            VCWidget *ancestor = qobject_cast<VCWidget *>(o);
+            if (ancestor == nullptr)
+                break;
+            mutedUp = mutedUp || ancestor->muted();
+            soloUp = soloUp || ancestor->solo();
+        }
+
+        const bool audibleBySolo = soloUp || soloRelated.contains(widget);
+        widget->setSilenced(mutedUp || (anySolo && !audibleBySolo));
+        anyFlag = anyFlag || widget->muted() || widget->solo();
+    }
+
+    if (anyFlag != m_muteActive)
+    {
+        m_muteActive = anyFlag;
+        emit muteActiveChanged();
+    }
 }
 
 VCWidget *VirtualConsole::widget(quint32 id) const
@@ -699,6 +810,38 @@ void VirtualConsole::moveWidget(VCWidget *widget, VCFrame *targetFrame, QPoint p
     widget->setGeometry(wRect);
 
     qDebug() << "New widget geometry:" << widget->geometry();
+}
+
+void VirtualConsole::nudgeSelectedWidgets(int dx, int dy)
+{
+    if (m_layoutLocked)
+        return;
+
+    const QList<quint32> ids = m_itemsMap.keys();
+    for (quint32 wID : ids)
+    {
+        VCWidget *vcWidget = m_widgetsMap.value(wID);
+        if (vcWidget == nullptr)
+            continue;
+
+        QRectF wRect = vcWidget->geometry();
+        wRect.translate(dx, dy);
+        vcWidget->setGeometry(wRect);
+    }
+}
+
+bool VirtualConsole::layoutLocked() const
+{
+    return m_layoutLocked;
+}
+
+void VirtualConsole::setLayoutLocked(bool locked)
+{
+    if (m_layoutLocked == locked)
+        return;
+
+    m_layoutLocked = locked;
+    emit layoutLockedChanged();
 }
 
 bool VirtualConsole::reparentWidget(VCWidget *widget, VCFrame *targetFrame) const

@@ -66,6 +66,9 @@ public:
 protected slots:
     void slotDocLoaded();
 
+    /** Follow the engine blackout state, whoever changed it */
+    void slotBlackoutChanged(bool state);
+
 private:
     InputOutputMap *m_ioMap;
 

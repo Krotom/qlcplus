@@ -143,7 +143,7 @@ Rectangle
                     id: functionTreeButton
                     width: height
                     height: UISettings.iconSizeMedium
-                    imgSource: "qrc:/functions.svg"
+                    faSource: FontAwesome.fa_bolt
                     checkable: true
                     tooltip: qsTr("Show/hide functions tree")
                     autoExclusive: true
@@ -173,7 +173,7 @@ Rectangle
                     id: fixtureTreeButton
                     width: height
                     height: UISettings.iconSizeMedium
-                    imgSource: "qrc:/fixture.svg"
+                    faSource: FontAwesome.fa_lightbulb
                     checkable: true
                     tooltip: qsTr("Show/hide fixture tree")
                     autoExclusive: true

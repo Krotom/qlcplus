@@ -63,6 +63,36 @@ Rectangle
             functionManager.setFunctionFilter(fType, false);
     }
 
+    // empty state
+    Column
+    {
+        visible: functionsListView.count === 0
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: UISettings.iconSizeMedium * 2
+        spacing: 6
+        z: 6
+        width: parent.width - 40
+
+        Text
+        {
+            anchors.horizontalCenter: parent.horizontalCenter
+            font.family: UISettings.fontAwesomeFontName
+            font.pixelSize: UISettings.iconSizeDefault * 0.8
+            color: UISettings.bgLighter
+            text: functionManager.searchFilter !== "" ? FontAwesome.fa_magnifying_glass : FontAwesome.fa_list_ul
+        }
+        RobotoText
+        {
+            width: parent.width
+            wrapText: true
+            height: UISettings.iconSizeDefault
+            textHAlign: Text.AlignHCenter
+            labelColor: UISettings.fgMedium
+            label: functionManager.searchFilter !== "" ? qsTr("No function matches this filter") :
+                                                         qsTr("No functions yet - create one with the + button")
+        }
+    }
+
     ColumnLayout
     {
       anchors.fill: parent
@@ -70,15 +100,86 @@ Rectangle
 
       Rectangle
       {
+        id: headerStrip
+        Layout.fillWidth: true
+        height: UISettings.iconSizeMedium
+        color: UISettings.bgMedium
+        z: 5
+
+        // number of functions running right now
+        property int runningCount:
+        {
+            var m = qlcplus.runningFunctionMap
+            var n = 0
+            for (var k in m)
+                if (m[k] === true)
+                    n++
+            return n
+        }
+
+        // accent tick
+        Rectangle { x: 0; anchors.verticalCenter: parent.verticalCenter; width: 3; height: parent.height * 0.5; color: UISettings.highlight }
+        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: UISettings.lineColor }
+
+        RowLayout
+        {
+            anchors.fill: parent
+            anchors.leftMargin: 10
+            anchors.rightMargin: 4
+            spacing: 8
+
+            RobotoText
+            {
+                label: qsTr("Functions")
+                fontBold: true
+                fontSize: UISettings.textSizeDefault * 1.1
+                Layout.alignment: Qt.AlignVCenter
+            }
+
+            // live indicator
+            Rectangle
+            {
+                visible: headerStrip.runningCount > 0
+                width: UISettings.textSizeDefault * 0.7
+                height: width
+                radius: width / 2
+                color: UISettings.liveColor
+                Layout.alignment: Qt.AlignVCenter
+            }
+            RobotoText
+            {
+                visible: headerStrip.runningCount > 0
+                label: qsTr("%1 running").arg(headerStrip.runningCount)
+                labelColor: UISettings.liveColor
+                Layout.alignment: Qt.AlignVCenter
+            }
+
+            Item { Layout.fillWidth: true }
+
+            GenericButton
+            {
+                height: headerStrip.height - 8
+                implicitWidth: contentWidth + UISettings.iconSizeMedium
+                Layout.alignment: Qt.AlignVCenter
+                enabled: headerStrip.runningCount > 0
+                useFontawesome: false
+                label: qsTr("Stop all")
+                iconSource: ""
+                bgColor: headerStrip.runningCount > 0 ? UISettings.cutColor : UISettings.bgControl
+                fgColor: headerStrip.runningCount > 0 ? UISettings.onFillColor : UISettings.fgMedium
+                hoverColor: Qt.lighter(UISettings.cutColor, 1.2)
+                onClicked: qlcplus.stopAllFunctions()
+            }
+        }
+      }
+
+      Rectangle
+      {
         id: topBar
         Layout.fillWidth: true
         height: UISettings.iconSizeMedium
         z: 5
-        gradient: Gradient
-        {
-            GradientStop { position: 0; color: UISettings.toolbarStartSub }
-            GradientStop { position: 1; color: UISettings.toolbarEnd }
-        }
+        color: UISettings.bgStrong
 
         RowLayout
         {
@@ -93,7 +194,7 @@ Rectangle
                 z: 2
                 width: height
                 height: topBar.height - 2
-                imgSource: "qrc:/scene.svg"
+                faSource: FontAwesome.fa_image
                 checkable: true
                 checked: functionManager.functionsFilter & QLCFunction.SceneType
                 tooltip: qsTr("Scenes")
@@ -105,7 +206,7 @@ Rectangle
                 z: 2
                 width: height
                 height: topBar.height - 2
-                imgSource: "qrc:/chaser.svg"
+                faSource: FontAwesome.fa_arrows_rotate
                 checkable: true
                 checked: functionManager.functionsFilter & QLCFunction.ChaserType
                 tooltip: qsTr("Chasers")
@@ -117,7 +218,7 @@ Rectangle
                 z: 2
                 width: height
                 height: topBar.height - 2
-                imgSource: "qrc:/sequence.svg"
+                faSource: FontAwesome.fa_list_ol
                 checkable: true
                 checked: functionManager.functionsFilter & QLCFunction.SequenceType
                 tooltip: qsTr("Sequences")
@@ -129,7 +230,7 @@ Rectangle
                 z: 2
                 width: height
                 height: topBar.height - 2
-                imgSource: "qrc:/efx.svg"
+                faSource: FontAwesome.fa_wave_square
                 checkable: true
                 checked: functionManager.functionsFilter & QLCFunction.EFXType
                 tooltip: qsTr("EFX")
@@ -141,7 +242,7 @@ Rectangle
                 z: 2
                 width: height
                 height: topBar.height - 2
-                imgSource: "qrc:/collection.svg"
+                faSource: FontAwesome.fa_layer_group
                 checkable: true
                 checked: functionManager.functionsFilter & QLCFunction.CollectionType
                 tooltip: qsTr("Collections")
@@ -153,7 +254,7 @@ Rectangle
                 z: 2
                 width: height
                 height: topBar.height - 2
-                imgSource: "qrc:/rgbmatrix.svg"
+                faSource: FontAwesome.fa_table_cells
                 checkable: true
                 checked: functionManager.functionsFilter & QLCFunction.RGBMatrixType
                 tooltip: qsTr("RGB Matrices")
@@ -165,7 +266,7 @@ Rectangle
                 z: 2
                 width: height
                 height: topBar.height - 2
-                imgSource: "qrc:/showmanager.svg"
+                faSource: FontAwesome.fa_film
                 checkable: true
                 checked: functionManager.functionsFilter & QLCFunction.ShowType
                 tooltip: qsTr("Shows")
@@ -177,7 +278,7 @@ Rectangle
                 z: 2
                 width: height
                 height: topBar.height - 2
-                imgSource: "qrc:/script.svg"
+                faSource: FontAwesome.fa_code
                 checkable: true
                 checked: functionManager.functionsFilter & QLCFunction.ScriptType
                 tooltip: qsTr("Scripts")
@@ -189,7 +290,7 @@ Rectangle
                 z: 2
                 width: height
                 height: topBar.height - 2
-                imgSource: "qrc:/audio.svg"
+                faSource: FontAwesome.fa_music
                 checkable: true
                 checked: functionManager.functionsFilter & QLCFunction.AudioType
                 tooltip: qsTr("Audio")
@@ -201,7 +302,7 @@ Rectangle
                 z: 2
                 width: height
                 height: topBar.height - 2
-                imgSource: "qrc:/video.svg"
+                faSource: FontAwesome.fa_video
                 checkable: true
                 checked: functionManager.functionsFilter & QLCFunction.VideoType
                 tooltip: qsTr("Videos")
@@ -214,11 +315,13 @@ Rectangle
             IconButton
             {
                 id: searchFunc
+                visible: false
+                checked: true
                 z: 2
                 width: height
                 height: topBar.height - 2
                 bgColor: UISettings.bgMedium
-                faColor: checked ? "white" : "gray"
+                faColor: UISettings.fgMain
                 faSource: FontAwesome.fa_magnifying_glass
                 checkable: true
                 tooltip: qsTr("Set a Function search filter")
@@ -235,29 +338,73 @@ Rectangle
       Rectangle
       {
           id: searchBox
-          visible: searchFunc.checked
+          visible: true
           Layout.fillWidth: true
-          height: UISettings.iconSizeMedium
+          Layout.leftMargin: 4
+          Layout.rightMargin: 4
+          height: UISettings.iconSizeMedium - 6
           z: 5
-          color: UISettings.bgMedium
-          radius: 5
-          border.width: 2
-          border.color: UISettings.borderColorDark
+          color: UISettings.bgStrong
+          radius: UISettings.controlRadius
+          border.width: sTextInput.activeFocus ? 2 : 1
+          border.color: sTextInput.activeFocus ? UISettings.highlight : UISettings.lineColor
+
+          Text
+          {
+              x: 8
+              anchors.verticalCenter: parent.verticalCenter
+              font.family: UISettings.fontAwesomeFontName
+              font.pixelSize: parent.height * 0.5
+              color: UISettings.fgMedium
+              text: FontAwesome.fa_magnifying_glass
+          }
 
           TextInput
           {
               id: sTextInput
-              y: 3
-              height: parent.height - 6
-              width: parent.width
+              x: parent.height + 2
+              anchors.verticalCenter: parent.verticalCenter
+              width: parent.width - x - clearFilter.width - 4
               color: UISettings.fgMain
               text: functionManager.searchFilter
               font.family: UISettings.robotoFontName
-              font.pixelSize: parent.height - 6
+              font.pixelSize: parent.height * 0.55
               selectionColor: UISettings.highlightPressed
               selectByMouse: true
+              clip: true
 
               onTextEdited: functionManager.searchFilter = text
+              Keys.onEscapePressed: { text = ""; functionManager.searchFilter = ""; functionsListView.forceActiveFocus() }
+
+              Text
+              {
+                  visible: !parent.text && !parent.activeFocus
+                  anchors.verticalCenter: parent.verticalCenter
+                  font: parent.font
+                  color: UISettings.fgMedium
+                  text: qsTr("Filter functions...")
+              }
+          }
+
+          // clear button
+          Text
+          {
+              id: clearFilter
+              visible: sTextInput.text !== ""
+              anchors.right: parent.right
+              anchors.rightMargin: 8
+              anchors.verticalCenter: parent.verticalCenter
+              font.family: UISettings.fontAwesomeFontName
+              font.pixelSize: parent.height * 0.5
+              color: UISettings.fgLight
+              text: FontAwesome.fa_xmark
+
+              MouseArea
+              {
+                  anchors.fill: parent
+                  anchors.margins: -6
+                  onClicked: { sTextInput.text = ""; functionManager.searchFilter = "" }
+              }
           }
       }
 
@@ -273,6 +420,19 @@ Rectangle
 
           Component.onCompleted: contentY = functionManager.viewPosition
           property bool dragActive: false
+
+          function openSelected()
+          {
+              var ids = functionManager.selectedFunctionsID()
+              if (ids.length === 0)
+                  return
+              var f = functionManager.getFunction(ids[0])
+              if (f)
+                  loadFunctionEditor(ids[0], f.type)
+          }
+
+          Keys.onReturnPressed: openSelected()
+          Keys.onEnterPressed: openSelected()
 
           model: functionManager.functionsList
           delegate:
@@ -319,6 +479,7 @@ Rectangle
                                     fDragItem.modifiers = mouseMods
                                 break;
                                 case App.Clicked:
+                                    functionsListView.forceActiveFocus()
                                     if (qItem === item)
                                     {
                                         model.isSelected = (mouseMods & Qt.ControlModifier) ? 2 : 1

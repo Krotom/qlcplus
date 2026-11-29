@@ -856,10 +856,63 @@ void ChaserEditor::autoSetDurations()
     emit stepsListChanged();
 }
 
+void ChaserEditor::makeFadePerStep(bool fadeIn)
+{
+    if (m_chaser == nullptr)
+        return;
+
+    if ((fadeIn ? m_chaser->fadeInMode() : m_chaser->fadeOutMode()) != Chaser::Default)
+        return;
+
+    for (int i = 0; i < m_chaser->stepsCount(); i++)
+    {
+        ChaserStep step = m_chaser->steps().at(i);
+        Function *func = m_doc->function(step.fid);
+        if (func == nullptr)
+            continue;
+
+        if (fadeIn)
+        {
+            UIntPair oldFadeIn(i, step.fadeIn);
+            step.fadeIn = func->fadeInSpeed();
+            Tardis::instance()->enqueueAction(Tardis::ChaserSetStepFadeIn, m_chaser->id(), QVariant::fromValue(oldFadeIn),
+                                              QVariant::fromValue(UIntPair(i, step.fadeIn)));
+        }
+        else
+        {
+            UIntPair oldFadeOut(i, step.fadeOut);
+            step.fadeOut = func->fadeOutSpeed();
+            Tardis::instance()->enqueueAction(Tardis::ChaserSetStepFadeOut, m_chaser->id(), QVariant::fromValue(oldFadeOut),
+                                              QVariant::fromValue(UIntPair(i, step.fadeOut)));
+        }
+
+        m_chaser->replaceStep(step, i);
+    }
+
+    if (fadeIn)
+    {
+        Tardis::instance()->enqueueAction(Tardis::ChaserSetFadeInMode, m_chaser->id(), m_chaser->fadeInMode(), Chaser::PerStep);
+        m_chaser->setFadeInMode(Chaser::PerStep);
+        emit stepsFadeInChanged(Chaser::PerStep);
+    }
+    else
+    {
+        Tardis::instance()->enqueueAction(Tardis::ChaserSetFadeOutMode, m_chaser->id(), m_chaser->fadeOutMode(), Chaser::PerStep);
+        m_chaser->setFadeOutMode(Chaser::PerStep);
+        emit stepsFadeOutChanged(Chaser::PerStep);
+    }
+}
+
 void ChaserEditor::setStepSpeed(int index, int value, int type)
 {
     if (m_chaser == nullptr || index < 0 || index >= m_chaser->stepsCount())
         return;
+
+    // a step's own fade times only exist in "Per Step" mode: editing one in "Default" mode switches to it
+    if (Function::PropType(type) == Function::FadeIn)
+        makeFadePerStep(true);
+    else if (Function::PropType(type) == Function::FadeOut)
+        makeFadePerStep(false);
 
     switch (Function::PropType(type))
     {

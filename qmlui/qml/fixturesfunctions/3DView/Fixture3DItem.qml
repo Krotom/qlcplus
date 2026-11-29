@@ -304,11 +304,14 @@ Entity
         easing.type: QQ2.Easing.Linear
     }
 
+    // Medium quality uses a quarter of the shadow map pixels (the map is rendered again for every lit head)
+    property int shadowMapSize: View3D.renderQuality === MainView3D.MediumQuality ? 512 : 1024
+
     property Texture2D depthTex:
         Texture2D
         {
-            width: 1024
-            height: 1024
+            width: shadowMapSize
+            height: shadowMapSize
             format: Texture.D32F
             generateMipMaps: false
             magnificationFilter: Texture.Nearest

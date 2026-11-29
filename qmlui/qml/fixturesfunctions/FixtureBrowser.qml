@@ -92,7 +92,7 @@ Rectangle
             width: height
             height: toolBar.height - 2
             faSource: FontAwesome.fa_plus
-            faColor: "limegreen"
+            faColor: UISettings.liveColor
             tooltip: qsTr("Create a new fixture definition")
             onClicked: qlcplus.createFixture()
         }
@@ -114,7 +114,7 @@ Rectangle
             width: height
             height: toolBar.height - 2
             faSource: FontAwesome.fa_shuffle
-            faColor: "gold"
+            faColor: UISettings.soloColor
             tooltip: qsTr("Remap fixtures...")
             onClicked:
             {
@@ -146,7 +146,7 @@ Rectangle
                 y: manufacturerList.currentItem.y
                 width: parent.width
                 height: UISettings.listItemHeight
-                color: UISettings.highlight
+                color: Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.22)
             }
         }
         highlightFollowsCurrentItem: false
@@ -251,7 +251,7 @@ Rectangle
                 {
                     width: modelsList.width
                     height: UISettings.listItemHeight - 2
-                    color: UISettings.highlight
+                    color: Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.22)
                     y: modelsList.currentItem ? modelsList.currentItem.y + 1 : 0
                 }
             highlightFollowsCurrentItem: false

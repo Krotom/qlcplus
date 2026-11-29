@@ -49,14 +49,14 @@ Item
                 label: qsTr("External controller mapping")
                 fontSize: UISettings.textSizeDefault * 1.3
                 fontBold: true
-                labelColor: "#DDDDEE"
+                labelColor: UISettings.fgMain
             }
             RobotoText
             {
                 Layout.fillWidth: true
                 label: qsTr("Pick a patched MIDI, OSC or DMX controller and the wizard will bind it to the Virtual Console it generates. This step is optional — you can skip it and assign controls later.")
                 fontSize: UISettings.textSizeDefault * 0.9
-                labelColor: "#888899"
+                labelColor: UISettings.fgLight
                 wrapText: true
             }
         }
@@ -69,8 +69,8 @@ Item
             // RobotoText reports its size via width (not implicitWidth).
             width: skipText.width + 20
             radius: height / 2
-            color: "#1A2A1A"
-            border.color: "#2A4A2A"
+            color: UISettings.bgStrong
+            border.color: UISettings.bgLighter
 
             RobotoText
             {
@@ -78,7 +78,7 @@ Item
                 anchors.centerIn: parent
                 label: qsTr("✓  Optional step — safe to skip")
                 fontSize: UISettings.textSizeDefault * 0.85
-                labelColor: "#66AA66"
+                labelColor: UISettings.liveColor
             }
         }
     }
@@ -109,7 +109,7 @@ Item
                 label: qsTr("Connected controllers")
                 fontSize: UISettings.textSizeDefault * 1.0
                 fontBold: true
-                labelColor: "#AAAACC"
+                labelColor: UISettings.fgLight
             }
 
             // Universes that carry an input patch (the Loopback universes the
@@ -134,9 +134,9 @@ Item
                     // the list.
                     height: ctrlRow.implicitHeight + 18
                     radius: 8
-                    color: selected ? "#161636" : "#0E0E20"
+                    color: selected ? UISettings.bgStronger : UISettings.bgStronger
                     border.width: selected ? 2 : 1
-                    border.color: selected ? "#E94560" : "#22224A"
+                    border.color: selected ? UISettings.highlight : UISettings.lineColor
 
                     property bool selected: stageWizard &&
                                             stageWizard.controllerUniverse === modelData.universe
@@ -164,7 +164,9 @@ Item
 
                         Text
                         {
-                            text: "🎛"
+                            text: FontAwesome.fa_sliders
+                            font.family: UISettings.fontAwesomeFontName
+                            color: UISettings.fgLight
                             font.pixelSize: UISettings.textSizeDefault * 1.3
                             Layout.alignment: Qt.AlignTop
                         }
@@ -180,7 +182,7 @@ Item
                                 label: modelData.lineName || modelData.plugin
                                 fontBold: true
                                 fontSize: UISettings.textSizeDefault
-                                labelColor: "white"
+                                labelColor: UISettings.fgMain
                             }
                             RobotoText
                             {
@@ -188,7 +190,7 @@ Item
                                        .arg(modelData.plugin)
                                        .arg(modelData.universe + 1)
                                 fontSize: UISettings.textSizeDefault * 0.82
-                                labelColor: "#777799"
+                                labelColor: UISettings.fgMedium
                             }
 
                             // Capability pills: profile, channel counts, feedback
@@ -252,7 +254,7 @@ Item
                     {
                         Layout.alignment: Qt.AlignHCenter
                         label: qsTr("No controller patched")
-                        labelColor: "#666688"
+                        labelColor: UISettings.fgMedium
                         fontSize: UISettings.textSizeDefault
                         fontBold: true
                     }
@@ -260,7 +262,7 @@ Item
                     {
                         Layout.fillWidth: true
                         label: qsTr("Patch your controller's input line to a universe in the I/O panel, then come back here.")
-                        labelColor: "#444466"
+                        labelColor: UISettings.fgMedium
                         fontSize: UISettings.textSizeDefault * 0.85
                         wrapText: true
                         textHAlign: Text.AlignHCenter
@@ -276,8 +278,8 @@ Item
                 Layout.fillWidth: true
                 height: UISettings.listItemHeight
                 radius: 6
-                color: ioHover ? "#222255" : "#1A1A44"
-                border.color: "#333366"
+                color: ioHover ? UISettings.bgStrong : UISettings.bgStrong
+                border.color: UISettings.lineColor
                 property bool ioHover: false
 
                 MouseArea
@@ -298,12 +300,12 @@ Item
                 {
                     anchors.centerIn: parent
                     spacing: 6
-                    Text { text: "⚙"; font.pixelSize: UISettings.textSizeDefault * 1.1 }
+                    Text { text: FontAwesome.fa_gear; font.family: UISettings.fontAwesomeFontName; color: UISettings.fgLight; font.pixelSize: UISettings.textSizeDefault * 1.1 }
                     RobotoText
                     {
                         label: qsTr("Open I/O panel to patch a controller")
                         fontSize: UISettings.textSizeDefault * 0.9
-                        labelColor: "#AAAACC"
+                        labelColor: UISettings.fgLight
                     }
                 }
             }
@@ -315,7 +317,7 @@ Item
         {
             Layout.fillHeight: true
             Layout.preferredWidth: 1
-            color: "#2A2A44"
+            color: UISettings.bgStrong
         }
 
         // ── Right: mapping options ──────────────────────────────────────────
@@ -337,7 +339,7 @@ Item
                 label: qsTr("Mapping options")
                 fontSize: UISettings.textSizeDefault * 1.0
                 fontBold: true
-                labelColor: "#AAAACC"
+                labelColor: UISettings.fgLight
             }
 
             WizardOptionRow
@@ -380,8 +382,8 @@ Item
                 // layout sizes children from their implicit height.
                 implicitHeight: previewCol.implicitHeight + 20
                 radius: 8
-                color: "#12121F"
-                border.color: "#2A2A44"
+                color: UISettings.bgStronger
+                border.color: UISettings.lineColor
                 visible: optionsCol.hasCtrl && mapRow.checked
 
                 // controllerMappingPreview() is a plain invokable, so it has no
@@ -420,14 +422,14 @@ Item
                         label: qsTr("Estimated usage")
                         fontBold: true
                         fontSize: UISettings.textSizeDefault * 0.9
-                        labelColor: "#AAAACC"
+                        labelColor: UISettings.fgLight
                     }
                     RobotoText
                     {
                         Layout.fillWidth: true
                         label: previewBox.previewText
                         fontSize: UISettings.textSizeDefault * 0.85
-                        labelColor: "#888899"
+                        labelColor: UISettings.fgLight
                         wrapText: true
                     }
                 }
@@ -440,7 +442,7 @@ Item
                 visible: !optionsCol.hasCtrl
                 label: qsTr("Select a controller on the left to enable mapping, or continue without one — you can always use 'Auto Detect' on any Virtual Console widget later.")
                 fontSize: UISettings.textSizeDefault * 0.85
-                labelColor: "#666688"
+                labelColor: UISettings.fgMedium
                 wrapText: true
             }
 

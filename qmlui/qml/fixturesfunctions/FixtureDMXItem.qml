@@ -62,9 +62,9 @@ Rectangle
 
     width: fxColumn.visible ? channelsRow.width : consoleLoader.width
     height: fxColumn.height
-    color: UISettings.bgLighter
+    color: UISettings.bgMedium
     border.width: 1
-    border.color: "#222"
+    border.color: UISettings.lineColor
 
     Column
     {
@@ -128,7 +128,7 @@ Rectangle
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 height: UISettings.listItemHeight * 0.75
                                 fontSize: UISettings.textSizeDefault
-                                labelColor: "black"
+                                labelColor: UISettings.fgMedium
                                 fontBold: true
                                 label: ViewDMX.relativeAddresses ? (index + 1) : (fixtureObj ? fixtureObj.address + index + 1 : 0)
                             }
@@ -138,7 +138,7 @@ Rectangle
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 height: UISettings.listItemHeight * 0.75
                                 fontSize: UISettings.textSizeDefault
-                                labelColor: "black"
+                                labelColor: UISettings.fgMain
                                 label: dmxValue
                             }
                         }
@@ -150,7 +150,7 @@ Rectangle
                             width: 1
                             height: parent.height
                             x: parent.width - 1
-                            color: "#222"
+                            color: UISettings.lineColor
                         }
                     }
             }

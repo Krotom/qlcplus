@@ -23,6 +23,7 @@ import Qt3D.Core
 import Qt3D.Render
 import Qt3D.Extras
 
+import org.qlcplus.classes 1.0
 import "Math3DView.js" as Math3D
 import "."
 
@@ -104,7 +105,7 @@ Entity
        smaller map is therefore coarser here than for a single head fixture, not
        finer, and a coarse map is what makes a wide beam fail its own shadow
        test and emit nothing at all. */
-    property int shadowMapSize: 1024
+    property int shadowMapSize: View3D.renderQuality === MainView3D.MediumQuality ? 512 : 1024
 
     property Texture2D depthTex:
         Texture2D

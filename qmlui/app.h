@@ -24,6 +24,7 @@
 #include <QQuickView>
 #include <QQuickItem>
 #include <QPointer>
+#include <QXmlStreamWriter>
 #include <QObject>
 #include "doc.h"
 
@@ -43,6 +44,7 @@ class FixtureGroupEditor;
 class FixtureRemapManager;
 class InputOutputManager;
 class ImportManager;
+class BackupManager;
 class NetworkManager;
 class VideoProvider;
 class FixtureEditor;
@@ -64,6 +66,7 @@ class App final : public QQuickView
     Q_PROPERTY(QString workingPath READ workingPath WRITE setWorkingPath NOTIFY workingPathChanged)
     Q_PROPERTY(int accessMask READ accessMask WRITE setAccessMask NOTIFY accessMaskChanged)
     Q_PROPERTY(int runningFunctionsCount READ runningFunctionsCount NOTIFY runningFunctionsCountChanged)
+    Q_PROPERTY(QVariantMap runningFunctionMap READ runningFunctionMap NOTIFY runningFunctionsCountChanged)
 
     Q_PROPERTY(QString appName READ appName CONSTANT)
     Q_PROPERTY(QString appVersion READ appVersion CONSTANT)
@@ -288,6 +291,10 @@ public:
     /** Return the Doc instance modified flag */
     bool docModified() const;
 
+    /** What changed in the project since it was loaded or saved, in plain words, one line each (see projectdiff.h).
+     *  Used by the "your project has changes" questions. */
+    Q_INVOKABLE QStringList unsavedChanges();
+
     /** Reset the currently loaded Doc instance */
     void clearDocument();
 
@@ -296,6 +303,18 @@ public:
 
     /** Stop all the currently running Functions */
     Q_INVOKABLE void stopAllFunctions();
+
+    /** Map of the running Function IDs (as strings) to true, for cheap lookups from QML */
+    QVariantMap runningFunctionMap() const;
+
+    /** Compact list of all the Functions: id, name, type (text), path, running */
+    Q_INVOKABLE QVariantList functionsBrief() const;
+
+    /** Start the Function with the given $id, or stop it if it is already running */
+    Q_INVOKABLE void toggleFunction(quint32 id);
+
+    /** Compact list of all the Fixtures: id, name, universe, address (1-based), channels */
+    Q_INVOKABLE QVariantList fixturesBrief() const;
 
 private:
     void initDoc();
@@ -358,6 +377,13 @@ public:
     /** Save the current workspace with the given $fileName */
     Q_INVOKABLE bool saveWorkspace(const QString& fileName);
 
+    /** Load the backup $backupFile as the current project, without touching the project file
+     *  (it is only replaced when the user saves). The current project must have a file name. */
+    Q_INVOKABLE bool restoreBackup(const QString& backupFile);
+
+    /** Load the automatic save $autosaveFile as the current project (same rules as restoreBackup) */
+    Q_INVOKABLE bool recoverAutosave(const QString& autosaveFile);
+
     /**
      * Load workspace contents from a XML file with the given name.
      *
@@ -382,6 +408,12 @@ public:
      */
     QFile::FileError saveXML(const QString& fileName, bool autosave = false);
 
+    /** Write the whole workspace (engine and Virtual Console) to \a doc */
+    void writeWorkspaceXml(QXmlStreamWriter &doc);
+
+    /** The workspace as XML, as it would be saved now (empty before everything is set up) */
+    QByteArray workspaceXml();
+
 private:
     /**
      * Update the list of the recently open files.
@@ -394,6 +426,12 @@ signals:
     void recentFilesChanged();
     void workingPathChanged(QString workingPath);
 
+    /** A project could not be saved: the previous file is untouched. $reason is a sentence for the user */
+    void saveFailed(const QString &fileName, const QString &reason);
+
+    /** The project that was just opened has an automatic save that is newer than the file itself */
+    void autosaveRecoveryAvailable(const QString &projectFile, const QString &autosaveFile, const QString &when);
+
 public slots:
     void slotLoadDocFromMemory(QByteArray &xmlData);
 
@@ -405,7 +443,19 @@ public slots:
 
 private:
     QString m_fileName;
+
+    /** The project as it was when it was loaded or last saved, to tell what changed since */
+    QByteArray m_savedXml;
     QStringList m_recentFiles;
+
+    /** Rolling backups, safe write helpers */
+    BackupManager *m_backupManager = nullptr;
+
+    /** true while a backup / autosave is loaded in place of the project (no backup, no recent file entry) */
+    bool m_restoring = false;
+
+    bool loadAsProject(const QString &source, const QString &projectFile);
+    void checkAutosaveRecovery(const QString &projectFile);
     QString m_workingPath;
 
     /*********************************************************************

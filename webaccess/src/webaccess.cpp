@@ -440,6 +440,14 @@ void WebAccess::slotHandleWebSocketRequest(QHttpConnection *conn, QString data)
                                 m_doc, m_sd, m_sd->getCurrentUniverseIndex(),
                                 0, m_sd->getSlidersNumber()));
         }
+        else if (handleInfoApiCommand(apiCmd, cmdList, wsAPIMessage))
+        {
+            // fixtures / universes / groups info, see webaccessbase.h
+        }
+        else if (handleControlApiCommand(apiCmd, cmdList, wsAPIMessage))
+        {
+            // blackout / stop all functions, see webaccessbase.h
+        }
         //qDebug() << "Simple desk channels:" << wsAPIMessage;
 
         conn->webSocketWrite(wsAPIMessage);

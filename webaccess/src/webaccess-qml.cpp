@@ -21,6 +21,7 @@
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QVector3D>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -82,6 +83,15 @@ static QJsonObject rectToJson(const QRectF &rect)
     obj["w"] = rect.width();
     obj["h"] = rect.height();
     return obj;
+}
+
+static QJsonObject vector3dToJson(const QVector3D &v)
+{
+    QJsonObject o;
+    o["x"] = double(v.x());
+    o["y"] = double(v.y());
+    o["z"] = double(v.z());
+    return o;
 }
 
 static QString colorToString(const QColor &color)
@@ -425,6 +435,8 @@ WebAccessQml::WebAccessQml(Doc *doc, VirtualConsole *vcInstance, SimpleDesk *sdI
     connect(m_doc->inputOutputMap(), SIGNAL(grandMasterValueChanged(uchar)),
             this, SLOT(slotGrandMasterValueChanged(uchar)));
 
+    connect(m_vc, SIGNAL(zeroOnMuteChanged()),
+            this, SLOT(slotZeroOnMuteChanged()));
     connect(m_vc, SIGNAL(selectedPageChanged(int)),
             this, SLOT(slotSelectedPageChanged(int)));
 }
@@ -444,6 +456,19 @@ void WebAccessQml::slotHandleHTTPRequest(QHttpRequest *req, QHttpResponse *resp)
     QString content;
 
     qDebug() << Q_FUNC_INFO << req->methodString() << req->url();
+
+    // The classic web page and its files stay at /classic, whatever the modern interface serves at the root
+    bool classic = false;
+    if (reqUrl == "/classic" || reqUrl.startsWith("/classic/"))
+    {
+        classic = true;
+        reqUrl = reqUrl.mid(8);
+        if (reqUrl.isEmpty())
+            reqUrl = "/";
+    }
+
+    if (!classic && handleModernUiRequest(req, resp, reqUrl))
+        return;
 
     if (reqUrl == "/vc.json")
     {
@@ -503,6 +528,23 @@ void WebAccessQml::slotHandleWebSocketRequest(QHttpConnection *conn, QString dat
 
     if (cmdList[0] == "QLC+CMD")
     {
+        return;
+    }
+    else if (cmdList[0] == "VC_ZERO_ON_MUTE")
+    {
+        // 1 = a muted widget writes 0 to the channels it holds, 0 = it just stops
+        if (m_auth && user && user->level < VC_ONLY_LEVEL)
+            return;
+        if (cmdList.count() > 1)
+            m_vc->setZeroOnMute(cmdList[1].toInt() > 0);
+        return;
+    }
+    else if (cmdList[0] == "VC_MUTE_ALL")
+    {
+        // 1 = mute every widget, 0 = clear all mute and solo flags
+        if (m_auth && user && user->level < VC_ONLY_LEVEL)
+            return;
+        m_vc->setAllMuted(cmdList.count() > 1 && cmdList[1].toInt() > 0);
         return;
     }
     else if (cmdList[0] == "VC_PAGE")
@@ -757,6 +799,14 @@ void WebAccessQml::slotHandleWebSocketRequest(QHttpConnection *conn, QString dat
                                 m_doc, m_sd, m_sd->getCurrentUniverseIndex(),
                                 0, m_sd->getSlidersNumber()));
         }
+        else if (handleInfoApiCommand(apiCmd, cmdList, wsAPIMessage))
+        {
+            // fixtures / universes / groups info, see webaccessbase.h
+        }
+        else if (handleControlApiCommand(apiCmd, cmdList, wsAPIMessage))
+        {
+            // blackout / stop all functions, see webaccessbase.h
+        }
 
         conn->webSocketWrite(wsAPIMessage);
         return;
@@ -790,6 +840,20 @@ void WebAccessQml::slotHandleWebSocketRequest(QHttpConnection *conn, QString dat
         value = cmdList[1].toInt();
 
     if (widget == nullptr)
+        return;
+
+    if (cmdList.count() > 1 && (cmdList[1] == "WIDGET_MUTE" || cmdList[1] == "WIDGET_SOLO"))
+    {
+        const bool on = cmdList.count() > 2 && cmdList[2].toInt() > 0;
+        if (cmdList[1] == "WIDGET_MUTE")
+            widget->setMuted(on);
+        else
+            widget->setSolo(on);
+        return;
+    }
+
+    // a silenced widget ignores control messages (frames still switch page)
+    if (widget->silenced() && widget->type() != VCWidget::FrameWidget && widget->type() != VCWidget::SoloFrameWidget)
         return;
 
     switch (widget->type())
@@ -974,6 +1038,13 @@ void WebAccessQml::slotHandleWebSocketRequest(QHttpConnection *conn, QString dat
                     return;
                 xypad->applyPreset(cmdList[2].toUInt());
             }
+            else if (cmdList[1] == "XYPAD_FLOOR")
+            {
+                // floor control target, in metres: x (width), y (height), z (depth)
+                if (cmdList.count() < 5 || !xypad->floorControl())
+                    return;
+                xypad->setFloorPosition(QVector3D(cmdList[2].toFloat(), cmdList[3].toFloat(), cmdList[4].toFloat()));
+            }
         }
         break;
         case VCWidget::SpeedWidget:
@@ -1147,7 +1218,10 @@ QJsonObject WebAccessQml::baseWidgetToJson(const VCWidget *widget)
     obj["caption"] = widget->caption();
     obj["geometry"] = rectToJson(widget->geometry());
     obj["visible"] = widget->isVisible();
-    obj["disabled"] = widget->isDisabled();
+    obj["disabled"] = widget->isLocallyDisabled();
+    obj["muted"] = widget->muted();
+    obj["solo"] = widget->solo();
+    obj["silenced"] = widget->silenced();
     obj["bgColor"] = colorToString(widget->backgroundColor());
     obj["fgColor"] = colorToString(widget->foregroundColor());
     obj["bgImage"] = widgetBackgroundImagePath(widget);
@@ -1235,6 +1309,14 @@ QJsonObject WebAccessQml::widgetToJson(const VCWidget *widget)
             obj["displayMode"] = int(xypad->displayMode());
             obj["presetsList"] = QJsonArray::fromVariantList(xypad->presetsList());
             obj["activePresetId"] = xypad->activePresetId();
+            obj["floorControl"] = xypad->floorControl();
+            obj["floorPosition"] = vector3dToJson(xypad->floorPosition());
+            obj["floorSize"] = vector3dToJson(xypad->floorSize());
+            obj["floorHeightMax"] = xypad->floorHeightMax();
+            obj["floorHeightStep"] = xypad->floorHeightStep();
+            obj["floorAllowTip"] = xypad->floorAllowTip();
+            obj["floorMaxSpeed"] = xypad->floorMaxSpeed();
+            obj["floorZones"] = QJsonArray::fromVariantList(xypad->floorZones());
         }
         break;
         case VCWidget::FrameWidget:
@@ -1363,6 +1445,7 @@ QByteArray WebAccessQml::getVCJson()
     root["app"] = appObj;
     root["pixelDensity"] = m_vc->pixelDensity();
     root["selectedPage"] = m_vc->selectedPage();
+    root["zeroOnMute"] = m_vc->zeroOnMute();
     QJsonObject uiStyle = loadUiStyleJson();
     if (uiStyle.isEmpty() == false)
         root["uiStyle"] = uiStyle;
@@ -1392,6 +1475,8 @@ void WebAccessQml::setupWidgetConnections(const VCWidget *widget)
 
     connect(widget, SIGNAL(isVisibleChanged(bool)),
             this, SLOT(slotWidgetVisibilityChanged(bool)));
+    connect(widget, SIGNAL(muteStateChanged()),
+            this, SLOT(slotWidgetMuteStateChanged()));
 
     switch (widget->type())
     {
@@ -1494,6 +1579,10 @@ void WebAccessQml::setupWidgetConnections(const VCWidget *widget)
                     this, SLOT(slotXYPadPositionChanged()));
             connect(xypad, SIGNAL(activePresetIdChanged()),
                     this, SLOT(slotXYPadPresetChanged()));
+            connect(xypad, SIGNAL(floorPositionChanged()),
+                    this, SLOT(slotXYPadFloorChanged()));
+            connect(xypad, SIGNAL(floorControlChanged()),
+                    this, SLOT(slotXYPadFloorChanged()));
             connect(xypad, SIGNAL(disabledStateChanged(bool)),
                     this, SLOT(slotWidgetDisableStateChanged(bool)));
         }
@@ -1536,23 +1625,23 @@ void WebAccessQml::slotButtonStateChanged(int state)
     sendWebSocketMessage(wsMessage);
 }
 
-void WebAccessQml::slotButtonDisableStateChanged(bool disable)
+void WebAccessQml::slotButtonDisableStateChanged(bool)
 {
     VCButton *btn = qobject_cast<VCButton *>(sender());
     if (btn == nullptr)
         return;
 
-    QString wsMessage = QString("%1|BUTTON_DISABLE|%2").arg(btn->id()).arg(disable);
+    QString wsMessage = QString("%1|BUTTON_DISABLE|%2").arg(btn->id()).arg(btn->isLocallyDisabled() ? 1 : 0);
     sendWebSocketMessage(wsMessage);
 }
 
-void WebAccessQml::slotLabelDisableStateChanged(bool disable)
+void WebAccessQml::slotLabelDisableStateChanged(bool)
 {
     VCLabel *lbl = qobject_cast<VCLabel *>(sender());
     if (lbl == nullptr)
         return;
 
-    QString wsMessage = QString("%1|LABEL_DISABLE|%2").arg(lbl->id()).arg(disable);
+    QString wsMessage = QString("%1|LABEL_DISABLE|%2").arg(lbl->id()).arg(lbl->isLocallyDisabled() ? 1 : 0);
     sendWebSocketMessage(wsMessage);
 }
 
@@ -1576,13 +1665,13 @@ void WebAccessQml::slotSliderValueChanged(int value)
     sendWebSocketMessage(wsMessage);
 }
 
-void WebAccessQml::slotSliderDisableStateChanged(bool disable)
+void WebAccessQml::slotSliderDisableStateChanged(bool)
 {
     VCSlider *slider = qobject_cast<VCSlider *>(sender());
     if (slider == nullptr)
         return;
 
-    QString wsMessage = QString("%1|SLIDER_DISABLE|%2").arg(slider->id()).arg(disable);
+    QString wsMessage = QString("%1|SLIDER_DISABLE|%2").arg(slider->id()).arg(slider->isLocallyDisabled() ? 1 : 0);
     sendWebSocketMessage(wsMessage);
 }
 
@@ -1629,14 +1718,31 @@ void WebAccessQml::slotAudioTriggersVolumeChanged()
     sendWebSocketMessage(wsMessage);
 }
 
-void WebAccessQml::slotWidgetDisableStateChanged(bool disable)
+void WebAccessQml::slotWidgetDisableStateChanged(bool)
 {
     VCWidget *widget = qobject_cast<VCWidget *>(sender());
     if (widget == nullptr)
         return;
 
-    QString wsMessage = QString("%1|WIDGET_DISABLE|%2").arg(widget->id()).arg(disable);
+    QString wsMessage = QString("%1|WIDGET_DISABLE|%2").arg(widget->id()).arg(widget->isLocallyDisabled() ? 1 : 0);
     sendWebSocketMessage(wsMessage);
+}
+
+void WebAccessQml::slotWidgetMuteStateChanged()
+{
+    VCWidget *widget = qobject_cast<VCWidget *>(sender());
+    if (widget == nullptr)
+        return;
+
+    // <id>|WIDGET_STATE|<muted>|<solo>|<silenced>
+    QString wsMessage = QString("%1|WIDGET_STATE|%2|%3|%4").arg(widget->id())
+            .arg(widget->muted() ? 1 : 0).arg(widget->solo() ? 1 : 0).arg(widget->silenced() ? 1 : 0);
+    sendWebSocketMessage(wsMessage);
+}
+
+void WebAccessQml::slotZeroOnMuteChanged()
+{
+    sendWebSocketMessage(QString("VC_ZERO_ON_MUTE|%1").arg(m_vc->zeroOnMute() ? 1 : 0));
 }
 
 void WebAccessQml::slotCueIndexChanged(int idx)
@@ -1675,13 +1781,13 @@ void WebAccessQml::slotCueSideFaderLevelChanged()
     sendWebSocketMessage(wsMessage);
 }
 
-void WebAccessQml::slotCueDisableStateChanged(bool disable)
+void WebAccessQml::slotCueDisableStateChanged(bool)
 {
     VCCueList *cue = qobject_cast<VCCueList *>(sender());
     if (cue == nullptr)
         return;
 
-    QString wsMessage = QString("%1|CUE_DISABLE|%2").arg(cue->id()).arg(disable);
+    QString wsMessage = QString("%1|CUE_DISABLE|%2").arg(cue->id()).arg(cue->isLocallyDisabled() ? 1 : 0);
     sendWebSocketMessage(wsMessage);
 }
 
@@ -1695,13 +1801,13 @@ void WebAccessQml::slotFramePageChanged(int pageNum)
     sendWebSocketMessage(wsMessage);
 }
 
-void WebAccessQml::slotFrameDisableStateChanged(bool disable)
+void WebAccessQml::slotFrameDisableStateChanged(bool)
 {
     VCFrame *frame = qobject_cast<VCFrame *>(sender());
     if (frame == nullptr)
         return;
 
-    QString wsMessage = QString("%1|FRAME_DISABLE|%2").arg(frame->id()).arg(disable);
+    QString wsMessage = QString("%1|FRAME_DISABLE|%2").arg(frame->id()).arg(frame->isLocallyDisabled() ? 1 : 0);
     sendWebSocketMessage(wsMessage);
 }
 
@@ -1740,6 +1846,21 @@ void WebAccessQml::slotXYPadPositionChanged()
 
     QPointF pos = xypad->currentPosition();
     QString wsMessage = QString("%1|XYPAD|%2|%3").arg(xypad->id()).arg(pos.x()).arg(pos.y());
+    sendWebSocketMessage(wsMessage);
+}
+
+void WebAccessQml::slotXYPadFloorChanged()
+{
+    VCXYPad *xypad = qobject_cast<VCXYPad *>(sender());
+    if (xypad == nullptr)
+        return;
+
+    // XYPAD_FLOOR|<on>|<x>|<y>|<z>|<sizeX>|<sizeZ>: the mode flag and the stage size travel with the target,
+    // so a client can follow a mode switch or an environment resize without reloading
+    QVector3D p = xypad->floorPosition();
+    QVector3D s = xypad->floorSize();
+    QString wsMessage = QString("%1|XYPAD_FLOOR|%2|%3|%4|%5|%6|%7").arg(xypad->id()).arg(xypad->floorControl() ? 1 : 0)
+            .arg(p.x()).arg(p.y()).arg(p.z()).arg(s.x()).arg(s.z());
     sendWebSocketMessage(wsMessage);
 }
 

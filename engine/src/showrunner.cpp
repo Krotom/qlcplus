@@ -364,7 +364,12 @@ void ShowRunner::write(MasterTimer *timer)
     // every tick (unlike reporting m_elapsedBeats directly, which only
     // moves in whole-beat jumps), while staying exactly beat-aligned at
     // the sync instant itself.
-    if (m_show->timeDivisionType() == Show::Time)
+    //
+    // A Show with no beat-based Functions on its tracks (only an Audio file,
+    // say) has nothing to sync to, so beatSynced stays false forever: report
+    // the plain elapsed milliseconds then, as for a time-based Show, or the
+    // cursor would never move. The UI scales them to beats at the current BPM.
+    if (m_show->timeDivisionType() == Show::Time || m_beatFunctions.isEmpty())
     {
         emit timeChanged(m_elapsedTime);
     }

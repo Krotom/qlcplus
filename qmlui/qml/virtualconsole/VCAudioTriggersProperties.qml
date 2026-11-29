@@ -108,6 +108,7 @@ Rectangle
                     RobotoText
                     {
                         height: gridItemsHeight
+                        labelColor: UISettings.fgLight
                         label: qsTr("Number of bars")
                     }
 
@@ -152,6 +153,7 @@ Rectangle
                                 {
                                     width: UISettings.bigItemHeight * 1.8
                                     height: gridItemsHeight
+                                    labelColor: UISettings.fgLight
                                     label: qsTr("Name")
                                     color: UISettings.sectionHeader
                                 }
@@ -161,6 +163,7 @@ Rectangle
                                 {
                                     width: UISettings.bigItemHeight + gridItemsHeight + 10
                                     height: gridItemsHeight
+                                    labelColor: UISettings.fgLight
                                     label: qsTr("Type")
                                     color: UISettings.sectionHeader
                                 }
@@ -171,6 +174,7 @@ Rectangle
                                 {
                                     Layout.fillWidth: true
                                     height: gridItemsHeight
+                                    labelColor: UISettings.fgLight
                                     label: qsTr("Information")
                                     color: UISettings.sectionHeader
                                 }

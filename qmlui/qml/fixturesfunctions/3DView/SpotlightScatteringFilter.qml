@@ -33,6 +33,10 @@ TechniqueFilter
 
     property Entity fixtureItem
 
+    // A head that is dark draws nothing: leave all of its passes (framebuffer binds, clears and
+    // full-screen draws included) out of the frame graph until it is lit
+    enabled: fixtureItem ? (fixtureItem.enabled && fixtureItem.lightIntensity > 0) : false
+
     parameters: [
         Parameter { name: "frontDepthTex"; value: frontDepth ? frontDepth.positionTex : null },
         Parameter { name: "depthTex"; value: gBuffer ? gBuffer.depth : null },

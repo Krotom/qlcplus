@@ -52,6 +52,10 @@ class Doc;
 #define KXMLQLCUniverseName         QStringLiteral("Name")
 #define KXMLQLCUniverseID           QStringLiteral("ID")
 #define KXMLQLCUniversePassthrough  QStringLiteral("Passthrough")
+#define KXMLQLCUniversePassthroughMode  QStringLiteral("PassthroughMode")
+#define KXMLQLCUniversePassthroughFirst QStringLiteral("PassthroughFirst")
+#define KXMLQLCUniversePassthroughLast  QStringLiteral("PassthroughLast")
+#define KXMLQLCUniversePassthroughChannels QStringLiteral("PassthroughChannels")
 
 #define KXMLQLCUniverseInputPatch    QStringLiteral("Input")
 #define KXMLQLCUniverseOutputPatch   QStringLiteral("Output")
@@ -74,6 +78,8 @@ class Universe : public QThread
     Q_PROPERTY(QString name READ name WRITE setName NOTIFY nameChanged)
     Q_PROPERTY(quint32 id READ id CONSTANT)
     Q_PROPERTY(bool passthrough READ passthrough WRITE setPassthrough NOTIFY passthroughChanged)
+    Q_PROPERTY(int passthroughMode READ passthroughMode WRITE setPassthroughMode NOTIFY passthroughModeChanged)
+    Q_PROPERTY(QString passthroughChannels READ passthroughChannels NOTIFY passthroughModeChanged)
     Q_PROPERTY(InputPatch *inputPatch READ inputPatch NOTIFY inputPatchChanged)
     Q_PROPERTY(int outputPatchesCount READ outputPatchesCount NOTIFY outputPatchesCountChanged)
     Q_PROPERTY(bool hasFeedback READ hasFeedback NOTIFY hasFeedbackChanged)
@@ -156,6 +162,31 @@ public:
 
     uchar applyPassthrough(int channel, uchar value);
 
+    /************************************************************************
+     * Priority of the DMX input (passthrough)
+     ************************************************************************/
+public:
+    /** How the incoming DMX of a universe in passthrough mode meets the values of QLC+ */
+    enum PassthroughMode
+    {
+        PassthroughHighest = 0,     //! the higher of the two wins on every channel (the classic behaviour)
+        PassthroughConsoleOnTop,    //! the input replaces the values of QLC+ on its channel range
+        PassthroughConsoleBelow,    //! the input shows through only where QLC+ is not driving the channel
+        PassthroughConsoleOnTopRelease //! like ConsoleOnTop, but an input of 0 releases the channel to QLC+
+    };
+
+    void setPassthroughMode(int mode);
+    int passthroughMode() const;
+
+    /** Channels the input controls in the "console on top" modes, as a list like "1,5-12,512"
+     *  (1-based, "," separates, "-" is "through"). Returns false and changes nothing when the text is not a valid list. */
+    Q_INVOKABLE bool setPassthroughChannels(const QString &channels);
+    QString passthroughChannels() const;
+
+    /** Write a value that belongs to a parked / overridden channel (Simple Desk, a slider taking over).
+     *  Such a channel is always above the DMX input, whatever the mode. */
+    bool writeOverride(int address, uchar value);
+
 protected slots:
     /**
      * Called every time the Grand Master changed value
@@ -179,6 +210,7 @@ protected:
 signals:
     void nameChanged();
     void passthroughChanged();
+    void passthroughModeChanged();
 
 protected:
     /** The universe ID */
@@ -189,6 +221,15 @@ protected:
     GrandMaster *m_grandMaster;
     /** Variable that determine if a universe is in passthrough mode */
     bool m_passthrough;
+    /** See PassthroughMode */
+    int m_passthroughMode;
+    /** Channels (one byte each, 0 or 1) controlled by the input in the "console on top" modes */
+    QByteArray m_passthroughOwned;
+    /** Channels written through writeOverride() in the last completed cycle, and in the running one */
+    QByteArray m_parkedValues;
+    QByteArray m_parkedNext;
+    void refreshParkedChannels();
+    void refreshPostGMValues();
     /** Flag to monitor the universe changes */
     bool m_monitor;
 

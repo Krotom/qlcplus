@@ -107,10 +107,10 @@ Rectangle
         width: parent.width
         gradient: Gradient
         {
-            GradientStop { position: 0; color: "#141414" }
+            GradientStop { position: 0; color: UISettings.bgStrong }
             GradientStop { position: 0.21; color: UISettings.bgStrong }
             GradientStop { position: 0.79; color: UISettings.bgStrong }
-            GradientStop { position: 1; color: "#141414" }
+            GradientStop { position: 1; color: UISettings.bgStrong }
         }
 
         MouseArea
@@ -164,7 +164,7 @@ Rectangle
                 visible: isOpen && isSceneConsole && extControlButton.checked
                 width: UISettings.iconSizeDefault
                 height: UISettings.iconSizeDefault
-                imgSource: "qrc:/position.svg"
+                faSource: FontAwesome.fa_crosshairs
                 checkable: true
                 checked: sceneEditor ? sceneEditor.panTiltMode : false
                 tooltip: qsTr("Toggle Pan & Tilt mode. The faders will control pan, pan fine, tilt and tilt fine of one fixture")
@@ -222,7 +222,7 @@ Rectangle
                 visible: isOpen && editorLoader.item && editorLoader.item.hasOwnProperty("isSceneEditor")
                 width: UISettings.iconSizeDefault
                 height: UISettings.iconSizeDefault
-                imgSource: "qrc:/multiple.svg"
+                faSource: FontAwesome.fa_clone
                 tooltip: qsTr("Toggle multiple channel selection")
                 checkable: true
                 onToggled: editorLoader.item.multipleSelection = checked

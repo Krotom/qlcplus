@@ -281,7 +281,7 @@ void GenericFader::write(Universe *universe, uint elapsedMs)
         //qDebug() << "[GenericFader] >>> uni:" << universe->id() << ", address:" << address << ", value:" << value << "int:" << compIntensity;
         if (flags & FadeChannel::Override)
         {
-            universe->write(address, value, true);
+            universe->writeOverride(address, value);
             continue;
         }
         else if (flags & FadeChannel::Relative)

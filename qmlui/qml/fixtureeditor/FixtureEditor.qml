@@ -194,6 +194,9 @@ Rectangle
 
         property var editRef
 
+        // what would be lost: what changed in this definition since it was opened or saved
+        onAboutToShow: details = editRef ? editRef.unsavedChanges() : []
+
         onClicked:
             function (role)
             {
@@ -250,11 +253,7 @@ Rectangle
         width: parent.width
         height: UISettings.iconSizeDefault
         z: 50
-        gradient: Gradient
-        {
-            GradientStop { position: 0; color: UISettings.toolbarStartMain }
-            GradientStop { position: 1; color: UISettings.toolbarEnd }
-        }
+        color: UISettings.toolbarStartMain
 
         RowLayout
         {
@@ -274,7 +273,7 @@ Rectangle
             }
             MenuBarEntry
             {
-                imgSource: "qrc:/filenew.svg"
+                faSource: FontAwesome.fa_file_circle_plus
                 entryText: qsTr("New definition")
                 autoExclusive: false
                 checkable: false
@@ -283,7 +282,7 @@ Rectangle
             MenuBarEntry
             {
                 id: fileOpen
-                imgSource: "qrc:/fileopen.svg"
+                faSource: FontAwesome.fa_folder_open
                 entryText: qsTr("Open definition")
                 onClicked:
                 {
@@ -295,7 +294,7 @@ Rectangle
             }
             MenuBarEntry
             {
-                imgSource: "qrc:/filesave.svg"
+                faSource: FontAwesome.fa_floppy_disk
                 entryText: qsTr("Save definition")
                 autoExclusive: false
                 checkable: false
@@ -314,7 +313,7 @@ Rectangle
             }
             MenuBarEntry
             {
-                imgSource: "qrc:/filesaveas.svg"
+                faSource: FontAwesome.fa_file_export
                 entryText: qsTr("Save definition as...")
                 autoExclusive: false
                 checkable: false
@@ -340,11 +339,7 @@ Rectangle
         width: parent.width
         height: UISettings.iconSizeMedium
         z: 10
-        gradient: Gradient
-        {
-            GradientStop { position: 0; color: UISettings.toolbarStartSub }
-            GradientStop { position: 1; color: UISettings.toolbarEnd }
-        }
+        color: UISettings.toolbarStartSub
 
         RowLayout
         {
@@ -368,7 +363,7 @@ Rectangle
                         //width: contentItem.width + (modIcon.visible ? modIcon.width + 8 : 0)
 
                         entryText: (fxManuf ? fxManuf : qsTr("Unknown")) + " - " + (fxModel ? fxModel : qsTr("Unknown"))
-                        imgSource: modelData.cRef.isModified ? "qrc:/filesave.svg" : ""
+                        faSource: modelData.cRef.isModified ? FontAwesome.fa_floppy_disk : ""
                         iconSize: height * 0.75
                         checkable: true
                         autoExclusive: true

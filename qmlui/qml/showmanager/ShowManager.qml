@@ -59,7 +59,87 @@ Rectangle
         {
             if (showManager.isPlaying)
                 followCursor()
+            else
+                revealCursor()
         }
+    }
+
+    // keyboard shortcuts must not take keys away from a text field that is being edited
+    readonly property bool typing: Window.activeFocusItem ? Window.activeFocusItem.hasOwnProperty("cursorPosition") : false
+    readonly property bool shortcutsEnabled: visible && showManager.isEditing && !typing
+
+    Shortcut
+    {
+        sequence: "Space"
+        enabled: shortcutsEnabled
+        onActivated: showManager.playShow()
+    }
+
+    Shortcut
+    {
+        // back to the beginning (playback restarts from there when playing)
+        sequence: "Home"
+        enabled: shortcutsEnabled
+        onActivated: showManager.currentTime = 0
+    }
+
+    Shortcut
+    {
+        sequences: [ StandardKey.Delete ]
+        enabled: shortcutsEnabled && showManager.selectedItemsCount > 0
+        onActivated: askDeleteSelected()
+    }
+
+    Shortcut
+    {
+        sequences: [ StandardKey.Copy ]
+        enabled: shortcutsEnabled && showManager.selectedItemsCount > 0
+        onActivated: showManager.copyToClipboard()
+    }
+
+    Shortcut
+    {
+        sequences: [ StandardKey.Paste ]
+        enabled: shortcutsEnabled && showManager.clipboardItemsCount > 0
+        onActivated: pasteItems()
+    }
+
+    // time (in ms) of a horizontal position on the timeline, in either kind of timeline
+    function posToTime(x)
+    {
+        if (showManager.timeDivision === Show.Time)
+            return TimeUtils.posToMs(x, timeScale, tickSize)
+        return TimeUtils.posToBeatMs(x, tickSize, ioManager.bpmNumber, showManager.beatsDivision)
+    }
+
+    // scrolls the timeline so that the cursor is visible, when it is not (stopped, rewound...)
+    function revealCursor()
+    {
+        var pageWidth = timelineHeader.width
+        if (pageWidth <= 0)
+            return
+
+        var cursorX = cursorPixelX()
+        if (cursorX >= xViewOffset && cursorX <= xViewOffset + pageWidth)
+            return
+
+        var margin = pageWidth * 0.05
+        var maxOffset = Math.max(0, timelineHeader.contentWidth - pageWidth)
+        xViewOffset = Math.min(maxOffset, Math.max(0, cursorX - margin))
+    }
+
+    function askDeleteSelected()
+    {
+        var selNames = showManager.selectedItemNames()
+        deleteItemsPopup.message = qsTr("Are you sure you want to remove the following items?\n" +
+                                        "(Note that the original functions will not be deleted)") + "\n" + selNames
+        deleteItemsPopup.open()
+    }
+
+    function pasteItems()
+    {
+        if (showManager.pasteFromClipboard() === false)
+            pasteErrorPopup.open()
     }
 
     function centerView()
@@ -110,10 +190,14 @@ Rectangle
         width: showMgrContainer.width - rightPanel.width
         height: UISettings.iconSizeDefault
         z: 5
-        gradient: Gradient
+        color: UISettings.bgStrong
+
+        Rectangle
         {
-            GradientStop { position: 0; color: UISettings.toolbarStartSub }
-            GradientStop { position: 1; color: UISettings.toolbarEnd }
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 1
+            color: UISettings.lineColor
         }
 
         RowLayout
@@ -124,7 +208,7 @@ Rectangle
 
             spacing: 4
 
-            RobotoText { label: qsTr("Name") }
+            RobotoText { label: qsTr("Name"); labelColor: UISettings.fgLight; leftMargin: 8; rightMargin: 4 }
 
             CustomTextEdit
             {
@@ -142,7 +226,7 @@ Rectangle
                 z: 2
                 width: parent.height - 6
                 height: width
-                imgSource: "qrc:/color.svg"
+                faSource: FontAwesome.fa_palette
                 checkable: true
                 enabled: showManager.isEditing
                 tooltip: qsTr("Show items color")
@@ -172,19 +256,19 @@ Rectangle
                 z: 2
                 width: parent.height - 6
                 height: width
-                imgSource: "qrc:/lock.svg"
+                faSource: FontAwesome.fa_lock
                 counter: showManager.selectedItemsCount
 
                 function checkLockStatus()
                 {
                     if (showManager.selectedItemsLocked())
                     {
-                        imgSource = "qrc:/unlock.svg"
+                        faSource = FontAwesome.fa_lock_open
                         tooltip = qsTr("Unlock the selected items")
                     }
                     else
                     {
-                        imgSource = "qrc:/lock.svg"
+                        faSource = FontAwesome.fa_lock
                         tooltip = qsTr("Lock the selected items")
                     }
                 }
@@ -211,7 +295,7 @@ Rectangle
                 z: 2
                 width: parent.height - 6
                 height: width
-                imgSource: "qrc:/grid.svg"
+                faSource: FontAwesome.fa_border_all
                 tooltip: qsTr("Snap to grid")
                 checkable: true
                 checked: showManager.gridEnabled
@@ -224,7 +308,7 @@ Rectangle
                 width: parent.height - 6
                 height: width
                 faSource: FontAwesome.fa_arrows_left_right_to_line
-                faColor: "lightyellow"
+                faColor: checked ? UISettings.onFillColor : UISettings.fgMain
                 tooltip: qsTr("Stretch the original function")
                 checkable: true
                 checked: showManager.stretchFunctions
@@ -238,17 +322,10 @@ Rectangle
                 width: parent.height - 6
                 height: width
                 faSource: FontAwesome.fa_minus
-                faColor: "crimson"
+                faColor: UISettings.cutColor
                 tooltip: qsTr("Remove the selected items")
                 counter: showManager.selectedItemsCount
-                onClicked:
-                {
-                    var selNames = showManager.selectedItemNames()
-                    //console.log(selNames)
-                    deleteItemsPopup.message = qsTr("Are you sure you want to remove the following items?\n" +
-                                                    "(Note that the original functions will not be deleted)") + "\n" + selNames
-                    deleteItemsPopup.open()
-                }
+                onClicked: askDeleteSelected()
 
                 CustomPopupDialog
                 {
@@ -279,11 +356,7 @@ Rectangle
                 faColor: UISettings.fgMain
                 tooltip: qsTr("Paste items in the clipboard at cursor position")
                 counter: showManager.clipboardItemsCount
-                onClicked:
-                {
-                    if (showManager.pasteFromClipboard() === false)
-                        pasteErrorPopup.open()
-                }
+                onClicked: pasteItems()
 
                 CustomPopupDialog
                 {
@@ -303,19 +376,40 @@ Rectangle
             RobotoText
             {
                 id: timeBox
-                radius: height / 5
-                border.color: UISettings.fgMedium
+                radius: UISettings.controlRadius
+                color: UISettings.bgControl
+                border.color: UISettings.lineColor
                 border.width: 1
+                fontBold: true
+                textVAlign: Text.AlignVCenter
                 leftMargin: UISettings.textSizeDefault
                 rightMargin: UISettings.textSizeDefault
                 property int currentTime: showManager.currentTime
+                property int totalTime: showManager.showDuration
+
+                // the box follows the width of its text: a layout does not follow a width that changes by itself
+                Layout.preferredWidth: leftMargin + timeMetrics.advanceWidth + rightMargin + 2
+
+                TextMetrics
+                {
+                    id: timeMetrics
+                    font.family: UISettings.robotoFontName
+                    font.pixelSize: timeBox.fontSize
+                    font.bold: true
+                    text: timeBox.label
+                }
 
                 label: "00:00:00.00"
 
-                onCurrentTimeChanged:
+                function refreshLabel()
                 {
-                    label = TimeUtils.msToStringWithPrecision(currentTime, showManager.isPlaying ? 1 : 2)
+                    label = TimeUtils.msToStringWithPrecision(currentTime, showManager.isPlaying ? 1 : 2) +
+                            "  /  " + TimeUtils.msToStringWithPrecision(totalTime, 1)
                 }
+
+                onCurrentTimeChanged: refreshLabel()
+                onTotalTimeChanged: refreshLabel()
+                Component.onCompleted: refreshLabel()
             }
 
             IconButton
@@ -324,10 +418,10 @@ Rectangle
                 width: parent.height - 6
                 height: width
                 faSource: (showManager.isPlaying && !showManager.isPaused) ? FontAwesome.fa_pause : FontAwesome.fa_play
-                faColor: UISettings.fgMain
-                bgColor: showManager.isPaused ? "green" :
-                         (showManager.isPlaying ? "darkorange" : UISettings.bgLight)
-                tooltip: (showManager.isPlaying && !showManager.isPaused) ? qsTr("Pause") : qsTr("Play or resume")
+                faColor: (showManager.isPlaying || showManager.isPaused) ? UISettings.onFillColor : UISettings.fgMain
+                bgColor: showManager.isPaused ? UISettings.soloColor :
+                         (showManager.isPlaying ? UISettings.liveColor : UISettings.bgControl)
+                tooltip: (showManager.isPlaying && !showManager.isPaused) ? qsTr("Pause (Space)") : qsTr("Play or resume (Space)")
                 checkable: false
                 enabled: showManager.isEditing
                 onClicked: showManager.playShow()
@@ -338,9 +432,9 @@ Rectangle
                 width: parent.height - 6
                 height: width
                 faSource: FontAwesome.fa_stop
-                faColor: UISettings.fgMain
-                bgColor: showManager.isPlaying ? "red" : UISettings.bgLight
-                tooltip: qsTr("Stop or rewind")
+                faColor: showManager.isPlaying ? UISettings.onFillColor : UISettings.fgMain
+                bgColor: showManager.isPlaying ? UISettings.cutColor : UISettings.bgControl
+                tooltip: qsTr("Stop or rewind (Home goes back to the start)")
                 checkable: false
                 enabled: showManager.isEditing
                 onClicked: showManager.stopShow()
@@ -355,6 +449,9 @@ Rectangle
             RobotoText
             {
                 label: qsTr("Markers")
+                labelColor: UISettings.fgLight
+                leftMargin: 4
+                rightMargin: 4
             }
 
             CustomComboBox
@@ -413,7 +510,7 @@ Rectangle
             {
                 implicitWidth: UISettings.mediumItemHeight * 1.3
                 implicitHeight: parent.height - 2
-                fontColor: "#222"
+                fontColor: UISettings.fgMain
 
                 onZoomOutClicked:
                 {
@@ -510,7 +607,7 @@ Rectangle
             {
                 width: verticalDivider.width
                 height: parent.height
-                color: UISettings.bgLight
+                color: UISettings.lineColor
             }
         }
     }
@@ -553,10 +650,7 @@ Rectangle
 
             onClicked: (mouseX, mouseY) =>
             {
-                if (timeDivision === Show.Time)
-                    showManager.currentTime = TimeUtils.posToMs(mouseX, timeScale, tickSize)
-                else
-                    showManager.currentTime = TimeUtils.posToBeatMs(mouseX, tickSize, ioManager.bpmNumber, showManager.beatsDivision)
+                showManager.currentTime = posToTime(mouseX)
                 showManager.resetItemsSelection()
             }
         }
@@ -619,9 +713,9 @@ Rectangle
             id: verticalDivider
             x: tracksBox.width
             z: 2
-            width: 3
+            width: 1
             height: parent.height
-            color: UISettings.bgLight
+            color: UISettings.bgLighter
         }
 
         // the Show items area. This can be flicked horizontally,
@@ -649,7 +743,7 @@ Rectangle
                 anchors.fill: parent
                 onClicked: (mouse) =>
                 {
-                    showManager.currentTime = TimeUtils.posToMs(mouse.x, timeScale, tickSize)
+                    showManager.currentTime = posToTime(mouse.x)
                     showManager.resetItemsSelection()
                 }
             }
@@ -664,7 +758,7 @@ Rectangle
                         height: 1
                         width: timelineHeader.contentWidth
                         y: (index * trackHeight) + trackHeight - 1
-                        color: UISettings.bgLight
+                        color: UISettings.lineColor
                     }
             }
 
@@ -772,7 +866,7 @@ Rectangle
                 z: 10
                 width: 1
                 height: parent.height
-                color: "#00FF00"
+                color: UISettings.liveColor
                 visible: showManager.snapGuideX >= 0
             }
 
@@ -825,7 +919,7 @@ Rectangle
                 height: trackHeight
                 width: itemsArea.width
                 color: "transparent"
-                radius: 10
+                radius: UISettings.controlRadius
 
                 RobotoText
                 {
@@ -849,7 +943,7 @@ Rectangle
                             PropertyChanges
                             {
                                 target: newTrackBox
-                                color: "#3F00FF00"
+                                color: Qt.rgba(UISettings.liveColor.r, UISettings.liveColor.g, UISettings.liveColor.b, 0.25)
                             }
                             PropertyChanges
                             {
@@ -888,13 +982,19 @@ Rectangle
         width: parent.width / 3
         height: UISettings.bigItemHeight
         visible: !showManager.isEditing
-        radius: height / 4
-        color: UISettings.bgLight
+        radius: UISettings.controlRadius * 2
+        color: UISettings.bgControl
+        border.width: 1
+        border.color: UISettings.lineColor
 
         RobotoText
         {
-            anchors.centerIn: parent
+            anchors.fill: parent
             label: qsTr("Create/Edit a Show function or\ndrag a function on the timeline")
+            wrapText: true
+            textHAlign: Text.AlignHCenter
+            textVAlign: Text.AlignVCenter
+            labelColor: UISettings.fgLight
         }
     }
 

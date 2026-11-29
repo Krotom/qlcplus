@@ -411,7 +411,7 @@ Item
             height: itemRoot.height
             color: sfRef ? sfRef.color : UISettings.bgLight
             border.width: isSelected ? 2 : 1
-            border.color: isSelected ? UISettings.selection : "white"
+            border.color: isSelected ? UISettings.highlight : UISettings.fgMedium
             clip: true
 
             Drag.active: itemRoot.dragActive
@@ -638,7 +638,7 @@ Item
         z: 2
         width: 10
         height: itemRoot.height
-        color: horLeftHdlMa.containsMouse ? "#7FFFFF00" : "transparent"
+        color: horLeftHdlMa.containsMouse ? Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.5) : "transparent"
         visible: sfRef ? (sfRef.locked ? false : true) : false
 
         MouseArea
@@ -783,7 +783,7 @@ Item
         z: 2
         width: 10
         height: itemRoot.height
-        color: horRightHdlMa.containsMouse ? "#7FFFFF00" : "transparent"
+        color: horRightHdlMa.containsMouse ? Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.5) : "transparent"
         visible: sfRef ? (sfRef.locked ? false : true) : false
 
         MouseArea

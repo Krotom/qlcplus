@@ -183,7 +183,7 @@ GridLayout
         {
             id: removeCapButton
             faSource: FontAwesome.fa_minus
-            faColor: "crimson"
+            faColor: UISettings.cutColor
             tooltip: qsTr("Delete the selected capabilities")
             enabled: editItem.indexInList !== -1
             onClicked: {
@@ -211,7 +211,7 @@ GridLayout
             id: autoPatchColorsButton
             visible: channel ? channel.group === QLCChannel.Colour : false
             faSource: FontAwesome.fa_palette
-            faColor: "yellow"
+            faColor: UISettings.soloColor
             tooltip: qsTr("Automatic color assignment")
             onClicked:
             {
@@ -458,7 +458,7 @@ GridLayout
                             width: height
                             border.width: 0
                             faSource: FontAwesome.fa_triangle_exclamation
-                            faColor: "yellow"
+                            faColor: UISettings.soloColor
                             tooltip: visible ? capsList.warningDescription(cap.warning) : ""
                         }
                     }
@@ -579,7 +579,7 @@ GridLayout
                         width: height
                         border.width: 0
                         faSource: FontAwesome.fa_triangle_exclamation
-                        faColor: "yellow"
+                        faColor: UISettings.soloColor
                         tooltip: editItem.editCap ? capsList.warningDescription(editItem.editCap.warning) : ""
                     }
                 } // RowLayout

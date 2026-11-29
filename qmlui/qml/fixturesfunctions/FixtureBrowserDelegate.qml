@@ -45,9 +45,9 @@ Item
     Rectangle
     {
         anchors.fill: parent
-        radius: 3
-        color: UISettings.highlight
+        color: Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.22)
         visible: isSelected
+        Rectangle { width: 3; height: parent.height; color: UISettings.highlight }
     }
 
     Image

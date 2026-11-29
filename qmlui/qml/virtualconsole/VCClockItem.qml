@@ -195,7 +195,7 @@ VCWidgetItem
             checkable: true
             tooltip: qsTr("Enable/Disable this scheduler")
             faSource: FontAwesome.fa_check
-            faColor: "lime"
+            faColor: UISettings.liveColor
             checked: clockObj ? clockObj.enableSchedule : false
             onToggled: if (clockObj) clockObj.enableSchedule = checked
         }

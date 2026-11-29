@@ -67,6 +67,9 @@ InputOutputManager::InputOutputManager(QQuickView *view, Doc *doc, QObject *pare
     connect(m_ioMap, SIGNAL(beat()), this, SIGNAL(beat()), Qt::QueuedConnection);
     connect(m_ioMap, SIGNAL(beatGeneratorTypeChanged()), this, SLOT(slotBeatTypeChanged()));
     connect(m_ioMap, SIGNAL(bpmNumberChanged(int)), this, SIGNAL(bpmNumberChanged(int)));
+    // the blackout can also be changed by a VC button, a script or a web client: follow the engine
+    connect(m_ioMap, SIGNAL(blackoutChanged(bool)), this, SLOT(slotBlackoutChanged(bool)));
+    m_blackout = m_ioMap->blackout();
 }
 
 void InputOutputManager::slotDocLoaded()
@@ -229,12 +232,16 @@ bool InputOutputManager::blackout() const
 
 void InputOutputManager::setBlackout(bool blackout)
 {
-    if (m_blackout == blackout)
+    // the engine tells back through blackoutChanged(), see slotBlackoutChanged()
+    m_ioMap->setBlackout(blackout);
+}
+
+void InputOutputManager::slotBlackoutChanged(bool state)
+{
+    if (m_blackout == state)
         return;
 
-    m_blackout = blackout;
-    m_ioMap->setBlackout(blackout);
-
+    m_blackout = state;
     emit blackoutChanged(m_blackout);
 }
 

@@ -40,7 +40,7 @@ Rectangle
     height: innerCol.implicitHeight + vpad * 2
 
     radius: 8
-    color: "#141428"
+    color: UISettings.bgStronger
     border.color: Qt.rgba(
         parseInt(roleColor.slice(1,3), 16) / 255,
         parseInt(roleColor.slice(3,5), 16) / 255,
@@ -81,7 +81,7 @@ Rectangle
                 text: delegate.roleIcons[delegate.currentRole] || "?"
                 font.family: UISettings.robotoFontName
                 font.pixelSize: UISettings.textSizeDefault * 1.1
-                color: "white"
+                color: UISettings.fgMain
                 anchors.verticalCenter: parent.verticalCenter
             }
 
@@ -92,7 +92,7 @@ Rectangle
                 font.family: UISettings.robotoFontName
                 font.pixelSize: UISettings.textSizeDefault
                 font.bold: true
-                color: "white"
+                color: UISettings.fgMain
                 anchors.verticalCenter: parent.verticalCenter
             }
 
@@ -101,7 +101,7 @@ Rectangle
                 text: qsTr("(%1)").arg(groupData.fixtureCount || 0)
                 font.family: UISettings.robotoFontName
                 font.pixelSize: UISettings.textSizeDefault * 0.82
-                color: "#666688"
+                color: UISettings.fgMedium
                 anchors.verticalCenter: parent.verticalCenter
             }
 
@@ -125,7 +125,7 @@ Rectangle
                         text: modelData.label
                         font.family: UISettings.robotoFontName
                         font.pixelSize: UISettings.textSizeDefault * 0.75
-                        color: "white"
+                        color: UISettings.fgMain
                     }
                 }
             }
@@ -150,7 +150,7 @@ Rectangle
                     radius: height / 2
                     property bool isThis: delegate.currentRole === index
                     color: isThis ? delegate.roleColors[index] : "#222240"
-                    border.color: isThis ? "transparent" : "#333355"
+                    border.color: isThis ? "transparent" : UISettings.lineColor
                     border.width: 1
 
                     Behavior on color { ColorAnimation { duration: 150 } }
@@ -163,7 +163,7 @@ Rectangle
                         font.family: UISettings.robotoFontName
                         font.pixelSize: UISettings.textSizeDefault * 0.78
                         font.bold: pill.isThis
-                        color: pill.isThis ? "white" : "#9999BB"
+                        color: pill.isThis ? UISettings.fgMain : UISettings.fgLight
                     }
 
                     MouseArea

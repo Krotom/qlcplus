@@ -71,7 +71,8 @@ SidePanel
                 width: iconSize
                 height: iconSize
                 ButtonGroup.group: iorButtonsGroup
-                imgSource: "qrc:/audiocard.svg"
+                faSource: FontAwesome.fa_headphones
+                faColor: checked ? UISettings.fgMain : UISettings.fgLight
                 tooltip: qsTr("Show the audio output sources")
                 onClicked:
                 {
@@ -90,7 +91,8 @@ SidePanel
                 width: iconSize
                 height: iconSize
                 ButtonGroup.group: iorButtonsGroup
-                imgSource: "qrc:/inputoutput.svg"
+                faSource: FontAwesome.fa_plug
+                faColor: checked ? UISettings.fgMain : UISettings.fgLight
                 tooltip: qsTr("Show the universe output sources")
                 onClicked:
                 {
@@ -105,8 +107,8 @@ SidePanel
             {
                 faSource: checked ? FontAwesome.fa_eye_slash : FontAwesome.fa_eye
                 faColor: UISettings.fgMain
-                bgColor: "green"
-                checkedColor: "red"
+                bgColor: UISettings.bgControl
+                checkedColor: UISettings.cutColor
                 checkable: true
                 checked: ioManager.blackout
                 tooltip: qsTr("Enable/Disable blackout on all the output patches")
@@ -120,7 +122,7 @@ SidePanel
                 visible: ioManager.outputCanConfigure
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/configure.svg"
+                faSource: FontAwesome.fa_gear
                 tooltip: qsTr("Open the plugin configuration")
                 onClicked: ioManager.configurePlugin(false)
             }
@@ -132,7 +134,7 @@ SidePanel
                 visible: showAudioButton
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/configure.svg"
+                faSource: FontAwesome.fa_gear
                 tooltip: qsTr("Open the audio output configuration")
                 onClicked: ioMgrContainer.showAudioConfiguration(false)
             }
@@ -151,7 +153,9 @@ SidePanel
                 width: iconSize
                 height: iconSize
                 faSource: FontAwesome.fa_plus
-                faColor: "limegreen"
+                faColor: UISettings.onFillColor
+                bgColor: UISettings.highlight
+                hoverColor: Qt.lighter(UISettings.highlight, 1.15)
                 tooltip: qsTr("Add a new universe")
                 onClicked: ioManager.addUniverse()
             }
@@ -163,7 +167,7 @@ SidePanel
                 width: iconSize
                 height: iconSize
                 faSource: FontAwesome.fa_minus
-                faColor: "crimson"
+                faColor: UISettings.cutColor
                 tooltip: qsTr("Remove the selected universe")
                 onClicked: ioManager.removeLastUniverse()
             }

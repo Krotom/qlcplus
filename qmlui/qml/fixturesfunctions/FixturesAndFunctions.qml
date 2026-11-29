@@ -134,11 +134,16 @@ Rectangle
             width: parent.width
             height: UISettings.iconSizeMedium
             z: 10
-            gradient: Gradient
+            color: UISettings.bgStrong
+
+            // hairline under the toolbar
+            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: UISettings.lineColor }
+
+            Gradient
             {
                 id: ffMenuGradient
-                GradientStop { position: 0; color: UISettings.toolbarStartSub }
-                GradientStop { position: 1; color: UISettings.toolbarEnd }
+                GradientStop { position: 0; color: "transparent" }
+                GradientStop { position: 1; color: "transparent" }
             }
 
             RowLayout
@@ -151,10 +156,10 @@ Rectangle
                 MenuBarEntry
                 {
                     id: uniView
-                    imgSource: "uniview.svg"
+                    faSource: FontAwesome.fa_table_cells
                     entryText: qsTr("Universe View")
                     checked: contextManager.currentSubContext === "UNIGRID"
-                    checkedColor: UISettings.toolbarSelectionSub
+                    checkedColor: UISettings.highlight
                     bgGradient: ffMenuGradient
                     ButtonGroup.group: ffMenuBarGroup
 
@@ -171,10 +176,10 @@ Rectangle
                 {
                     id: dmxView
                     visible: !ViewDMX.detached
-                    imgSource: "dmxview.svg"
+                    faSource: FontAwesome.fa_chart_simple
                     entryText: qsTr("DMX View")
                     checked: contextManager.currentSubContext === "DMX"
-                    checkedColor: UISettings.toolbarSelectionSub
+                    checkedColor: UISettings.highlight
                     bgGradient: ffMenuGradient
                     ButtonGroup.group: ffMenuBarGroup
 
@@ -191,10 +196,10 @@ Rectangle
                 {
                     id: twodView
                     visible: !View2D.detached
-                    imgSource: "2dview.svg"
+                    faSource: FontAwesome.fa_border_all
                     entryText: qsTr("2D View")
                     checked: contextManager.currentSubContext === "2D"
-                    checkedColor: UISettings.toolbarSelectionSub
+                    checkedColor: UISettings.highlight
                     bgGradient: ffMenuGradient
                     ButtonGroup.group: ffMenuBarGroup
 
@@ -211,10 +216,10 @@ Rectangle
                 {
                     id: threedView
                     visible: !View3D.detached && Qt.platform.os !== "android" && Qt.platform.os !== "ios"
-                    imgSource: "3dview.svg"
+                    faSource: FontAwesome.fa_cube
                     entryText: qsTr("3D View")
                     checked: contextManager.currentSubContext === "3D"
-                    checkedColor: UISettings.toolbarSelectionSub
+                    checkedColor: UISettings.highlight
                     bgGradient: ffMenuGradient
                     ButtonGroup.group: ffMenuBarGroup
 
@@ -260,7 +265,7 @@ Rectangle
                 {
                     width: UISettings.iconSizeMedium * 2
                     implicitHeight: viewToolbar.height - 2
-                    fontColor: UISettings.bgStrong
+                    fontColor: UISettings.fgMain
                     onZoomOutClicked: previewLoader.item.setZoom(-0.5)
                     onZoomInClicked: previewLoader.item.setZoom(0.5)
                 }
@@ -271,7 +276,7 @@ Rectangle
                     implicitHeight: viewToolbar.height - 2
                     checkable: true
                     tooltip: qsTr("Show/hide the view settings")
-                    faColor: "white"
+                    faColor: UISettings.fgMain
                     faSource: FontAwesome.fa_bars
                     onToggled: previewLoader.item.showSettings(checked)
                 }

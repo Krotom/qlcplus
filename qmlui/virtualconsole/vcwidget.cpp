@@ -37,9 +37,12 @@ VCWidget::VCWidget(Doc *doc, QObject *parent)
     , m_zIndex(0)
     , m_allowResize(true)
     , m_isDisabled(false)
+    , m_muted(false)
+    , m_solo(false)
+    , m_silenced(false)
     , m_isVisible(true)
     , m_caption(QString())
-    , m_backgroundColor(QColor("#333"))
+    , m_backgroundColor(QColor("#1B2027"))
     , m_hasCustomBackgroundColor(false)
     , m_backgroundImage(QString())
     , m_foregroundColor(QColor(Qt::white))
@@ -341,6 +344,11 @@ void VCWidget::setAllowResize(bool allowResize)
 
 bool VCWidget::isDisabled() const
 {
+    return m_isDisabled || m_silenced;
+}
+
+bool VCWidget::isLocallyDisabled() const
+{
     return m_isDisabled;
 }
 
@@ -352,6 +360,75 @@ void VCWidget::setDisabled(bool disable)
     m_isDisabled = disable;
     setDocModified();
     emit disabledStateChanged(disable);
+}
+
+/*********************************************************************
+ * Output mute / solo
+ *********************************************************************/
+
+bool VCWidget::muted() const
+{
+    return m_muted;
+}
+
+void VCWidget::setMuted(bool muted)
+{
+    if (m_muted == muted)
+        return;
+
+    m_muted = muted;
+    emit muteStateChanged();
+    emit muteFlagsChanged();
+}
+
+bool VCWidget::solo() const
+{
+    return m_solo;
+}
+
+void VCWidget::setSolo(bool solo)
+{
+    if (m_solo == solo)
+        return;
+
+    m_solo = solo;
+    emit muteStateChanged();
+    emit muteFlagsChanged();
+}
+
+bool VCWidget::silenced() const
+{
+    return m_silenced;
+}
+
+static bool s_zeroOnMute = false;
+
+bool VCWidget::zeroOnMute()
+{
+    return s_zeroOnMute;
+}
+
+void VCWidget::setZeroOnMute(bool enable)
+{
+    s_zeroOnMute = enable;
+}
+
+void VCWidget::setSilenced(bool silenced)
+{
+    if (m_silenced == silenced)
+        return;
+
+    m_silenced = silenced;
+    silenceChanged(silenced);
+
+    // the disabled state seen by the QML items and the input handling changed with it
+    emit disabledStateChanged(isDisabled());
+    emit muteStateChanged();
+}
+
+void VCWidget::silenceChanged(bool silenced)
+{
+    Q_UNUSED(silenced)
 }
 
 /*********************************************************************
@@ -427,7 +504,7 @@ bool VCWidget::hasCustomBackgroundColor() const
 void VCWidget::resetBackgroundColor()
 {
     m_hasCustomBackgroundColor = false;
-    m_backgroundColor =QColor("#333");
+    m_backgroundColor = QColor("#1B2027");
     setDocModified();
     emit backgroundColorChanged(m_backgroundColor);
 }

@@ -23,6 +23,7 @@
 #include <climits>
 
 #include "vcxypad.h"
+#include "floormath.h"
 #include "vcxypadpreset.h"
 #include "monitorproperties.h"
 #include "fixturemanager.h"
@@ -42,6 +43,12 @@
 #include "efx.h"
 #include "doc.h"
 
+// head speed (degrees per second, per axis) the aiming point is walked at when no head speed is set (a head may be
+// slower than it looks: the faster this is, the more a head lags behind and the beam curves)
+static const double kFloorWalkSpeed = 100.0;
+// how fast the walking pace changes (degrees per second, per second)
+static const double kFloorWalkAccel = 400.0;
+
 /** ************** XML Tags and Attributes ************** */
 
 #define KXMLQLCVCXYPadPan                   QStringLiteral("Pan")
@@ -60,6 +67,11 @@
 #define KXMLQLCVCXYPadInvertedAppearance    QStringLiteral("InvertedAppearance")
 
 #define KXMLQLCVCXYPadFloorControl          QStringLiteral("FloorControl")
+#define KXMLQLCVCXYPadFloorAllowTip         QStringLiteral("FloorAllowTip")
+#define KXMLQLCVCXYPadFloorMaxSpeed         QStringLiteral("FloorMaxSpeed")
+#define KXMLQLCVCXYPadFloorZones            QStringLiteral("FloorZones")
+#define KXMLQLCVCXYPadFloorZone             QStringLiteral("Zone")
+#define KXMLQLCVCXYPadFixtureTrim           QStringLiteral("Trim")
 #define KXMLQLCVCXYPadFloorPosition         QStringLiteral("FloorPosition")
 #define KXMLQLCVCXYPadFloorPosX             QStringLiteral("X")
 #define KXMLQLCVCXYPadFloorPosY             QStringLiteral("Y")
@@ -468,6 +480,9 @@ void VCXYPad::setFloorControl(bool enable)
     // forget where the heads were pointing: on re-entering floor mode the
     // Pan wrap is resolved from scratch
     m_lastFloorPan.clear();
+    m_lastFloorTilt.clear();
+    m_aimValid = false;
+    m_lastAimPose.clear();
 
     // the environment may have been resized since this pad was last used:
     // re-clamp the target so it always sits on the stage
@@ -501,6 +516,19 @@ void VCXYPad::setFloorPosition(QVector3D newFloorPosition)
     newFloorPosition = QVector3D(qBound(float(area.left()), newFloorPosition.x(), float(area.right())),
                                  qBound(0.0f, newFloorPosition.y(), float(kFloorHeightMax)),
                                  qBound(float(area.top()), newFloorPosition.z(), float(area.bottom())));
+
+    // keep-out zones: move the target to the nearest free point (if there is none, the target stays)
+    if (!m_floorIgnoreZones && !m_floorZones.isEmpty())
+    {
+        std::vector<FloorZone> zones;
+        for (const QRectF &zone : m_floorZones)
+            zones.push_back({ zone.left(), zone.top(), zone.right(), zone.bottom() });
+
+        double zx = newFloorPosition.x(), zz = newFloorPosition.z();
+        if (!moveOutsideFloorZones(zones, area.left(), area.top(), area.right(), area.bottom(), zx, zz))
+            return;
+        newFloorPosition = QVector3D(float(zx), newFloorPosition.y(), float(zz));
+    }
 
     if (m_floorPosition == newFloorPosition)
         return;
@@ -567,6 +595,177 @@ qreal VCXYPad::floorHeightMax() const
 qreal VCXYPad::floorHeightStep() const
 {
     return kFloorHeightStep;
+}
+
+bool VCXYPad::floorAllowTip() const
+{
+    return m_floorAllowTip;
+}
+
+void VCXYPad::setFloorAllowTip(bool allow)
+{
+    if (m_floorAllowTip == allow)
+        return;
+
+    m_floorAllowTip = allow;
+    m_positionChanged = true; // aim again with the new rule
+    emit floorAllowTipChanged();
+    m_doc->setModified();
+}
+
+qreal VCXYPad::floorMaxSpeed() const
+{
+    return m_floorMaxSpeed;
+}
+
+void VCXYPad::setFloorMaxSpeed(qreal degreesPerSecond)
+{
+    degreesPerSecond = qBound(0.0, degreesPerSecond, 3600.0);
+    if (qFuzzyCompare(m_floorMaxSpeed + 1.0, degreesPerSecond + 1.0))
+        return;
+
+    m_floorMaxSpeed = degreesPerSecond;
+    emit floorMaxSpeedChanged();
+    m_doc->setModified();
+}
+
+QVariantList VCXYPad::floorZones() const
+{
+    QVariantList list;
+    for (const QRectF &zone : m_floorZones)
+    {
+        QVariantMap map;
+        map.insert("x0", zone.left());
+        map.insert("z0", zone.top());
+        map.insert("x1", zone.right());
+        map.insert("z1", zone.bottom());
+        list.append(map);
+    }
+    return list;
+}
+
+void VCXYPad::addFloorZone()
+{
+    // a 1 x 1 m zone in the middle of the stage, to be moved and resized
+    QVector3D size = floorSize();
+    qreal x = qMax<qreal>(0.0, size.x() / 2.0 - 0.5);
+    qreal z = qMax<qreal>(0.0, size.z() / 2.0 - 0.5);
+    m_floorZones.append(QRectF(x, z, 1.0, 1.0));
+    emit floorZonesChanged();
+    m_doc->setModified();
+    if (m_floorControl)
+        setFloorPosition(m_floorPosition);
+}
+
+void VCXYPad::setFloorZone(int index, qreal x0, qreal z0, qreal x1, qreal z1)
+{
+    if (index < 0 || index >= m_floorZones.count())
+        return;
+
+    QRectF zone(QPointF(qMin(x0, x1), qMin(z0, z1)), QPointF(qMax(x0, x1), qMax(z0, z1)));
+    if (m_floorZones.at(index) == zone)
+        return;
+
+    m_floorZones[index] = zone;
+    emit floorZonesChanged();
+    m_doc->setModified();
+    if (m_floorControl)
+        setFloorPosition(m_floorPosition);
+}
+
+void VCXYPad::removeFloorZone(int index)
+{
+    if (index < 0 || index >= m_floorZones.count())
+        return;
+
+    m_floorZones.removeAt(index);
+    emit floorZonesChanged();
+    m_doc->setModified();
+}
+
+QVariantMap VCXYPad::headsTrimInfo(QVariantList heads)
+{
+    QVariantMap info;
+    bool first = true, mixed = false;
+    qreal pan = 0, tilt = 0;
+
+    for (QVariant &vIdx : heads)
+    {
+        QModelIndex idx = m_fixtureList->index(vIdx.toInt(), 0, QModelIndex());
+        quint32 fixtureID = m_fixtureList->data(idx, "fxID").toUInt();
+        int headIndex = m_fixtureList->data(idx, "head").toInt();
+        quint32 groupID = m_fixtureList->data(idx, "groupID").toUInt();
+
+        for (const XYPadFixture &fixture : m_fixtures)
+        {
+            bool match = groupID != FixtureGroup::invalidId()
+                         ? fixture.m_groupID == groupID
+                         : (fixture.m_groupID == FixtureGroup::invalidId() &&
+                            fixture.m_head.fxi == fixtureID && fixture.m_head.head == headIndex);
+            if (match == false)
+                continue;
+
+            if (first)
+            {
+                pan = fixture.m_panTrim;
+                tilt = fixture.m_tiltTrim;
+                first = false;
+            }
+            else if (!qFuzzyCompare(pan + 1.0, fixture.m_panTrim + 1.0) || !qFuzzyCompare(tilt + 1.0, fixture.m_tiltTrim + 1.0))
+                mixed = true;
+            break;
+        }
+    }
+
+    if (first)
+        return info;
+
+    info.insert("panTrim", pan);
+    info.insert("tiltTrim", tilt);
+    info.insert("mixed", mixed);
+    return info;
+}
+
+void VCXYPad::setHeadsTrim(QVariantList heads, qreal panTrim, qreal tiltTrim)
+{
+    panTrim = qBound(-360.0, panTrim, 360.0);
+    tiltTrim = qBound(-360.0, tiltTrim, 360.0);
+
+    for (QVariant &vIdx : heads)
+    {
+        QModelIndex idx = m_fixtureList->index(vIdx.toInt(), 0, QModelIndex());
+        quint32 fixtureID = m_fixtureList->data(idx, "fxID").toUInt();
+        int headIndex = m_fixtureList->data(idx, "head").toInt();
+        quint32 groupID = m_fixtureList->data(idx, "groupID").toUInt();
+
+        for (XYPadFixture &fixture : m_fixtures)
+        {
+            bool match = groupID != FixtureGroup::invalidId()
+                         ? fixture.m_groupID == groupID
+                         : (fixture.m_groupID == FixtureGroup::invalidId() &&
+                            fixture.m_head.fxi == fixtureID && fixture.m_head.head == headIndex);
+            if (match == false)
+                continue;
+
+            fixture.m_panTrim = panTrim;
+            fixture.m_tiltTrim = tiltTrim;
+            break;
+        }
+    }
+
+    m_positionChanged = true; // aim again with the new trim
+    m_doc->setModified();
+}
+
+void VCXYPad::calibrate()
+{
+    setFloorControl(true);
+
+    QVector3D size = floorSize();
+    m_floorIgnoreZones = true;
+    setFloorPosition(QVector3D(size.x() / 2.0f, 0.0f, size.z() / 2.0f));
+    m_floorIgnoreZones = false;
+    m_positionChanged = true;
 }
 
 /*************************************************************************
@@ -1524,6 +1723,8 @@ void VCXYPad::initXYFixtureItem(XYPadFixture &fixture)
     fixture.m_yMax = 1.0;
     fixture.m_enabled = true;
     fixture.m_groupID = FixtureGroup::invalidId();
+    fixture.m_panTrim = 0;
+    fixture.m_tiltTrim = 0;
 }
 
 bool VCXYPad::hasGroup(quint32 groupID) const
@@ -1704,6 +1905,7 @@ void VCXYPad::updateChannel(FadeChannel *fc, uchar value)
     fc->setCurrent(value);
     fc->setTarget(value);
     fc->setElapsed(0);
+    fc->setFadeTime(0);
     fc->setReady(false);
 }
 
@@ -1829,9 +2031,86 @@ void VCXYPad::setDisabled(bool disable)
         m_positionChanged = true;
 }
 
+void VCXYPad::silenceChanged(bool silenced)
+{
+    // the faders of the pad keep transmitting the last target by themselves:
+    // a muted pad has to switch them off, and switch them on again when it is heard
+    for (QSharedPointer<GenericFader> fader : m_fadersMap)
+    {
+        if (fader.isNull() == false)
+            fader->setEnabled(!isDisabled());
+    }
+
+    m_zeroPending = silenced && VCWidget::zeroOnMute();
+
+    if (silenced)
+    {
+        // a running Scene / EFX / Fixture Group preset is stopped as well
+        if (m_activePresetId >= 0)
+        {
+            VCXYPadPreset *preset = findPreset(m_activePresetId);
+            if (preset != nullptr && preset->m_type != VCXYPadPreset::Position)
+            {
+                deactivatePreset(preset);
+                setActivePresetId(-1);
+            }
+        }
+    }
+    else
+    {
+        // re-apply the current position when the pad is heard again
+        m_positionChanged = true;
+    }
+}
+
+void VCXYPad::writeZero(QList<Universe *> universes)
+{
+    for (const XYPadFixture &fixture : m_fixtures)
+    {
+        if (fixture.m_enabled == false)
+            continue;
+
+        for (const GroupHead &head : entryHeads(fixture))
+        {
+            Fixture *fxi = m_doc->fixture(head.fxi);
+            if (fxi == nullptr)
+                continue;
+
+            quint32 universe = fxi->universe();
+            if (universe == Universe::invalid() || universe >= quint32(universes.size()) || universes[universe] == nullptr)
+                continue;
+
+            const quint32 channels[] =
+            {
+                fxi->channelNumber(QLCChannel::Pan, QLCChannel::MSB, head.head),
+                fxi->channelNumber(QLCChannel::Pan, QLCChannel::LSB, head.head),
+                fxi->channelNumber(QLCChannel::Tilt, QLCChannel::MSB, head.head),
+                fxi->channelNumber(QLCChannel::Tilt, QLCChannel::LSB, head.head)
+            };
+
+            for (quint32 ch : channels)
+            {
+                if (ch != QLCChannel::invalid())
+                    universes[universe]->write(int(fxi->address() + ch), 0, true);
+            }
+        }
+    }
+}
+
 void VCXYPad::writeDMX(MasterTimer *timer, QList<Universe *> universes)
 {
     Q_UNUSED(timer)
+
+    // muted: the faders are off; if asked for, put pan and tilt to 0 once
+    if (silenced())
+    {
+        if (m_zeroPending)
+        {
+            writeZero(universes);
+            m_zeroPending = false;
+        }
+        return;
+    }
 
     if (isDisabled())
         return;
@@ -1842,7 +2121,7 @@ void VCXYPad::writeDMX(MasterTimer *timer, QList<Universe *> universes)
     if (m_floorControl)
     {
         writeDMXFloor(universes);
-        m_positionChanged = false;
+        m_positionChanged = m_floorWalking; // still walking to the target: come back on the next tick
         return;
     }
 
@@ -1954,45 +2233,150 @@ void VCXYPad::writeDMX(MasterTimer *timer, QList<Universe *> universes)
     m_positionChanged = false;
 }
 
-qreal VCXYPad::resolvePanDegrees(const Fixture *fixture, qreal panDeg)
+void VCXYPad::computeFloorAim(const QVector3D &position, const QList<quint32> &fixtureIDs,
+                              const QHash<quint32, QPointF> &trims, QList<SceneValue> &values,
+                              QHash<quint32, qreal> &lastPan, QHash<quint32, qreal> &lastTilt,
+                              QHash<quint32, QPointF> &pose)
 {
-    if (fixture == nullptr || fixture->fixtureMode() == nullptr)
-        return panDeg;
+    // Reuse the Position3D palette to turn the floor target into Pan/Tilt
+    // values: it already knows about fixture position, rotation, inverted
+    // Pan/Tilt flags and physical ranges.
+    QLCPalette palette(QLCPalette::Position3D);
+    palette.setValue(position.x(), position.y(), position.z());
 
-    QLCPhysical phy = fixture->fixtureMode()->physical();
-    qreal maxPan = phy.focusPanMax() ? phy.focusPanMax() : 360.0;
+    values = palette.valuesFromFixtures(m_doc, fixtureIDs);
 
-    // Nothing to disambiguate on a head that cannot do a full turn
-    if (maxPan <= 360.0)
-        return panDeg;
-
-    // Reference angle: where this fixture was last pointed. On the first
-    // move, aim from the middle of the travel, which is the position that
-    // leaves the most room to swing either way.
-    qreal reference = m_lastFloorPan.value(fixture->id(), maxPan / 2.0);
-
-    // Candidates are the same direction plus whole turns, e.g. 30, 390 on a
-    // 540 degrees head. Keep the one that is reachable and needs the
-    // smallest movement from the current position.
-    qreal best = panDeg;
-    qreal bestDistance = -1.0;
-
-    for (qreal candidate = fmod(panDeg, 360.0); candidate <= maxPan; candidate += 360.0)
+    // The palette gives one Pan / Tilt pair per fixture, with Pan inside the first
+    // turn and Tilt on one side of its middle. A head that pans more than one turn
+    // and tilts past the vertical reaches the same spot in several ways (whole
+    // turns more of Pan, or Pan half a turn away with Tilt tipped over the
+    // vertical, see floormath.h): pick the one that needs the least movement from
+    // where the head is now and stays clear of the end stops. This also lets the
+    // head tip through the vertical when the target crosses the point right below
+    // it, instead of spinning its Pan by half a turn.
+    for (quint32 fixtureID : fixtureIDs)
     {
-        if (candidate < 0.0)
+        Fixture *fxi = m_doc->fixture(fixtureID);
+        if (fxi == nullptr || fxi->fixtureMode() == nullptr)
             continue;
 
-        qreal distance = qAbs(candidate - reference);
-        if (bestDistance < 0.0 || distance < bestDistance)
+        QLCPhysical phy = fxi->fixtureMode()->physical();
+        const qreal maxPan = phy.focusPanMax() ? phy.focusPanMax() : 360.0;
+        const qreal maxTilt = phy.focusTiltMax();
+
+        const QPointF trim = trims.value(fixtureID);
+        const bool trimmed = !qFuzzyIsNull(trim.x()) || !qFuzzyIsNull(trim.y());
+
+        // heads that cannot turn more than once are left as the palette computed them (a Pan outside
+        // the travel has already been clamped there, so it cannot be recovered here), apart from the trim
+        if (maxPan <= 360.0 && !trimmed)
+            continue;
+
+        auto indexOf = [&values, fixtureID](quint32 channel) -> int
         {
-            bestDistance = distance;
-            best = candidate;
+            if (channel == QLCChannel::invalid())
+                return -1;
+            for (int i = 0; i < values.count(); i++)
+            {
+                if (values.at(i).fxi == fixtureID && values.at(i).channel == channel)
+                    return i;
+            }
+            return -1;
+        };
+
+        const int panMsbIdx = indexOf(fxi->channelNumber(QLCChannel::Pan, QLCChannel::MSB));
+        const int panLsbIdx = indexOf(fxi->channelNumber(QLCChannel::Pan, QLCChannel::LSB));
+        const int tiltMsbIdx = indexOf(fxi->channelNumber(QLCChannel::Tilt, QLCChannel::MSB));
+        const int tiltLsbIdx = indexOf(fxi->channelNumber(QLCChannel::Tilt, QLCChannel::LSB));
+
+        if (panMsbIdx == -1)
+            continue;
+
+        auto read16 = [&values](int msb, int lsb) -> quint16
+        {
+            quint16 v = quint16(values.at(msb).value) << 8;
+            if (lsb != -1)
+                v |= values.at(lsb).value;
+            return v;
+        };
+        auto write16 = [&values](int msb, int lsb, quint16 v)
+        {
+            values[msb].value = uchar(v >> 8);
+            if (lsb != -1)
+                values[lsb].value = uchar(v & 0xFF);
+        };
+
+        const bool hasTilt = tiltMsbIdx != -1 && maxTilt > 0.0;
+
+        const qreal panDeg = (qreal(read16(panMsbIdx, panLsbIdx)) * maxPan) / 65535.0;
+        const qreal tiltDeg = hasTilt ? (qreal(read16(tiltMsbIdx, tiltLsbIdx)) * maxTilt) / 65535.0 : 0.0;
+
+        // first move: from the middle of the travel, the position that leaves the most room to swing either way
+        const qreal refPan = lastPan.value(fixtureID, maxPan / 2.0);
+        const qreal refTilt = lastTilt.value(fixtureID, maxTilt / 2.0);
+
+        FloorAim aim = { panDeg, tiltDeg, false };
+
+        if (maxPan > 360.0)
+        {
+            aim = chooseFloorAim(panDeg, tiltDeg, maxPan, hasTilt ? maxTilt : 0.0, refPan, refTilt, m_floorAllowTip);
+            lastPan.insert(fixtureID, aim.pan);
+            if (hasTilt)
+                lastTilt.insert(fixtureID, aim.tilt);
         }
+
+        // aim trim: a fixed correction of this head, in degrees of travel, inside the travel
+        aim.pan = qBound(0.0, aim.pan + trim.x(), maxPan);
+        if (hasTilt)
+            aim.tilt = qBound(0.0, aim.tilt + trim.y(), maxTilt);
+
+        write16(panMsbIdx, panLsbIdx, quint16(qBound(0.0, (aim.pan * 65535.0) / maxPan, 65535.0)));
+        if (hasTilt)
+            write16(tiltMsbIdx, tiltLsbIdx, quint16(qBound(0.0, (aim.tilt * 65535.0) / maxTilt, 65535.0)));
     }
 
-    m_lastFloorPan.insert(fixture->id(), best);
 
-    return best;
+    // where every head ends up, in degrees of travel
+    pose.clear();
+    for (quint32 fixtureID : fixtureIDs)
+    {
+        Fixture *fxi = m_doc->fixture(fixtureID);
+        if (fxi == nullptr || fxi->fixtureMode() == nullptr)
+            continue;
+
+        QLCPhysical phy = fxi->fixtureMode()->physical();
+        const qreal maxPan = phy.focusPanMax() ? phy.focusPanMax() : 360.0;
+        const qreal maxTilt = phy.focusTiltMax();
+
+        auto word = [&values, fixtureID](quint32 msb, quint32 lsb, bool *found) -> qreal
+        {
+            *found = false;
+            if (msb == QLCChannel::invalid())
+                return 0.0;
+            qreal v = 0.0;
+            for (const SceneValue &scv : values)
+            {
+                if (scv.fxi != fixtureID)
+                    continue;
+                if (scv.channel == msb)
+                {
+                    v += qreal(scv.value) * 256.0;
+                    *found = true;
+                }
+                else if (lsb != QLCChannel::invalid() && scv.channel == lsb)
+                    v += qreal(scv.value);
+            }
+            return v;
+        };
+
+        bool hasPan = false, hasTilt = false;
+        const qreal panWord = word(fxi->channelNumber(QLCChannel::Pan, QLCChannel::MSB),
+                                   fxi->channelNumber(QLCChannel::Pan, QLCChannel::LSB), &hasPan);
+        const qreal tiltWord = word(fxi->channelNumber(QLCChannel::Tilt, QLCChannel::MSB),
+                                    fxi->channelNumber(QLCChannel::Tilt, QLCChannel::LSB), &hasTilt);
+        if (hasPan)
+            pose.insert(fixtureID, QPointF(panWord * maxPan / 65535.0, hasTilt && maxTilt > 0.0 ? tiltWord * maxTilt / 65535.0 : 0.0));
+    }
 }
 
 void VCXYPad::writeDMXFloor(QList<Universe *> universes)
@@ -2001,6 +2385,7 @@ void VCXYPad::writeDMXFloor(QList<Universe *> universes)
     // aiming math works per fixture, so heads of the same fixture collapse
     // into a single entry.
     QList<quint32> fixtureIDs;
+    QHash<quint32, QPointF> trims; // fixture ID -> Pan / Tilt aim trim of the pad entry that drives it
 
     // While a Fixture Group preset is active, only the heads it selects are
     // tracked, even when they come from a wider group entry
@@ -2021,76 +2406,111 @@ void VCXYPad::writeDMXFloor(QList<Universe *> universes)
                 continue;
 
             if (fixtureIDs.contains(head.fxi) == false)
+            {
                 fixtureIDs.append(head.fxi);
+                trims.insert(head.fxi, QPointF(fixture.m_panTrim, fixture.m_tiltTrim));
+            }
         }
     }
 
     if (fixtureIDs.isEmpty())
-        return;
-
-    // This runs only on an actual position change, not on every tick, so
-    // recomputing the aiming values here is affordable.
-
-    // Reuse the Position3D palette to turn the floor target into Pan/Tilt
-    // values: it already knows about fixture position, rotation, inverted
-    // Pan/Tilt flags and physical ranges.
-    QLCPalette palette(QLCPalette::Position3D);
-    palette.setValue(m_floorPosition.x(), m_floorPosition.y(), m_floorPosition.z());
-
-    QList<SceneValue> values = palette.valuesFromFixtures(m_doc, fixtureIDs);
-
-    // The palette always resolves Pan within the first turn (0-360). On heads
-    // with a wider range that is only one of the possible answers, so the Pan
-    // values are recomputed here to pick the closest reachable one.
-    // Tilt values are passed through untouched.
-    for (quint32 fixtureID : fixtureIDs)
     {
-        Fixture *fxi = m_doc->fixture(fixtureID);
-        if (fxi == nullptr || fxi->fixtureMode() == nullptr)
-            continue;
+        m_floorWalking = false;
+        return;
+    }
 
-        QLCPhysical phy = fxi->fixtureMode()->physical();
-        qreal maxPan = phy.focusPanMax() ? phy.focusPanMax() : 360.0;
-        if (maxPan <= 360.0)
-            continue;
+    // The heads do not aim straight at the wanted point: the aiming point walks to it along the straight floor line
+    // at a pace the heads can follow. A jump of the target (a fast drag, a click far away) would otherwise make
+    // each axis run on its own and the beam curve around, or swing around the head when it passes close to the
+    // point below it. The pace is the head speed setting, or kFloorWalkSpeed when none is set.
+    QList<SceneValue> values;
+    QHash<quint32, qreal> lastPan = m_lastFloorPan, lastTilt = m_lastFloorTilt;
+    QHash<quint32, QPointF> pose;
+    const QVector3D wanted = m_floorPosition;
+    QVector3D aimAt = wanted;
 
-        quint32 panMSB = fxi->channelNumber(QLCChannel::Pan, QLCChannel::MSB);
-        quint32 panLSB = fxi->channelNumber(QLCChannel::Pan, QLCChannel::LSB);
-        if (panMSB == QLCChannel::invalid())
-            continue;
+    computeFloorAim(wanted, fixtureIDs, trims, values, lastPan, lastTilt, pose);
 
-        // rebuild the 16-bit Pan value the palette produced
-        int msbIdx = -1, lsbIdx = -1;
-        quint16 pan16 = 0;
+    if (m_aimValid && !m_lastAimPose.isEmpty())
+    {
+        qint64 elapsedMs = m_aimClock.isValid() ? m_aimClock.restart() : 20;
+        if (elapsedMs > 100)
+            m_walkSpeed = 0.0;      // a pause: start from rest
+        const double dt = double(qBound(qint64(5), elapsedMs, qint64(100))) / 1000.0;
 
-        for (int i = 0; i < values.count(); i++)
+        auto farthest = [this](const QHash<quint32, QPointF> &candidate) -> double
         {
-            if (values.at(i).fxi != fixtureID)
-                continue;
-
-            if (values.at(i).channel == panMSB)
+            double worst = 0.0;
+            for (auto it = candidate.constBegin(); it != candidate.constEnd(); ++it)
             {
-                msbIdx = i;
-                pan16 |= quint16(values.at(i).value) << 8;
+                if (!m_lastAimPose.contains(it.key()))
+                    continue;
+                const QPointF before = m_lastAimPose.value(it.key());
+                worst = qMax(worst, qMax(qAbs(it.value().x() - before.x()), qAbs(it.value().y() - before.y())));
             }
-            else if (panLSB != QLCChannel::invalid() && values.at(i).channel == panLSB)
+            return worst;
+        };
+
+        // the pace: speeds up and slows down smoothly (the heads jerk when they are started and stopped at full
+        // speed), at most the head speed, and never faster than what still lets the aim stop at the wanted point
+        const double fastest = m_floorMaxSpeed > 0.0 ? m_floorMaxSpeed : kFloorWalkSpeed;
+        const double needed = farthest(pose);
+        double speed = qMin(fastest, m_walkSpeed + kFloorWalkAccel * dt);
+        speed = qMin(speed, qSqrt(2.0 * kFloorWalkAccel * needed));
+        const double allowed = qMax(speed * dt, 0.0);
+
+        if (needed > allowed && allowed > 0.0)
+        {
+            // Pan / Tilt do not change in proportion to the way walked (the angles are not linear in the floor
+            // position): start from the proportional guess and correct it by what that step really needs
+            double fraction = floorStepFraction(needed, allowed);
+            for (int i = 0; i < 6; i++)
             {
-                lsbIdx = i;
-                pan16 |= quint16(values.at(i).value);
+                aimAt = m_aimPosition + (wanted - m_aimPosition) * float(fraction);
+                lastPan = m_lastFloorPan;
+                lastTilt = m_lastFloorTilt;
+                computeFloorAim(aimAt, fixtureIDs, trims, values, lastPan, lastTilt, pose);
+
+                const double step = farthest(pose);
+                if (qAbs(step - allowed) <= allowed * 0.05 || fraction >= 1.0)
+                    break;
+                fraction = qBound(0.0, step > 1e-9 ? fraction * allowed / step : fraction * 2.0, 1.0);
             }
         }
+        else if (needed <= allowed && needed < 0.3)
+        {
+            // the last fraction of a degree: just arrive
+            aimAt = wanted;
+        }
 
-        if (msbIdx == -1)
-            continue;
-
-        qreal panDeg = (qreal(pan16) * maxPan) / 65535.0;
-        qreal resolved = resolvePanDegrees(fxi, panDeg);
-
-        quint16 newPan16 = quint16((resolved * 65535.0) / maxPan);
-        values[msbIdx].value = uchar(newPan16 >> 8);
-        if (lsbIdx != -1)
-            values[lsbIdx].value = uchar(newPan16 & 0xFF);
+        m_walkSpeed = farthest(pose) / dt;
     }
+    else
+    {
+        m_aimClock.restart();
+        m_walkSpeed = 0.0;
+    }
+
+    m_lastFloorPan = lastPan;
+    m_lastFloorTilt = lastTilt;
+    m_lastAimPose = pose;
+    m_aimPosition = aimAt;
+    m_aimValid = true;
+    m_floorWalking = !qFuzzyCompare(aimAt.x() + 1.0f, wanted.x() + 1.0f) ||
+                     !qFuzzyCompare(aimAt.y() + 1.0f, wanted.y() + 1.0f) ||
+                     !qFuzzyCompare(aimAt.z() + 1.0f, wanted.z() + 1.0f);
+
+    // Collect the channel updates first: with a speed limit every Pan / Tilt channel of a head fades over
+    // the same time, long enough for the farthest axis to stay within the limit
+    struct ChannelUpdate
+    {
+        FadeChannel *fc;
+        quint32 fixture;
+        quint32 channel;
+        uchar target;
+        uchar before;
+    };
+    QList<ChannelUpdate> updates;
 
     for (const SceneValue &scv : values)
     {
@@ -2113,7 +2533,76 @@ void VCXYPad::writeDMXFloor(QList<Universe *> universes)
         fader->adjustIntensity(intensity());
 
         FadeChannel *fc = fader->getChannelFader(m_doc, universes[universe], scv.fxi, scv.channel);
-        updateChannel(fc, scv.value);
+        updates.append({ fc, scv.fxi, scv.channel, scv.value, uchar(fc->current()) });
+    }
+
+    // time to travel to the new position, per fixture, in milliseconds
+    QHash<quint32, uint> fadeTimes;
+    if (m_floorMaxSpeed > 0.0)
+    {
+        for (quint32 fixtureID : fixtureIDs)
+        {
+            Fixture *fxi = m_doc->fixture(fixtureID);
+            if (fxi == nullptr || fxi->fixtureMode() == nullptr)
+                continue;
+
+            QLCPhysical phy = fxi->fixtureMode()->physical();
+            const qreal maxPan = phy.focusPanMax() ? phy.focusPanMax() : 360.0;
+            const qreal maxTilt = phy.focusTiltMax();
+
+            auto word = [&updates, fixtureID](quint32 msb, quint32 lsb, bool after) -> qreal
+            {
+                int hi = -1, lo = -1;
+                for (int i = 0; i < updates.count(); i++)
+                {
+                    if (updates.at(i).fixture != fixtureID)
+                        continue;
+                    if (msb != QLCChannel::invalid() && updates.at(i).channel == msb)
+                        hi = i;
+                    else if (lsb != QLCChannel::invalid() && updates.at(i).channel == lsb)
+                        lo = i;
+                }
+                if (hi < 0)
+                    return -1.0;
+                qreal v = qreal(after ? updates.at(hi).target : updates.at(hi).before) * 256.0;
+                if (lo >= 0)
+                    v += qreal(after ? updates.at(lo).target : updates.at(lo).before);
+                return v;
+            };
+
+            const quint32 panMSB = fxi->channelNumber(QLCChannel::Pan, QLCChannel::MSB);
+            const quint32 panLSB = fxi->channelNumber(QLCChannel::Pan, QLCChannel::LSB);
+            const quint32 tiltMSB = fxi->channelNumber(QLCChannel::Tilt, QLCChannel::MSB);
+            const quint32 tiltLSB = fxi->channelNumber(QLCChannel::Tilt, QLCChannel::LSB);
+
+            qreal farthest = 0.0;
+            const qreal panFrom = word(panMSB, panLSB, false), panTo = word(panMSB, panLSB, true);
+            if (panFrom >= 0.0)
+                farthest = qMax(farthest, qAbs(panTo - panFrom) * maxPan / 65535.0);
+            const qreal tiltFrom = word(tiltMSB, tiltLSB, false), tiltTo = word(tiltMSB, tiltLSB, true);
+            if (tiltFrom >= 0.0 && maxTilt > 0.0)
+                farthest = qMax(farthest, qAbs(tiltTo - tiltFrom) * maxTilt / 65535.0);
+
+            fadeTimes.insert(fixtureID, uint(qCeil(farthest / m_floorMaxSpeed * 1000.0)));
+        }
+    }
+
+    for (const ChannelUpdate &update : std::as_const(updates))
+    {
+        const uint fadeMs = fadeTimes.value(update.fixture, 0);
+        if (fadeMs == 0 || !update.fc->canFade())
+        {
+            updateChannel(update.fc, update.target);
+            continue;
+        }
+
+        // fade from where the channel is now (a fade may be under way) to the new value
+        update.fc->setStart(quint32(update.before));
+        update.fc->setCurrent(quint32(update.before));
+        update.fc->setTarget(quint32(update.target));
+        update.fc->setElapsed(0);
+        update.fc->setFadeTime(fadeMs);
+        update.fc->setReady(false);
     }
 }
 
@@ -2265,6 +2754,13 @@ void VCXYPad::loadXMLAxes(QXmlStreamReader &root, XYPadFixture &fxItem)
             }
             root.skipCurrentElement();
         }
+        else if (root.name() == KXMLQLCVCXYPadFixtureTrim)
+        {
+            QXmlStreamAttributes attrs = root.attributes();
+            fxItem.m_panTrim = CLAMP(attrs.value("Pan").toDouble(), -360.0, 360.0);
+            fxItem.m_tiltTrim = CLAMP(attrs.value("Tilt").toDouble(), -360.0, 360.0);
+            root.skipCurrentElement();
+        }
         else
         {
             qWarning() << Q_FUNC_INFO << "Unknown XY Pad tag:" << root.name().toString();
@@ -2352,6 +2848,11 @@ bool VCXYPad::loadXML(QXmlStreamReader &root)
     if (attrs.hasAttribute(KXMLQLCVCXYPadFloorControl))
         setFloorControl(attrs.value(KXMLQLCVCXYPadFloorControl).toString() != "0");
 
+    if (attrs.hasAttribute(KXMLQLCVCXYPadFloorAllowTip))
+        setFloorAllowTip(attrs.value(KXMLQLCVCXYPadFloorAllowTip).toString() != "0");
+    if (attrs.hasAttribute(KXMLQLCVCXYPadFloorMaxSpeed))
+        setFloorMaxSpeed(attrs.value(KXMLQLCVCXYPadFloorMaxSpeed).toDouble());
+
     while (root.readNextStartElement())
     {
         if (root.name() == KXMLQLCWindowState)
@@ -2398,6 +2899,22 @@ bool VCXYPad::loadXML(QXmlStreamReader &root)
         else if (root.name() == KXMLQLCVCXYPadHeight)
         {
             loadXMLSources(root, INPUT_HEIGHT_ID);
+        }
+        else if (root.name() == KXMLQLCVCXYPadFloorZones)
+        {
+            m_floorZones.clear();
+            while (root.readNextStartElement())
+            {
+                if (root.name() == KXMLQLCVCXYPadFloorZone)
+                {
+                    QXmlStreamAttributes zAttrs = root.attributes();
+                    const qreal x0 = zAttrs.value("X0").toDouble(), z0 = zAttrs.value("Z0").toDouble();
+                    const qreal x1 = zAttrs.value("X1").toDouble(), z1 = zAttrs.value("Z1").toDouble();
+                    m_floorZones.append(QRectF(QPointF(qMin(x0, x1), qMin(z0, z1)), QPointF(qMax(x0, x1), qMax(z0, z1))));
+                }
+                root.skipCurrentElement();
+            }
+            emit floorZonesChanged();
         }
         else if (root.name() == KXMLQLCVCXYPadFloorPosition)
         {
@@ -2487,6 +3004,15 @@ bool VCXYPad::saveXMLFixture(QXmlStreamWriter *doc, const XYPadFixture &fxItem) 
     saveXMLAxis(doc, KXMLQLCVCXYPadFixtureAxisX, fxItem.m_xMin, fxItem.m_xMax, fxItem.m_xReverse);
     saveXMLAxis(doc, KXMLQLCVCXYPadFixtureAxisY, fxItem.m_yMin, fxItem.m_yMax, fxItem.m_yReverse);
 
+    /* Aim trim, only when there is one */
+    if (!qFuzzyIsNull(fxItem.m_panTrim) || !qFuzzyIsNull(fxItem.m_tiltTrim))
+    {
+        doc->writeStartElement(KXMLQLCVCXYPadFixtureTrim);
+        doc->writeAttribute("Pan", QString::number(fxItem.m_panTrim));
+        doc->writeAttribute("Tilt", QString::number(fxItem.m_tiltTrim));
+        doc->writeEndElement();
+    }
+
     /* End the <Fixture>/<Group> tag */
     doc->writeEndElement();
 
@@ -2506,6 +3032,12 @@ bool VCXYPad::saveXML(QXmlStreamWriter *doc) const
 
     if (m_floorControl)
         doc->writeAttribute(KXMLQLCVCXYPadFloorControl, QString::number(1));
+
+    // floor aiming options, written only when they differ from the defaults
+    if (!m_floorAllowTip)
+        doc->writeAttribute(KXMLQLCVCXYPadFloorAllowTip, QString::number(0));
+    if (m_floorMaxSpeed > 0.0)
+        doc->writeAttribute(KXMLQLCVCXYPadFloorMaxSpeed, QString::number(m_floorMaxSpeed));
 
     /* Window state */
     saveXMLWindowState(doc);
@@ -2555,6 +3087,22 @@ bool VCXYPad::saveXML(QXmlStreamWriter *doc) const
     doc->writeAttribute(KXMLQLCVCXYPadFloorPosZ, QString::number(m_floorPosition.z()));
     saveXMLInputControl(doc, INPUT_FLOOR_HEIGHT_ID, false);
     doc->writeEndElement();
+
+    /* Floor keep-out zones */
+    if (!m_floorZones.isEmpty())
+    {
+        doc->writeStartElement(KXMLQLCVCXYPadFloorZones);
+        for (const QRectF &zone : m_floorZones)
+        {
+            doc->writeStartElement(KXMLQLCVCXYPadFloorZone);
+            doc->writeAttribute("X0", QString::number(zone.left()));
+            doc->writeAttribute("Z0", QString::number(zone.top()));
+            doc->writeAttribute("X1", QString::number(zone.right()));
+            doc->writeAttribute("Z1", QString::number(zone.bottom()));
+            doc->writeEndElement();
+        }
+        doc->writeEndElement();
+    }
 
     for (const VCXYPadPreset *preset : presets())
         preset->saveXML(doc);

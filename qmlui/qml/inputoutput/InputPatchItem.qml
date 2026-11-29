@@ -45,10 +45,10 @@ Rectangle
         height: parent.height
         visible: patch ? (patch.profileName === "None" ? false : true) : false
 
-        border.width: 2
-        border.color: UISettings.borderColorDark
-        color: "#269ABA"
-        radius: 10
+        border.width: 1
+        border.color: UISettings.highlight
+        color: UISettings.highlightPressed
+        radius: UISettings.controlRadius
 
         IconButton
         {
@@ -57,7 +57,7 @@ Rectangle
             height: UISettings.bigItemHeight * 0.25
             width: height
             faSource: FontAwesome.fa_xmark
-            faColor: "white"
+            faColor: UISettings.fgMain
             tooltip: qsTr("Remove this input profile")
             onClicked: ipRoot.removeProfile()
         }
@@ -69,7 +69,7 @@ Rectangle
             height: UISettings.bigItemHeight * 0.3
             width: parent.width - 20
             label: patch ? patch.profileName : ""
-            labelColor: "black"
+            labelColor: UISettings.fgMain
             fontSize: UISettings.textSizeDefault
         }
     }
@@ -82,10 +82,10 @@ Rectangle
         y: profileBox.visible ? UISettings.bigItemHeight * 0.3 : 0
         x: profileBox.visible ? 5 : 0
         z: 1
-        radius: 3
-        color: UISettings.bgLighter
-        border.width: 2
-        border.color: UISettings.borderColorDark
+        radius: UISettings.controlRadius
+        color: UISettings.bgControl
+        border.width: 1
+        border.color: UISettings.bgLighter
 
         /* LED kind-of signal indicator */
         Rectangle
@@ -97,15 +97,15 @@ Rectangle
             width: UISettings.iconSizeMedium * 0.75
             height: width
             radius: height / 2
-            border.width: 2
+            border.width: 1
             border.color: UISettings.bgMedium
-            color: UISettings.bgLight
+            color: UISettings.bgLighter
 
             ColorAnimation on color
             {
                 id: cAnim
-                from: "#00FF00"
-                to: UISettings.bgLight
+                from: UISettings.liveColor
+                to: UISettings.bgLighter
                 duration: 500
                 running: false
             }
@@ -141,7 +141,7 @@ Rectangle
                 height: ipRoot.height
                 Layout.fillWidth: true
                 label: patch ? patch.inputName : ""
-                labelColor: "black"
+                labelColor: UISettings.fgMain
                 wrapText: true
                 fontSize: UISettings.textSizeDefault
             }

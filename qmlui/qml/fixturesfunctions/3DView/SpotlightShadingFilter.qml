@@ -28,6 +28,11 @@ TechniqueFilter
     property GBuffer gBuffer
     property Texture2D shadowTex: null
     property bool useShadows: true
+    property Entity fixtureItem
+
+    // A head that is dark draws nothing: leave all of its passes (framebuffer binds, clears and
+    // full-screen draws included) out of the frame graph until it is lit
+    enabled: fixtureItem ? (fixtureItem.enabled && fixtureItem.lightIntensity > 0) : false
 
     parameters: [
         Parameter { name: "albedoTex"; value: gBuffer ? gBuffer.color : null },

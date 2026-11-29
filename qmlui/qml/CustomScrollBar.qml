@@ -32,24 +32,16 @@ ScrollBar
     background:
         Rectangle
         {
-            color: UISettings.bgMedium
-            border.width: 1
-            border.color: UISettings.bgMedium
+            color: "transparent"
         }
 
     contentItem:
         Rectangle
         {
-            implicitWidth: UISettings.scrollBarWidth
-            implicitHeight: UISettings.scrollBarWidth
-            color: (control.pressed ? UISettings.highlight : UISettings.bgControl)
-
-            Rectangle
-            {
-                anchors.centerIn: parent
-                width: control.orientation == Qt.Vertical ? parent.width * 0.8 : 5
-                height: control.orientation == Qt.Vertical ? 5 : parent.height * 0.8
-                color: UISettings.bgLight
-            }
+            implicitWidth: UISettings.scrollBarWidth * 0.75
+            implicitHeight: UISettings.scrollBarWidth * 0.75
+            radius: Math.min(width, height) / 2
+            color: control.pressed ? UISettings.highlight : (control.hovered ? UISettings.bgLighter : UISettings.bgLight)
+            opacity: control.pressed || control.hovered ? 1.0 : 0.7
         }
 }

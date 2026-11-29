@@ -20,6 +20,13 @@
 #include <QDebug>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QDateTime>
+#include <QHash>
+#include <algorithm>
 #include <QHostAddress>
 #include <QProcess>
 #include <QRegularExpression>
@@ -43,6 +50,13 @@
 #include "qhttprequest.h"
 #include "qhttpresponse.h"
 #include "qhttpconnection.h"
+#include "inputoutputmap.h"
+#include "mastertimer.h"
+#include "qlcfixturemode.h"
+#include "qlcfixturedef.h"
+#include "fixturegroup.h"
+#include "qlcchannel.h"
+#include "fixture.h"
 
 #define DEFAULT_PORT_NUMBER    9999
 #define AUTOSTART_PROJECT_NAME "autostart.qxw"
@@ -156,6 +170,10 @@ WebAccessBase::WebAccessBase(Doc *doc, VirtualConsole *vcInstance, SimpleDesk *s
         m_auth = new WebAccessAuth(QString("QLC+ web access"));
         m_auth->loadPasswordsFile(passwdFile);
     }
+
+    // tell every client when the blackout changes (from a VC button, the native UI or another client)
+    connect(m_doc->inputOutputMap(), SIGNAL(blackoutChanged(bool)),
+            this, SLOT(slotBlackoutChanged(bool)));
 
     m_httpServer = new QHttpServer(this);
     connect(m_httpServer, SIGNAL(newRequest(QHttpRequest*, QHttpResponse*)),
@@ -359,6 +377,136 @@ bool WebAccessBase::requireAuthLevel(QHttpResponse *resp, const WebAccessUser &u
         m_auth->sendUnauthorizedResponse(resp);
         return false;
     }
+    return true;
+}
+
+QString WebAccessBase::modernUiRoot() const
+{
+    QString dir = qEnvironmentVariable("QLCPLUS_MODERN_UI");
+    if (dir.isEmpty())
+        dir = webFilePath("modern-ui");
+
+    if (!QFileInfo::exists(dir + "/index.html"))
+        return QString();
+
+    return QDir(dir).canonicalPath();
+}
+
+bool WebAccessBase::handleModernUiRequest(const QHttpRequest *req, QHttpResponse *resp, const QString &reqUrl) const
+{
+    if (req == nullptr || resp == nullptr)
+        return false;
+
+    const bool isGet = req->method() == QHttpRequest::HTTP_GET;
+    const bool isHead = req->method() == QHttpRequest::HTTP_HEAD;
+
+    auto sendJson = [resp](int code, const QJsonObject &object, bool headOnly)
+    {
+        const QByteArray body = QJsonDocument(object).toJson(QJsonDocument::Compact);
+        resp->setHeader("Content-Type", "application/json");
+        resp->setHeader("Content-Length", QString::number(body.size()));
+        resp->setHeader("Cache-Control", "no-store");
+        resp->writeHead(code);
+        resp->end(headOnly ? QByteArray() : body);
+    };
+
+    // the two questions the interface used to ask the small server it came from
+    if (reqUrl == "/__status")
+    {
+        sendJson(200, QJsonObject{ { "upstream", "this QLC+ application" }, { "reachable", true } }, isHead);
+        return true;
+    }
+
+    if (reqUrl == "/__fixtures")
+    {
+        if (!isGet && !isHead)
+        {
+            // the patch is the one of the open project, there is nothing to learn from an uploaded file
+            sendJson(405, QJsonObject{ { "error", "the fixture patch is the one of the open project" } }, false);
+            return true;
+        }
+
+        QList<Fixture *> fixtures = m_doc->fixtures();
+        std::sort(fixtures.begin(), fixtures.end(), [](const Fixture *a, const Fixture *b) { return a->id() < b->id(); });
+
+        QJsonArray list;
+        int n = 1;
+        for (const Fixture *f : fixtures)
+        {
+            const QLCFixtureDef *def = f->fixtureDef();
+            const QLCFixtureMode *mode = f->fixtureMode();
+            list.append(QJsonObject{
+                { "n", n++ },
+                { "id", int(f->id()) },
+                { "name", f->name() },
+                { "manufacturer", def ? def->manufacturer() : QString() },
+                { "model", def ? def->model() : QString() },
+                { "mode", mode ? mode->name() : QString() },
+                { "universe", int(f->universe()) },
+                { "address", int(f->address()) },
+                { "channels", int(f->channels()) }
+            });
+        }
+
+        sendJson(200, QJsonObject{ { "source", "the open project" },
+                                   { "updated", QDateTime::currentDateTimeUtc().toString(Qt::ISODate) },
+                                   { "fixtures", list } }, isHead);
+        return true;
+    }
+
+    if (!isGet && !isHead)
+        return false;
+
+    const QString root = modernUiRoot();
+    if (root.isEmpty())
+        return false;
+
+    // a plain path inside the folder: anything that climbs out of it ("..") ends up outside the prefix
+    QString relativePath = reqUrl;
+    if (relativePath.endsWith('/'))
+        relativePath += "index.html";
+
+    const QString path = QDir::cleanPath(root + relativePath);
+    if (!path.startsWith(root + "/"))
+        return false;
+
+    const QFileInfo info(path);
+    if (!info.isFile())
+        return false;
+
+    static const QHash<QString, QString> contentTypes = {
+        { "html", "text/html; charset=utf-8" },
+        { "js", "text/javascript; charset=utf-8" },
+        { "mjs", "text/javascript; charset=utf-8" },
+        { "css", "text/css; charset=utf-8" },
+        { "json", "application/json; charset=utf-8" },
+        { "svg", "image/svg+xml" },
+        { "png", "image/png" },
+        { "jpg", "image/jpeg" },
+        { "jpeg", "image/jpeg" },
+        { "ico", "image/x-icon" },
+        { "webmanifest", "application/manifest+json" },
+        { "txt", "text/plain; charset=utf-8" },
+        { "woff", "font/woff" },
+        { "woff2", "font/woff2" }
+    };
+
+    const auto type = contentTypes.constFind(info.suffix().toLower());
+    if (type == contentTypes.constEnd())
+        return false;
+
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return false;
+
+    const QByteArray content = file.readAll();
+    file.close();
+
+    resp->setHeader("Content-Type", type.value());
+    resp->setHeader("Content-Length", QString::number(content.size()));
+    resp->setHeader("Cache-Control", "no-cache");
+    resp->writeHead(200);
+    resp->end(isHead ? QByteArray() : content);
     return true;
 }
 
@@ -605,6 +753,24 @@ bool WebAccessBase::handleCommonWebSocketCommand(QHttpConnection *conn, const We
             m_doc->inputOutputMap()->setUniversePassthrough(uniIdx, cmdList[3] == "true");
             m_doc->inputOutputMap()->saveDefaults();
         }
+        else if (cmdList[1] == "PASSTHROUGHMODE" || cmdList[1] == "PASSTHROUGHCHANNELS")
+        {
+            // DMX input priority: 0 highest value, 1 console on top, 2 console underneath, 3 console on top with release;
+            // and the console channels as a list like 1,5-12,512
+            if (cmdList.count() < 4)
+                return true;
+
+            Universe *uni = m_doc->inputOutputMap()->universe(cmdList[2].toUInt());
+            if (uni == nullptr)
+                return true;
+
+            if (cmdList[1] == "PASSTHROUGHMODE")
+                uni->setPassthroughMode(cmdList[3].toInt());
+            else if (!uni->setPassthroughChannels(cmdList[3]))
+                return true; // not a channel list: leave the universe as it is
+
+            m_doc->inputOutputMap()->saveDefaults();
+        }
         else if (cmdList[1] == "AUDIOIN")
         {
             QSettings settings;
@@ -828,4 +994,167 @@ bool WebAccessBase::storeFixtureDefinition(const QString &fxName, const QByteArr
     if (ok == false)
         qWarning() << Q_FUNC_INFO << "Unable to store fixture definition" << fxName;
     return ok;
+}
+
+/*********************************************************************
+ * Info API (fixtures, universes, groups)
+ *********************************************************************/
+
+// Reply fields are separated by '|', so make sure user-provided text cannot break the framing.
+static QString apiText(QString text)
+{
+    return text.replace('|', '/');
+}
+
+void WebAccessBase::slotBlackoutChanged(bool state)
+{
+    sendWebSocketMessage(QString("QLC+API|getBlackout|%1").arg(state ? 1 : 0));
+}
+
+bool WebAccessBase::handleControlApiCommand(const QString &apiCmd, const QStringList &cmdList, QString &reply)
+{
+    if (apiCmd == "getBlackout")
+    {
+        reply.append(m_doc->inputOutputMap()->blackout() ? "1" : "0");
+    }
+    else if (apiCmd == "setBlackout")
+    {
+        if (cmdList.count() > 2)
+            m_doc->inputOutputMap()->setBlackout(cmdList[2].toInt() != 0);
+        reply.append(m_doc->inputOutputMap()->blackout() ? "1" : "0");
+    }
+    else if (apiCmd == "stopAllFunctions")
+    {
+        m_doc->masterTimer()->stopAllFunctions();
+        reply.append("ok");
+    }
+    else
+    {
+        return false;
+    }
+
+    return true;
+}
+
+bool WebAccessBase::handleInfoApiCommand(const QString &apiCmd, const QStringList &cmdList, QString &reply) const
+{
+    const int base = reply.length();
+    // drop the trailing separator of a list reply (but never the one that ends the "QLC+API|cmd|" prefix)
+    auto trim = [&reply, base]() { if (reply.length() > base) reply.chop(1); };
+
+    if (apiCmd == "getFixturesNumber")
+    {
+        reply.append(QString::number(m_doc->fixtures().count()));
+    }
+    else if (apiCmd == "getFixturesList")
+    {
+        for (const Fixture *f : m_doc->fixtures())
+        {
+            reply.append(QString("%1|%2|%3|%4|%5|")
+                         .arg(f->id())
+                         .arg(apiText(f->name()))
+                         .arg(f->universe() + 1)
+                         .arg(f->address() + 1)
+                         .arg(f->channels()));
+        }
+        trim();
+    }
+    else if (apiCmd == "getFixtureInfo")
+    {
+        if (cmdList.count() < 3)
+            return true;
+
+        const Fixture *f = m_doc->fixture(cmdList[2].toUInt());
+        if (f == nullptr)
+            return true;
+
+        const QLCFixtureDef *def = f->fixtureDef();
+        const QLCFixtureMode *mode = f->fixtureMode();
+        reply.append(QString("%1|%2|%3|%4|%5|%6|%7|%8|%9")
+                     .arg(f->id())
+                     .arg(apiText(f->name()))
+                     .arg(def ? apiText(def->manufacturer()) : QString())
+                     .arg(def ? apiText(def->model()) : QString())
+                     .arg(mode ? apiText(mode->name()) : QString())
+                     .arg(f->typeString())
+                     .arg(f->universe() + 1)
+                     .arg(f->address() + 1)
+                     .arg(f->channels()));
+    }
+    else if (apiCmd == "getFixtureChannels")
+    {
+        if (cmdList.count() < 3)
+            return true;
+
+        const Fixture *f = m_doc->fixture(cmdList[2].toUInt());
+        if (f == nullptr)
+            return true;
+
+        for (quint32 i = 0; i < f->channels(); i++)
+        {
+            const QLCChannel *ch = f->channel(i);
+            QString group, colour;
+            if (ch != nullptr)
+            {
+                group = QLCChannel::groupToString(ch->group());
+                if (ch->colour() != 0)
+                    colour = QString("#%1").arg(uint(ch->colour()), 6, 16, QChar('0')).toUpper();
+            }
+            reply.append(QString("%1|%2|%3|%4|")
+                         .arg(i + 1)
+                         .arg(ch ? apiText(ch->name()) : QString())
+                         .arg(group)
+                         .arg(colour));
+        }
+        trim();
+    }
+    else if (apiCmd == "getFixtureForAddress")
+    {
+        if (cmdList.count() < 4)
+            return true;
+
+        const quint32 universe = cmdList[2].toUInt();
+        const quint32 address = cmdList[3].toUInt();
+        if (universe < 1 || address < 1 || address > 512)
+        {
+            reply.append("-1|0");
+            return true;
+        }
+
+        const quint32 absAddress = ((universe - 1) << 9) + (address - 1);
+        const quint32 fid = m_doc->fixtureForAddress(absAddress);
+        const Fixture *f = (fid == Fixture::invalidId()) ? nullptr : m_doc->fixture(fid);
+        if (f == nullptr)
+            reply.append("-1|0");
+        else
+            reply.append(QString("%1|%2").arg(f->id()).arg(absAddress - f->universeAddress() + 1));
+    }
+    else if (apiCmd == "getUniversesNumber")
+    {
+        reply.append(QString::number(m_doc->inputOutputMap()->universesCount()));
+    }
+    else if (apiCmd == "getUniversesList")
+    {
+        const quint32 count = m_doc->inputOutputMap()->universesCount();
+        for (quint32 i = 0; i < count; i++)
+            reply.append(QString("%1|%2|").arg(i + 1).arg(apiText(m_doc->inputOutputMap()->getUniverseNameByIndex(int(i)))));
+        trim();
+    }
+    else if (apiCmd == "getFixtureGroupsList")
+    {
+        for (const FixtureGroup *grp : m_doc->fixtureGroups())
+        {
+            QStringList members;
+            for (quint32 fid : grp->fixtureList())
+                members << QString::number(fid);
+            reply.append(QString("%1|%2|%3|").arg(grp->id()).arg(apiText(grp->name())).arg(members.join(',')));
+        }
+        trim();
+    }
+    else
+    {
+        return false;
+    }
+
+    return true;
 }

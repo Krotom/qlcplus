@@ -30,7 +30,7 @@ Rectangle
     readonly property bool isAvailable: effectData.available !== false
 
     height: UISettings.listItemHeight * 1.05
-    color: hovered && isAvailable ? "#151530" : "#0E0E20"
+    color: hovered && isAvailable ? UISettings.bgStronger : UISettings.bgStronger
     opacity: isAvailable ? 1.0 : 0.4
 
     property bool hovered: false
@@ -65,8 +65,8 @@ Rectangle
             width:  UISettings.listItemHeight * 1.4
             height: UISettings.listItemHeight * 0.6
             radius: height / 2
-            color:  row.isEnabled ? "#E94560" : "#222244"
-            border.color: row.isEnabled ? "transparent" : "#333366"
+            color: row.isEnabled ? UISettings.highlight : UISettings.bgStrong
+            border.color: row.isEnabled ? "transparent" : UISettings.lineColor
             Behavior on color { ColorAnimation { duration: 150 } }
 
             // Knob
@@ -75,7 +75,7 @@ Rectangle
                 width: parent.height - 4
                 height: width
                 radius: width / 2
-                color: "white"
+                color: UISettings.fgMain
                 anchors.verticalCenter: parent.verticalCenter
                 x: row.isEnabled ? parent.width - width - 2 : 2
                 Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.InOutQuad } }
@@ -88,7 +88,7 @@ Rectangle
             label: effectData.name || ""
             fontSize: UISettings.textSizeDefault
             fontBold: row.isEnabled
-            labelColor: row.isEnabled ? "white" : "#666688"
+            labelColor: row.isEnabled ? UISettings.fgMain : UISettings.fgMedium
             width: UISettings.bigItemHeight * 2
             Behavior on labelColor { ColorAnimation { duration: 150 } }
         }
@@ -100,7 +100,7 @@ Rectangle
         {
             label: effectData.preview || ""
             fontSize: UISettings.textSizeDefault * 0.82
-            labelColor: "#555577"
+            labelColor: UISettings.fgMedium
             textHAlign: Text.AlignRight
         }
 
@@ -111,7 +111,7 @@ Rectangle
             height: UISettings.textSizeDefault * 1.4
             width: naText.implicitWidth + 12
             radius: height / 2
-            color: "#3A2A2A"
+            color: UISettings.bgMedium
 
             RobotoText
             {
@@ -119,7 +119,7 @@ Rectangle
                 anchors.centerIn: parent
                 label: qsTr("No compatible fixtures")
                 fontSize: UISettings.textSizeDefault * 0.75
-                labelColor: "#AA6666"
+                labelColor: UISettings.cutColor
             }
         }
     }
@@ -132,6 +132,6 @@ Rectangle
         anchors.right: parent.right
         anchors.leftMargin: 12
         height: 1
-        color: "#1A1A30"
+        color: UISettings.bgStronger
     }
 }

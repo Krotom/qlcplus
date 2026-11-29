@@ -18,6 +18,7 @@
 */
 
 import QtQuick
+import QtQuick.Effects
 
 import org.qlcplus.classes 1.0
 import "."
@@ -68,15 +69,21 @@ Column
         id: nodeBgRect
         color: nodeIconImg.visible ? "transparent" : UISettings.sectionHeader
         width: nodeContainer.width
-        height: UISettings.listItemHeight
+        height: UISettings.rowHeight
 
         // selection rectangle
         Rectangle
         {
             anchors.fill: parent
-            radius: 3
-            color: UISettings.highlight
+            color: UISettings.selectionFill
             visible: isSelected || tnDropArea.containsDrag
+
+            Rectangle
+            {
+                width: 3
+                height: parent.height
+                color: UISettings.highlight
+            }
         }
 
         Row
@@ -99,12 +106,41 @@ Column
                 height: width
                 source: itemIcon
                 sourceSize: Qt.size(width, height)
+                // flat icons: the folder is chrome (grey), a function type is drawn in one colour of its own, so the
+                // type reads from shape and colour and the art is no longer a mix of raster colours
+                function tintFor(src)
+                {
+                    switch (src)
+                    {
+                        case "qrc:/folder.svg": return UISettings.fgMedium
+                        case "qrc:/scene.svg": return "#5DA9FF"
+                        case "qrc:/chaser.svg": return "#2FD68B"
+                        case "qrc:/sequence.svg": return "#3DD6C8"
+                        case "qrc:/efx.svg": return "#B58CFF"
+                        case "qrc:/collection.svg": return "#FFB020"
+                        case "qrc:/script.svg": return "#9AA6B5"
+                        case "qrc:/rgbmatrix.svg": return "#FF7AC6"
+                        case "qrc:/showmanager.svg": return "#FF8A4C"
+                        case "qrc:/audio.svg": return "#F2D04A"
+                        case "qrc:/video.svg": return "#6FD0FF"
+                    }
+                    return ""
+                }
+                layer.enabled: tintFor(itemIcon) !== ""
+                layer.effect: MultiEffect
+                {
+                    colorization: 1.0
+                    colorizationColor: nodeIconImg.tintFor(itemIcon)
+                    brightness: 0.25
+                    contrast: 0.2
+                }
             }
 
             CustomTextInput
             {
                 id: nodeLabel
                 width: nodeBgRect.width - x - 1
+                leftPadding: 10
                 text: cRef ? cRef.name : textLabel
                 originalText: text
 

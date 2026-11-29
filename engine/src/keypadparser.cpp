@@ -17,10 +17,14 @@
   limitations under the License.
 */
 
+#include <algorithm>
 #include <cmath>
 
 #include "keypadparser.h"
+#include "keypadmath.h"
 #include "qlcmacros.h"
+#include "fixture.h"
+#include "doc.h"
 #include "universe.h"
 
 KeyPadParser::KeyPadParser()
@@ -217,4 +221,57 @@ QList<SceneValue> KeyPadParser::parseCommand(Doc *doc, QString command,
     }
 
     return values;
+}
+
+/*********************************************************************
+ * Extended grammar, the same as the keypad of the modern web interface
+ *********************************************************************/
+
+void KeyPadParser::clearSelection()
+{
+    m_lastTargets.clear();
+}
+
+bool KeyPadParser::evaluate(Doc *doc, const QString &command, quint32 universe,
+                            std::function<uchar(quint32)> current,
+                            QList<QPair<quint32, uchar>> &changes,
+                            QStringList &notes, QString &error)
+{
+    changes.clear();
+    notes.clear();
+    error.clear();
+
+    if (doc == nullptr)
+    {
+        error = QStringLiteral("No project.");
+        return false;
+    }
+
+    // fixture numbers follow the order the fixtures were added in
+    QList<Fixture*> list = doc->fixtures();
+    std::sort(list.begin(), list.end(), [](const Fixture *a, const Fixture *b) { return a->id() < b->id(); });
+    std::vector<keypad::Fixture> fixtures;
+    int n = 1;
+    for (const Fixture *f : list)
+        fixtures.push_back({n++, f->universe(), f->address(), f->channels()});
+
+    // the rules of the grammar are in keypadmath.h, which is tested on its own; channels there are 1 based
+    const keypad::Result res = keypad::evaluate(command.toStdString(), universe + 1, fixtures,
+                                                [&current](unsigned abs) { return current ? int(current(abs - 1)) : 0; },
+                                                m_lastTargets);
+
+    for (const std::string &s : res.notes)
+        notes << QString::fromStdString(s);
+
+    if (res.error.empty() == false)
+    {
+        error = QString::fromStdString(res.error);
+        return false;
+    }
+
+    for (const std::pair<unsigned, int> &c : res.changes)
+        changes.append(qMakePair(quint32(c.first - 1), uchar(c.second)));
+
+    m_lastTargets = res.targets;
+    return true;
 }

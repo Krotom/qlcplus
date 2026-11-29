@@ -51,6 +51,9 @@ class VirtualConsole final : public PreviewContext
     Q_PROPERTY(VCWidget *selectedWidget READ selectedWidget NOTIFY selectedWidgetChanged)
     Q_PROPERTY(int selectedWidgetsCount READ selectedWidgetsCount NOTIFY selectedWidgetsCountChanged)
     Q_PROPERTY(int clipboardItemsCount READ clipboardItemsCount NOTIFY clipboardItemsCountChanged)
+    Q_PROPERTY(bool muteActive READ muteActive NOTIFY muteActiveChanged)
+    Q_PROPERTY(bool zeroOnMute READ zeroOnMute WRITE setZeroOnMute NOTIFY zeroOnMuteChanged)
+    Q_PROPERTY(bool layoutLocked READ layoutLocked WRITE setLayoutLocked NOTIFY layoutLockedChanged)
 
 public:
     VirtualConsole(QQuickView *view, Doc *doc, ContextManager *ctxManager, QObject *parent = 0);
@@ -175,6 +178,40 @@ public:
     /** Remove $widget from the global VC widgets map */
     void removeWidgetFromMap(VCWidget* widget);
 
+    /*********************************************************************
+     * Output mute / solo
+     *********************************************************************/
+    /** True when at least one widget is muted or soloed */
+    bool muteActive() const;
+
+    /** Set the channels held by a widget to 0 when it gets muted (kept in the application settings) */
+    bool zeroOnMute() const;
+    void setZeroOnMute(bool enable);
+
+    /** Mute every widget (true), or clear all mute and solo flags (false) */
+    Q_INVOKABLE void setAllMuted(bool mute);
+
+    /** Clear all mute and solo flags */
+    Q_INVOKABLE void clearMuteAndSolo();
+
+signals:
+    void muteActiveChanged();
+    void zeroOnMuteChanged();
+    void layoutLockedChanged();
+
+private slots:
+    void slotMuteFlagsChanged();
+
+private:
+    /** Work out which widgets are silenced from the mute / solo flags, see VCWidget */
+    void updateSilencing();
+
+    bool m_muteActive = false;
+    bool m_layoutLocked = false;
+    bool m_bulkMuteChange = false;
+
+public:
+
     /** Return a reference to the VC widget with the specified $id.
      *  On invalid $id, NULL is returned */
     VCWidget *widget(quint32 id) const;
@@ -197,6 +234,13 @@ public:
     bool reparentWidget(VCWidget *widget, VCFrame *targetFrame) const;
 
     Q_INVOKABLE void moveWidget(VCWidget *widget, VCFrame *targetFrame, QPoint pos) const;
+
+    /** Move the selected widgets by $dx / $dy pixels (keyboard nudge in edit mode) */
+    Q_INVOKABLE void nudgeSelectedWidgets(int dx, int dy);
+
+    /** When true, widgets cannot be moved or resized in edit mode (they can still be selected and edited) */
+    bool layoutLocked() const;
+    void setLayoutLocked(bool locked);
 
     /** Helper methods to handle alignment, label, background/foreground colors,
      *  background image and font when multiple widgets are selected */

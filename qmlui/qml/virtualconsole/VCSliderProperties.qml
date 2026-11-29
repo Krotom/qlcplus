@@ -71,6 +71,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("DMX Value")
                 }
 
@@ -87,6 +88,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Percentage")
                 }
 
@@ -104,6 +106,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Normal")
                 }
 
@@ -120,6 +123,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Inverted")
                 }
               }
@@ -153,6 +157,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Level")
                 }
 
@@ -169,6 +174,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Adjust")
                 }
 
@@ -186,6 +192,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Submaster")
                 }
 
@@ -202,6 +209,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Grand Master")
                 }
               }
@@ -246,6 +254,7 @@ Rectangle
                 RobotoText
                 {
                     height: gridItemsHeight
+                    labelColor: UISettings.fgLight
                     label: qsTr("Attribute")
                 }
 
@@ -270,6 +279,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Show flash button")
                 }
               } // GridLayout
@@ -292,6 +302,7 @@ Rectangle
                 RobotoText
                 {
                     height: gridItemsHeight
+                    labelColor: UISettings.fgLight
                     label: qsTr("Channels")
                 }
                 RowLayout
@@ -338,6 +349,7 @@ Rectangle
                 RobotoText
                 {
                     height: gridItemsHeight
+                    labelColor: UISettings.fgLight
                     label: qsTr("Click & Go button")
                 }
 
@@ -364,6 +376,7 @@ Rectangle
                 RobotoText
                 {
                     height: gridItemsHeight
+                    labelColor: UISettings.fgLight
                     label: qsTr("Monitor channel levels")
                 }
               }
@@ -386,6 +399,7 @@ Rectangle
                 RobotoText
                 {
                     height: gridItemsHeight
+                    labelColor: UISettings.fgLight
                     label: qsTr("Upper limit")
                 }
                 CustomSpinBox
@@ -401,6 +415,7 @@ Rectangle
                 RobotoText
                 {
                     height: gridItemsHeight
+                    labelColor: UISettings.fgLight
                     label: qsTr("Lower limit")
                 }
                 CustomSpinBox
@@ -438,6 +453,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Catch up with the external controller input value")
                 }
               }
@@ -473,6 +489,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Reduce values")
                 }
 
@@ -490,6 +507,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Limit values")
                 }
 
@@ -507,6 +525,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Intensity channels")
                 }
 
@@ -524,6 +543,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("All channels")
                 }
               }

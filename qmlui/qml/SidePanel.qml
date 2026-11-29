@@ -113,15 +113,29 @@ Rectangle
         id: gradientBorder
         x: sidePanelRoot.panelAlignment == Qt.AlignRight ? 0 : parent.width - width
         height: parent.height
-        color: "#141414"
+        color: UISettings.bgStrong
         width: collapseWidth
-        gradient: Gradient
+
+        // edge line towards the content, and a grip so it reads as a draggable rail
+        Rectangle
         {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "#141414" }
-            GradientStop { position: 0.21; color: UISettings.bgStrong }
-            GradientStop { position: 0.79; color: UISettings.bgStrong }
-            GradientStop { position: 1; color: "#141414" }
+            x: sidePanelRoot.panelAlignment == Qt.AlignRight ? 0 : parent.width - 1
+            width: 1
+            height: parent.height
+            color: UISettings.lineColor
+        }
+
+        Column
+        {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 6
+            spacing: 3
+            Repeater
+            {
+                model: 3
+                Rectangle { width: 3; height: 3; radius: 1.5; color: UISettings.bgLighter }
+            }
         }
 
         MouseArea

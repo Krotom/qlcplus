@@ -26,9 +26,10 @@ Rectangle
 {
     id: funcDelegate
     width: 100
-    height: UISettings.listItemHeight
+    height: UISettings.rowHeight
 
     color: "transparent"
+    property bool isRunning: cRef ? (qlcplus.runningFunctionMap[cRef.id] === true) : false
 
     property QLCFunction cRef
     property string textLabel
@@ -59,12 +60,27 @@ Rectangle
             funcDelegate.destruction(cRef.id, funcDelegate)
     }
 
+    HoverHandler { id: rowHover }
+
     Rectangle
     {
         anchors.fill: parent
-        radius: 3
-        color: UISettings.highlight
+        color: UISettings.hoverFill
+        visible: rowHover.hovered && !isSelected
+    }
+
+    Rectangle
+    {
+        anchors.fill: parent
+        color: UISettings.selectionFill
         visible: isSelected || fdDropArea.containsDrag
+
+        Rectangle
+        {
+            width: 3
+            height: parent.height
+            color: UISettings.highlight
+        }
     }
 
     Row
@@ -139,11 +155,24 @@ Rectangle
         }
     }
 
+    // running: a live dot, so the state does not depend on the row colour
+    Rectangle
+    {
+        visible: funcDelegate.isRunning
+        anchors.right: parent.right
+        anchors.rightMargin: UISettings.rowHeight * 0.9
+        anchors.verticalCenter: parent.verticalCenter
+        width: UISettings.rowHeight * 0.24
+        height: width
+        radius: width / 2
+        color: UISettings.liveColor
+    }
+
     Image
     {
         anchors.right: parent.right
         source: "qrc:/autostart.svg"
-        height: UISettings.listItemHeight
+        height: UISettings.rowHeight
         width: height
         sourceSize: Qt.size(width, height)
         visible: cRef && cRef.id === functionManager.startupFunctionID ? true : false
@@ -154,6 +183,6 @@ Rectangle
         width: parent.width
         height: 1
         y: parent.height - 1
-        color: UISettings.bgLight
+        color: UISettings.lineColor
     }
 }

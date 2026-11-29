@@ -314,8 +314,8 @@ GridLayout
     Rectangle
     {
         height: UISettings.iconSizeDefault
-        color: "#444"
-        border.color: UISettings.bgMedium
+        color: UISettings.bgMedium
+        border.color: UISettings.lineColor
         Layout.fillWidth: true
         Layout.columnSpan: 4
 

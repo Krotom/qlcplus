@@ -396,6 +396,16 @@ void ShowManager::setCurrentTime(int currentTime)
 
     m_currentTime = currentTime;
     emit currentTimeChanged(currentTime);
+
+    // the cursor was moved by the user (playback only updates m_currentTime directly): while the
+    // Show is playing, playback continues from the new position instead of ignoring the click
+    if (m_currentShow != nullptr && m_currentShow->isRunning() && m_currentShow->isPaused() == false)
+    {
+        m_currentShow->stop(FunctionParent::master());
+        m_currentShow->stopAndWait();
+        m_currentShow->start(m_doc->masterTimer(), FunctionParent::master(), quint32(qMax(0, m_currentTime)));
+        setPlaybackState(true, false);
+    }
 }
 
 /*********************************************************************

@@ -305,11 +305,7 @@ Rectangle
                                     id: chEditToolbar
                                     width: channelSection.width
                                     height: UISettings.iconSizeDefault
-                                    gradient: Gradient
-                                    {
-                                        GradientStop { position: 0; color: UISettings.toolbarStartSub }
-                                        GradientStop { position: 1; color: UISettings.toolbarEnd }
-                                    }
+                                    color: UISettings.toolbarStartSub
 
                                     RowLayout
                                     {
@@ -319,7 +315,7 @@ Rectangle
                                         {
                                             id: newChButton
                                             faSource: FontAwesome.fa_plus
-                                            faColor: "limegreen"
+                                            faColor: UISettings.liveColor
                                             tooltip: qsTr("Add a new channel")
                                             onClicked:
                                             {
@@ -334,7 +330,7 @@ Rectangle
                                         {
                                             id: delChButton
                                             faSource: FontAwesome.fa_minus
-                                            faColor: "crimson"
+                                            faColor: UISettings.cutColor
                                             tooltip: qsTr("Remove the selected channel(s)")
                                             enabled: chanSelector.itemsCount
                                             onClicked:
@@ -545,11 +541,7 @@ Rectangle
                                 id: modeEditToolbar
                                 width: modeSection.width
                                 height: UISettings.iconSizeDefault
-                                gradient: Gradient
-                                {
-                                    GradientStop { position: 0; color: UISettings.toolbarStartSub }
-                                    GradientStop { position: 1; color: UISettings.toolbarEnd }
-                                }
+                                color: UISettings.toolbarStartSub
 
                                 RowLayout
                                 {
@@ -559,7 +551,7 @@ Rectangle
                                     {
                                         id: newModeButton
                                         faSource: FontAwesome.fa_plus
-                                        faColor: "limegreen"
+                                        faColor: UISettings.liveColor
                                         tooltip: qsTr("Add a new mode")
                                         onClicked:
                                         {
@@ -574,7 +566,7 @@ Rectangle
                                     {
                                         id: delModeButton
                                         faSource: FontAwesome.fa_minus
-                                        faColor: "crimson"
+                                        faColor: UISettings.cutColor
                                         tooltip: qsTr("Remove the selected mode(s)")
                                         onClicked:
                                         {

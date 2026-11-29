@@ -88,8 +88,8 @@ Rectangle
     /** Signal emitted when an external drag has been dropped */
     signal dragDropped(int xPos, int yPos, var dragEvent)
 
-    property color oddColor: "#2D84B0"
-    property color evenColor: "#2C58B0"
+    property color oddColor: "#1D4F7C"
+    property color evenColor: "#27406F"
 
     function calculateCellSize()
     {
@@ -155,7 +155,7 @@ Rectangle
             }
             else
             {
-                item.color = "#7F7F7F"
+                item.color = UISettings.bgMedium
                 item.icon = ""
                 item.itemID = -1
             }
@@ -267,7 +267,7 @@ Rectangle
             delegate:
                 Rectangle
                 {
-                    color: "#7F7F7F"
+                    color: UISettings.bgMedium
                     implicitHeight: cellSize
                     implicitWidth: cellSize
                     z: (gridSize.width * gridSize.height) - index
@@ -300,7 +300,7 @@ Rectangle
                         anchors.right: parent.right
                         height: labelsFontSize
                         label: index + 1
-                        labelColor: "black"
+                        labelColor: UISettings.fgMedium
                         fontSize: labelsFontSize
                     }
 

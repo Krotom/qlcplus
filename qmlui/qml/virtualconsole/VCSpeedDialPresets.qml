@@ -115,6 +115,7 @@ Rectangle
                         RobotoText
                         {
                             height: UISettings.listItemHeight
+                            labelColor: UISettings.fgLight
                             label: qsTr("Preset name")
                         }
                         CustomTextEdit
@@ -135,6 +136,7 @@ Rectangle
                         RobotoText
                         {
                             height: UISettings.listItemHeight
+                            labelColor: UISettings.fgLight
                             label: qsTr("Preset time")
                         }
                         Rectangle
@@ -245,6 +247,7 @@ Rectangle
                                 {
                                     width: presetsList.nameColWidth
                                     height: parent.height
+                                    labelColor: UISettings.fgLight
                                     label: qsTr("Name")
                                     color: UISettings.sectionHeader
                                 }
@@ -254,6 +257,7 @@ Rectangle
                                 {
                                     width: presetsList.valueColWidth - 1
                                     height: parent.height
+                                    labelColor: UISettings.fgLight
                                     label: qsTr("Time")
                                     color: UISettings.sectionHeader
                                 }

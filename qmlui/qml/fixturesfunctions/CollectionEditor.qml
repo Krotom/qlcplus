@@ -119,7 +119,7 @@ Rectangle
                     width: height
                     height: UISettings.iconSizeMedium
                     faSource: FontAwesome.fa_plus
-                    faColor: "limegreen"
+                    faColor: UISettings.liveColor
                     checkable: true
                     tooltip: qsTr("Add a function")
                     onCheckedChanged:
@@ -146,7 +146,7 @@ Rectangle
                     width: height
                     height: UISettings.iconSizeMedium
                     faSource: FontAwesome.fa_minus
-                    faColor: "crimson"
+                    faColor: UISettings.cutColor
                     tooltip: qsTr("Remove the selected function")
                     onClicked: ceContainer.deleteSelectedItems()
                 }

@@ -237,7 +237,7 @@ CustomPopupDialog
             {
                 visible: overlapping
                 label: qsTr("Overlapping range detected. Adjust the parameters or make space")
-                labelColor: "red"
+                labelColor: UISettings.cutColor
             }
 
             GroupBox

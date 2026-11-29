@@ -251,6 +251,7 @@ Rectangle
                         RobotoText
                         {
                             height: UISettings.listItemHeight
+                            labelColor: UISettings.fgLight
                             label: qsTr("Preset name")
                         }
                         CustomTextEdit

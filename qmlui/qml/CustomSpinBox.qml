@@ -68,9 +68,10 @@ SpinBox
 
     background: Rectangle {
         implicitWidth: parent.width
-        color: UISettings.bgControl
-        border.color: "#222"
-        radius: 3
+        color: UISettings.bgStrong
+        border.width: control.activeFocus ? 2 : 1
+        border.color: control.activeFocus ? UISettings.highlight : UISettings.lineColor
+        radius: UISettings.controlRadius
     }
 
     contentItem: TextInput {
@@ -98,7 +99,7 @@ SpinBox
         implicitHeight: parent.height / 2
         implicitWidth: controlWidth
         color: up.pressed ? UISettings.bgLight : UISettings.bgControl
-        border.color: UISettings.bgStrong
+        border.color: UISettings.lineColor
 
         Image
         {
@@ -117,7 +118,7 @@ SpinBox
         implicitWidth: controlWidth
         implicitHeight: parent.height / 2
         color: down.pressed ? UISettings.bgLight : UISettings.bgControl
-        border.color: UISettings.bgStrong
+        border.color: UISettings.lineColor
 
         Image
         {

@@ -127,14 +127,14 @@ Rectangle
         visible: false
 
         radius: height / 2
-        color: "#7FFF0000"
+        color: Qt.rgba(UISettings.cutColor.r, UISettings.cutColor.g, UISettings.cutColor.b, 0.6)
 
         Text
         {
             id: faIcon
             anchors.horizontalCenter: parent.horizontalCenter
             y: 15
-            color: "#aaa"
+            color: UISettings.fgMain
             font.family: UISettings.fontAwesomeFontName
             font.pixelSize: UISettings.textSizeDefault * 2.5
             text: FontAwesome.fa_trash_can
@@ -153,7 +153,7 @@ Rectangle
                     PropertyChanges
                     {
                         target: removePatchBox
-                        color: "#7FFF8000"
+                        color: Qt.rgba(UISettings.soloColor.r, UISettings.soloColor.g, UISettings.soloColor.b, 0.7)
                     }
                 }
             ]

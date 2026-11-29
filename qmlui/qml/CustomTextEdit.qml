@@ -39,7 +39,7 @@ TextField
     font.pixelSize: UISettings.textSizeDefault
     selectByMouse: true
 
-    property int radius: 3
+    property int radius: UISettings.controlRadius
     property alias bgColor: controlBg.color
 
     function selectAndFocus()
@@ -68,8 +68,9 @@ TextField
         {
             id: controlBg
             radius: controlRoot.radius
-            border.color: controlRoot.activeFocus ? UISettings.highlight : UISettings.bgStrong
-            color: UISettings.bgControl
+            border.width: controlRoot.activeFocus ? 2 : 1
+            border.color: controlRoot.activeFocus ? UISettings.highlight : UISettings.lineColor
+            color: UISettings.bgStrong
         }
 
     Rectangle

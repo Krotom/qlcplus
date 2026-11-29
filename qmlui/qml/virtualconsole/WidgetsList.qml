@@ -47,23 +47,25 @@ Rectangle
         ListElement { name: qsTr("Clock"); type: "Clock"; icon: "clock" }
     }
 
-    ListView
+    GridView
     {
         id: widgetListView
         anchors.fill: parent
         boundsBehavior: Flickable.StopAtBounds
+        cellWidth: Math.floor(width / 2)
+        cellHeight: UISettings.listItemHeight * 1.7
         model: wModel
         delegate:
             Item
             {
                 id: root
                 height: UISettings.listItemHeight * 1.7
-                width: widgetsContainer.width
+                width: widgetListView.cellWidth
 
                 MouseArea
                 {
                     id: delegateRoot
-                    width: widgetsContainer.width
+                    width: widgetListView.cellWidth
                     height: parent.height
 
                     drag.target: widgetItem
@@ -115,19 +117,10 @@ Rectangle
                         Drag.hotSpot.y: height / 2
                         Drag.keys: [ "vcwidget" ]
 
-                        // line divider
-                        Rectangle
-                        {
-                            width: parent.width - 6
-                            height: 1
-                            y: parent.height - 1
-                            color: UISettings.bgLight
-                            visible: widgetItem.reduced ? false : true
-                        }
                     } // WidgetDragItem
                 } // MouseArea
             } // Item
         ScrollBar.vertical: CustomScrollBar { }
-    } // ListView
+    } // GridView
 }
 

@@ -98,6 +98,18 @@ public:
     /** @reimp */
     void setDisabled(bool disable) override;
 
+protected:
+    void silenceChanged(bool silenced) override;
+
+private:
+    /** Pending "zero on mute": write 0 to the controlled channels at the next cycle */
+    bool m_zeroPending = false;
+    void writeZero(QList<Universe *> universes);
+
+public:
+
+public:
+
     /** @reimp */
     void setVisible(bool isVisible) override;
 

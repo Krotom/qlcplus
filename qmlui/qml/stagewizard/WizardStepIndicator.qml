@@ -45,7 +45,7 @@ Item
         anchors.leftMargin: dotRepeater.count > 0 ? (dots.width / (dotRepeater.count * 2)) : 0
         anchors.rightMargin: anchors.leftMargin
         height: 2
-        color: "#333355"
+        color: UISettings.bgMedium
 
         // Filled progress portion
         Rectangle
@@ -54,7 +54,7 @@ Item
                    ? (parent.width * root.currentStep / (root.totalSteps - 1))
                    : 0
             height: parent.height
-            color: "#0978FF"
+            color: UISettings.highlight
             Behavior on width { NumberAnimation { duration: 280; easing.type: Easing.InOutQuad } }
         }
     }
@@ -93,8 +93,8 @@ Item
                     height: width
                     radius: width / 2
                     opacity: isSkipped ? 0.4 : 1.0
-                    color: isCurrent ? "#0978FF"
-                                     : (isDone ? '#5c9f83' : "#333355")
+                    color: isCurrent ? UISettings.highlight
+                                     : (isDone ? UISettings.liveColor : UISettings.bgLight)
 
                     Behavior on width { NumberAnimation { duration: 300 } }
                     Behavior on color { ColorAnimation  { duration: 300 } }
@@ -106,7 +106,7 @@ Item
                         visible: isSkipped
                         height: UISettings.textSizeDefault * 0.8
                         label: "–"
-                        labelColor: "#777799"
+                        labelColor: UISettings.fgMedium
                         fontSize: height
                     }
 
@@ -117,7 +117,7 @@ Item
                         visible: isDone
                         height: UISettings.textSizeDefault * 0.8
                         label: "✓"
-                        labelColor: "white"
+                        labelColor: UISettings.fgMain
                         fontSize: height
                     }
 
@@ -128,7 +128,7 @@ Item
                         visible: !isDone && !isCurrent && !isSkipped
                         height: UISettings.textSizeDefault * 0.8
                         label: (index + 1).toString()
-                        labelColor: "#777799"
+                        labelColor: UISettings.fgMedium
                         fontSize: height
                     }
                 }
@@ -142,8 +142,8 @@ Item
                     width: parent.width - 4
                     label: root.stepTitles[index] || ""
                     opacity: isSkipped ? 0.5 : 1.0
-                    labelColor: isCurrent ? "#0978FF"
-                                         : (isDone ? "#9999BB" : "#555577")
+                    labelColor: isCurrent ? UISettings.highlight
+                                         : (isDone ? UISettings.fgLight : UISettings.fgMedium)
                     fontSize: UISettings.textSizeDefault * 0.8
                     textHAlign: Text.AlignHCenter
                     wrapText: true

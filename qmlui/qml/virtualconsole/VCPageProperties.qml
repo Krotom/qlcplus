@@ -53,6 +53,7 @@ Rectangle
         RobotoText
         {
             height: gridItemsHeight
+            labelColor: UISettings.fgLight
             label: qsTr("Width")
         }
         CustomSpinBox
@@ -73,6 +74,7 @@ Rectangle
         RobotoText
         {
             height: gridItemsHeight
+            labelColor: UISettings.fgLight
             label: qsTr("Height")
         }
         CustomSpinBox
@@ -93,6 +95,7 @@ Rectangle
         RobotoText
         {
             height: gridItemsHeight
+            labelColor: UISettings.fgLight
             label: qsTr("Security")
         }
 

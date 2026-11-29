@@ -38,11 +38,15 @@
 #include <QScreen>
 #include <QtMath>
 #include <QFileInfo>
+#include <QTimer>
+#include <QLocale>
 #include <QFileOpenEvent>
 #include <QDir>
 #include <unistd.h>
 
 #include "app.h"
+#include "backupmanager.h"
+#include "projectdiff.h"
 #include "uimanager.h"
 #include "simpledesk.h"
 #include "showmanager.h"
@@ -194,6 +198,9 @@ void App::startup()
         qWarning() << "FontAwesome cannot be loaded!";
 
     rootContext()->setContextProperty("qlcplus", this);
+
+    m_backupManager = new BackupManager(this);
+    rootContext()->setContextProperty("backupManager", m_backupManager);
 
     initDoc();
 
@@ -674,6 +681,33 @@ bool App::docModified() const
     return m_doc->isModified();
 }
 
+QByteArray App::workspaceXml()
+{
+    // before the Virtual Console and the contexts exist there is nothing to describe
+    if (m_virtualConsole == nullptr || m_contextManager == nullptr)
+        return QByteArray();
+
+    QByteArray xml;
+    QBuffer buffer(&xml);
+    buffer.open(QIODevice::WriteOnly);
+    QXmlStreamWriter doc(&buffer);
+    doc.setAutoFormatting(true);
+    doc.setAutoFormattingIndent(1);
+    writeWorkspaceXml(doc);
+    buffer.close();
+    return xml;
+}
+
+QStringList App::unsavedChanges()
+{
+    QStringList lines = ProjectDiff::describe(m_savedXml, workspaceXml());
+
+    if (lines.isEmpty() && m_doc->isModified())
+        lines << tr("Changes that cannot be listed (the project is marked as changed)");
+
+    return ProjectDiff::limited(lines, 40);
+}
+
 void App::slotDocAutosave()
 {
     saveXML(autoSaveFileName(), true);
@@ -685,6 +719,9 @@ void App::initDoc()
     m_doc = new Doc(this);
 
     connect(m_doc, SIGNAL(modified(bool)), this, SIGNAL(docModifiedChanged()));
+    // whenever the project becomes "not modified" (loaded, new, saved) that state is the baseline for unsavedChanges().
+    // (a pointer to member of an engine signal cannot be used here: across the DLL it does not match)
+    connect(this, &App::docModifiedChanged, this, [this]() { if (!m_doc->isModified()) m_savedXml = workspaceXml(); });
     connect(m_doc, SIGNAL(needAutosave()), this, SLOT(slotDocAutosave()));
     connect(m_doc->masterTimer(), SIGNAL(functionListChanged()),
             this, SIGNAL(runningFunctionsCountChanged()));
@@ -779,6 +816,61 @@ void App::stopAllFunctions()
 
     // then, brutally kill the rest (could be started from VC, etc)
     m_doc->masterTimer()->stopAllFunctions();
+}
+
+QVariantMap App::runningFunctionMap() const
+{
+    QVariantMap map;
+    for (Function *f : m_doc->functions())
+    {
+        if (f->isRunning())
+            map.insert(QString::number(f->id()), true);
+    }
+    return map;
+}
+
+QVariantList App::functionsBrief() const
+{
+    QVariantList list;
+    for (Function *f : m_doc->functions())
+    {
+        QVariantMap item;
+        item.insert("id", f->id());
+        item.insert("name", f->name());
+        item.insert("type", Function::typeToString(f->type()));
+        item.insert("path", f->path(true));
+        item.insert("running", f->isRunning());
+        list.append(item);
+    }
+    return list;
+}
+
+void App::toggleFunction(quint32 id)
+{
+    Function *f = m_doc->function(id);
+    if (f == nullptr)
+        return;
+
+    if (f->isRunning())
+        f->stop(FunctionParent::master());
+    else
+        f->start(m_doc->masterTimer(), FunctionParent::master());
+}
+
+QVariantList App::fixturesBrief() const
+{
+    QVariantList list;
+    for (Fixture *fx : m_doc->fixtures())
+    {
+        QVariantMap item;
+        item.insert("id", fx->id());
+        item.insert("name", fx->name());
+        item.insert("universe", fx->universe() + 1);
+        item.insert("address", fx->address() + 1);
+        item.insert("channels", fx->channels());
+        list.append(item);
+    }
+    return list;
 }
 
 void App::enableKioskMode()
@@ -1004,7 +1096,13 @@ bool App::loadWorkspace(const QString &fileName)
     {
         setTitle(QString("%1 - %2").arg(APPNAME).arg(localFilename));
         setFileName(localFilename);
-        updateRecentFilesList(localFilename);
+        if (m_restoring == false)
+        {
+            updateRecentFilesList(localFilename);
+            // keep the file as it was when it was opened, and look for work that was not saved
+            m_backupManager->backupOpened(localFilename);
+            checkAutosaveRecovery(localFilename);
+        }
         setDocLoaded(true);
         m_doc->resetModified();
         m_videoProvider = new VideoProvider(this, m_doc);
@@ -1104,6 +1202,64 @@ void App::slotSaveAutostart(QString fileName)
     QFile::FileError error = saveXML(fileName);
     if (error != QFile::NoError)
         qWarning() << Q_FUNC_INFO << "Unable to save autostart project" << fileName << error;
+}
+
+bool App::loadAsProject(const QString &source, const QString &projectFile)
+{
+    m_restoring = true;
+    const bool ok = loadWorkspace(source);
+    m_restoring = false;
+
+    if (!ok)
+        return false;
+
+    // the content comes from $source, the project is still $projectFile: it is only written on the next save
+    setFileName(projectFile);
+    m_doc->setWorkspacePath(QFileInfo(projectFile).absolutePath());
+    setTitle(QString("%1 - %2").arg(APPNAME).arg(projectFile));
+    updateRecentFilesList(projectFile);
+    m_doc->setModified();
+    return true;
+}
+
+bool App::restoreBackup(const QString &backupFile)
+{
+    const QString project = m_fileName;
+    if (project.isEmpty() || !QFile::exists(backupFile))
+        return false;
+
+    qDebug() << "[App] restoring backup" << backupFile << "as" << project;
+    return loadAsProject(backupFile, project);
+}
+
+bool App::recoverAutosave(const QString &autosaveFile)
+{
+    const QString project = m_fileName;
+    if (project.isEmpty() || !QFile::exists(autosaveFile))
+        return false;
+
+    qDebug() << "[App] recovering automatic save" << autosaveFile << "as" << project;
+    return loadAsProject(autosaveFile, project);
+}
+
+void App::checkAutosaveRecovery(const QString &projectFile)
+{
+    QString autosave = projectFile;
+    autosave.remove(".qxw");
+    autosave.append(".autosave.qxw");
+
+    const QFileInfo asInfo(autosave);
+    const QFileInfo projInfo(projectFile);
+    if (!asInfo.exists() || !projInfo.exists() || asInfo.lastModified() <= projInfo.lastModified())
+        return;
+
+    const QString when = QLocale().toString(asInfo.lastModified(), QLocale::ShortFormat);
+
+    // give the UI time to be up when a project is opened from the command line
+    QTimer::singleShot(600, this, [this, projectFile, autosave, when]()
+    {
+        emit autosaveRecoveryAvailable(projectFile, autosave, when);
+    });
 }
 
 bool App::saveWorkspace(const QString &fileName)
@@ -1257,24 +1413,8 @@ bool App::loadXML(QXmlStreamReader &doc, bool goToConsole, bool fromMemory)
     return true;
 }
 
-QFile::FileError App::saveXML(const QString& fileName, bool autosave)
+void App::writeWorkspaceXml(QXmlStreamWriter &doc)
 {
-#if defined(Q_OS_ANDROID)
-    const QString outputFileName(fileName);
-#else
-    QString tempFileName(fileName);
-    tempFileName += ".temp";
-    const QString outputFileName(tempFileName);
-#endif
-
-    QFile file(outputFileName);
-    if (file.open(QIODevice::WriteOnly | QIODevice::Truncate) == false)
-        return file.error();
-
-    QXmlStreamWriter doc(&file);
-    doc.setAutoFormatting(true);
-    doc.setAutoFormattingIndent(1);
-
     doc.writeStartDocument();
     doc.writeDTD(QString("<!DOCTYPE %1>").arg(KXMLQLCWorkspace));
 
@@ -1304,6 +1444,32 @@ QFile::FileError App::saveXML(const QString& fileName, bool autosave)
 
     /* End the document and close all the open elements */
     doc.writeEndDocument();
+}
+
+QFile::FileError App::saveXML(const QString& fileName, bool autosave)
+{
+#if defined(Q_OS_ANDROID)
+    const QString outputFileName(fileName);
+#else
+    QString tempFileName(fileName);
+    tempFileName += ".temp";
+    const QString outputFileName(tempFileName);
+#endif
+
+    QFile file(outputFileName);
+    if (file.open(QIODevice::WriteOnly | QIODevice::Truncate) == false)
+    {
+        if (!autosave)
+            emit saveFailed(fileName, tr("The file %1 cannot be written (%2). The project was not saved.")
+                                      .arg(QDir::toNativeSeparators(outputFileName), file.errorString()));
+        return file.error();
+    }
+
+    QXmlStreamWriter doc(&file);
+    doc.setAutoFormatting(true);
+    doc.setAutoFormattingIndent(1);
+
+    writeWorkspaceXml(doc);
 
     if (doc.hasError())
     {
@@ -1312,25 +1478,44 @@ QFile::FileError App::saveXML(const QString& fileName, bool autosave)
 #if !defined(Q_OS_ANDROID)
         file.remove();
 #endif
+        if (!autosave)
+            emit saveFailed(fileName, tr("The project could not be written. Your previous file was not touched."));
         return QFile::WriteError;
     }
 
+    file.flush();
     file.close();
     if (file.error() != QFile::NoError)
+    {
+        if (!autosave)
+            emit saveFailed(fileName, tr("The project could not be written (%1). Your previous file was not touched.").arg(file.errorString()));
         return file.error();
+    }
 
 #if !defined(Q_OS_ANDROID)
-    // Save to actual requested file name
-    QFile currFile(fileName);
-    if (currFile.exists() && !currFile.remove())
+    // Check what was written before it goes anywhere near the real file
+    QString problem;
+    if (!BackupManager::verifyWorkspaceFile(tempFileName, &problem))
     {
-        qWarning() << "Could not erase" << fileName;
-        return currFile.error();
+        qWarning() << "The written project is not valid:" << problem;
+        QFile::remove(tempFileName);
+        if (!autosave)
+            emit saveFailed(fileName, tr("The project that was written is not valid (%1). Your previous file was not touched.").arg(problem));
+        return QFile::WriteError;
     }
-    if (!file.rename(fileName))
+
+    // keep the version that is about to be replaced
+    if (!autosave)
+        m_backupManager->backupBeforeSave(fileName);
+
+    // Save to actual requested file name: one swap, the old file is never missing
+    if (!BackupManager::replaceFile(tempFileName, fileName, &problem))
     {
-        qWarning() << "Could not rename" << tempFileName << "to" << fileName;
-        return file.error();
+        qWarning() << "Could not replace" << fileName << "with" << tempFileName << problem;
+        if (!autosave)
+            emit saveFailed(fileName, tr("The project could not replace %1 (%2). The new version is kept as %3.")
+                                      .arg(QDir::toNativeSeparators(fileName), problem, QDir::toNativeSeparators(tempFileName)));
+        return QFile::RenameError;
     }
 #endif
 

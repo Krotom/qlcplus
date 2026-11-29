@@ -26,6 +26,11 @@ TechniqueFilter
 {
     property alias outputDepthLayer: ofdLayerFilter.layers
     property alias frontDepth: ofdRenderTarget.target
+    property Entity fixtureItem
+
+    // A head that is dark draws nothing: leave all of its passes (framebuffer binds, clears and
+    // full-screen draws included) out of the frame graph until it is lit
+    enabled: fixtureItem ? (fixtureItem.enabled && fixtureItem.lightIntensity > 0) : false
 
     RenderStateSet
     {

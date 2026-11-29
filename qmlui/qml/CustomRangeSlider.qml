@@ -45,7 +45,7 @@ RangeSlider
             y: control.topPadding + (control.horizontal ? (control.availableHeight - height) / 2 : control.first.visualPosition * (control.availableHeight - height))
             implicitWidth: UISettings.listItemHeight * 0.8
             implicitHeight: UISettings.listItemHeight * 0.8
-            radius: implicitWidth / 5
+            radius: UISettings.controlRadius
             color: UISettings.fgMain
         }
 
@@ -56,7 +56,7 @@ RangeSlider
             y: control.topPadding + (control.horizontal ? (control.availableHeight - height) / 2 : control.second.visualPosition * (control.availableHeight - height))
             implicitWidth: UISettings.listItemHeight * 0.8
             implicitHeight: UISettings.listItemHeight * 0.8
-            radius: implicitWidth / 5
+            radius: UISettings.controlRadius
             color: UISettings.fgMain
         }
 
@@ -70,7 +70,7 @@ RangeSlider
             width: control.horizontal ? control.availableWidth : implicitWidth
             height: control.horizontal ? implicitHeight : control.availableHeight
             radius: 3
-            color: control.palette.midlight
+            color: UISettings.bgControl
             scale: control.horizontal && control.mirrored ? -1 : 1
 
             Rectangle

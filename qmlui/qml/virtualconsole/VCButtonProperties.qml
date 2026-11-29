@@ -119,6 +119,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Toggle Function on/off")
                 }
 
@@ -136,6 +137,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Flash Function (only for Scenes)")
                 }
 
@@ -153,6 +155,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Toggle Blackout")
                 }
 
@@ -170,6 +173,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Stop all Functions")
                 }
 
@@ -245,6 +249,7 @@ Rectangle
                   {
                       id: foLabel
                       height: UISettings.listItemHeight
+                      labelColor: UISettings.fgLight
                       label: qsTr("Fade out")
                   }
 
@@ -290,6 +295,7 @@ Rectangle
                   {
                       id: flashOverrideLabel
                       height: UISettings.listItemHeight
+                      labelColor: UISettings.fgLight
                       label: qsTr("Override priority")
                   }
 
@@ -306,6 +312,7 @@ Rectangle
                   {
                       id: flashForceLTPLabel
                       height: UISettings.listItemHeight
+                      labelColor: UISettings.fgLight
                       label: qsTr("Force LTP")
                   }
 

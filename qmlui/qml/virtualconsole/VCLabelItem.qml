@@ -23,6 +23,7 @@ import org.qlcplus.classes 1.0
 
 VCWidgetItem
 {
+    muteSupported: false
     id: labelRoot
     property VCLabel labelObj: null
     clip: true

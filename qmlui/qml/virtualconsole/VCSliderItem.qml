@@ -37,41 +37,45 @@ VCWidgetItem
     Gradient
     {
         id: submasterHandleGradient
-        GradientStop { position: 0; color: "#4c4c4c" }
-        GradientStop { position: 0.45; color: "#2c2c2c" }
-        GradientStop { position: 0.50; color: "#000" }
-        GradientStop { position: 0.55; color: "#111111" }
-        GradientStop { position: 1.0; color: "#131313" }
+        GradientStop { position: 0; color: "#3A4450" }
+        GradientStop { position: 0.46; color: "#3A4450" }
+        GradientStop { position: 0.47; color: "#2FD68B" }
+        GradientStop { position: 0.53; color: "#2FD68B" }
+        GradientStop { position: 0.54; color: "#3A4450" }
+        GradientStop { position: 1.0; color: "#3A4450" }
     }
 
     Gradient
     {
         id: submasterHandleGradientHover
-        GradientStop { position: 0; color: "#6c6c6c" }
-        GradientStop { position: 0.45; color: "#4c4c4c" }
-        GradientStop { position: 0.50; color: "#ffff00" }
-        GradientStop { position: 0.55; color: "#313131" }
-        GradientStop { position: 1.0; color: "#333333" }
+        GradientStop { position: 0; color: "#4A5666" }
+        GradientStop { position: 0.46; color: "#4A5666" }
+        GradientStop { position: 0.47; color: "#6BEBB3" }
+        GradientStop { position: 0.53; color: "#6BEBB3" }
+        GradientStop { position: 0.54; color: "#4A5666" }
+        GradientStop { position: 1.0; color: "#4A5666" }
     }
 
     Gradient
     {
         id: grandMasterHandleGradient
-        GradientStop { position: 0; color: "#A81919" }
-        GradientStop { position: 0.45; color: "#DB2020" }
-        GradientStop { position: 0.50; color: "#000" }
-        GradientStop { position: 0.55; color: "#DB2020" }
-        GradientStop { position: 1.0; color: "#A81919" }
+        GradientStop { position: 0; color: "#C23A48" }
+        GradientStop { position: 0.46; color: "#C23A48" }
+        GradientStop { position: 0.47; color: "#07090B" }
+        GradientStop { position: 0.53; color: "#07090B" }
+        GradientStop { position: 0.54; color: "#C23A48" }
+        GradientStop { position: 1.0; color: "#C23A48" }
     }
 
     Gradient
     {
         id: grandMasterHandleGradientHover
-        GradientStop { position: 0; color: "#DB2020" }
-        GradientStop { position: 0.45; color: "#F51C1C" }
-        GradientStop { position: 0.50; color: "#FFF" }
-        GradientStop { position: 0.55; color: "#F51C1C" }
-        GradientStop { position: 1.0; color: "#DB2020" }
+        GradientStop { position: 0; color: "#E0505E" }
+        GradientStop { position: 0.46; color: "#E0505E" }
+        GradientStop { position: 0.47; color: "#FFFFFF" }
+        GradientStop { position: 0.53; color: "#FFFFFF" }
+        GradientStop { position: 0.54; color: "#E0505E" }
+        GradientStop { position: 1.0; color: "#E0505E" }
     }
 
     Rectangle
@@ -82,15 +86,15 @@ VCWidgetItem
         height: slFader.height
         width: UISettings.listItemHeight * 0.2
         rotation: sliderObj ? (sliderObj.invertedAppearance ? 0 : 180) : 180
-        color: UISettings.bgLight
+        color: UISettings.bgControl
         border.width: 1
-        border.color: UISettings.bgStrong
+        border.color: UISettings.lineColor
 
         Rectangle
         {
             x: 1
             y: 1
-            color: "#00FF00"
+            color: UISettings.liveColor
             height: sliderObj ? parent.height * (sliderObj.monitorValue / 255) : 0
             width: parent.width - 2
         }
@@ -130,7 +134,7 @@ VCWidgetItem
                             (sliderMode === VCSlider.GrandMaster ? grandMasterHandleGradient : defaultGradient)
             handleGradientHover: sliderMode === VCSlider.Submaster ? submasterHandleGradientHover :
                                  (sliderMode === VCSlider.GrandMaster ? grandMasterHandleGradientHover : defaultGradientHover)
-            trackColor: sliderMode === VCSlider.Submaster ? "#77DD73" : defaultTrackColor
+            trackColor: sliderMode === VCSlider.Submaster ? UISettings.liveColor : defaultTrackColor
 
             onMoved: if (sliderObj) sliderObj.value = valueAt(position)
         }
@@ -188,7 +192,7 @@ VCWidgetItem
             Layout.alignment: Qt.AlignHCenter
             faSource: FontAwesome.fa_xmark
             faColor: UISettings.bgControl
-            bgColor: sliderObj && sliderObj.isOverriding ? "red" : UISettings.bgLight
+            bgColor: sliderObj && sliderObj.isOverriding ? UISettings.cutColor : UISettings.bgControl
             enabled: sliderObj ? !sliderObj.isDisabled : true
             onClicked: if (sliderObj) sliderObj.isOverriding = false
         }

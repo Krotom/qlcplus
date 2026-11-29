@@ -165,7 +165,7 @@ Rectangle
         contentHeight: tableContent.height
         boundsBehavior: Flickable.StopAtBounds
 
-        property color textColor: "black"
+        property color textColor: UISettings.fgMain
         property var summaryModel: fixtureManager.universeInfo(fixtureManager.itemID)
 
         // totals are computed from the model rather than accumulated by the
@@ -239,13 +239,13 @@ Rectangle
                                 anchors.right: parent.right
                                 width: 1
                                 height: parent.height
-                                color: "black"
+                                color: UISettings.lineColor
                             }
                         }
                 }
             }
 
-            Rectangle { width: parent.width; height: 1; color: "black" }
+            Rectangle { width: parent.width; height: 1; color: UISettings.lineColor }
 
             Repeater
             {
@@ -347,13 +347,13 @@ Rectangle
                                             anchors.right: parent.right
                                             width: 1
                                             height: parent.height
-                                            color: "black"
+                                            color: UISettings.lineColor
                                         }
                                     }
                             }
                         }
 
-                        Rectangle { width: parent.width; height: 1; color: "black" }
+                        Rectangle { width: parent.width; height: 1; color: UISettings.lineColor }
                     } // delegate
             } // Repeater
 

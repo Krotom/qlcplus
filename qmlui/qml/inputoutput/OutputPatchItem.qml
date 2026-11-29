@@ -40,10 +40,10 @@ Rectangle
         width: parent.width
         height: parent.height
         z: 1
-        radius: 3
-        color: UISettings.bgLighter
-        border.width: 2
-        border.color: UISettings.borderColorDark
+        radius: UISettings.controlRadius
+        color: UISettings.bgControl
+        border.width: 1
+        border.color: UISettings.bgLighter
 
         RowLayout
         {
@@ -60,8 +60,8 @@ Rectangle
                 {
                     faSource: checked ? FontAwesome.fa_pause : FontAwesome.fa_play
                     faColor: UISettings.fgMain
-                    bgColor: "green"
-                    checkedColor: "red"
+                    bgColor: UISettings.bgLight
+                    checkedColor: UISettings.cutColor
                     checkable: true
                     checked: patch ? patch.paused : false
                     tooltip: qsTr("Play/Pause this output patch")
@@ -71,8 +71,8 @@ Rectangle
                 {
                     faSource: checked ? FontAwesome.fa_eye_slash : FontAwesome.fa_eye
                     faColor: UISettings.fgMain
-                    bgColor: "green"
-                    checkedColor: "red"
+                    bgColor: UISettings.bgLight
+                    checkedColor: UISettings.cutColor
                     checkable: true
                     checked: patch ? patch.blackout : false
                     tooltip: qsTr("Enable/Disable a blackout on this output patch")
@@ -94,7 +94,7 @@ Rectangle
                 height: patchBox.height
                 Layout.fillWidth: true
                 label: patch ? patch.outputName : ""
-                labelColor: "black"
+                labelColor: UISettings.fgMain
                 wrapText: true
                 fontSize: UISettings.textSizeDefault
             }
@@ -122,7 +122,7 @@ Rectangle
         {
             id: outDropRect
             anchors.fill: parent
-            color: patchDropTarget.containsDrag ? "#7F00FF00" : "transparent"
+            color: patchDropTarget.containsDrag ? Qt.rgba(UISettings.liveColor.r, UISettings.liveColor.g, UISettings.liveColor.b, 0.35) : "transparent"
         }
     }
 }

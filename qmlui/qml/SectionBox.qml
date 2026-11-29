@@ -42,24 +42,34 @@ Rectangle
         {
             id: cPropsHeader
             width: parent.width
-            height: UISettings.listItemHeight
-            color: headerMouseArea.containsMouse ? UISettings.highlight : UISettings.sectionHeader
+            height: Math.max(UISettings.listItemHeight, UISettings.rowHeight * 0.85)
+            color: headerMouseArea.containsMouse ? UISettings.hoverFill : UISettings.bgMedium
+
+            Rectangle
+            {
+                width: 3
+                height: parent.height * 0.5
+                anchors.verticalCenter: parent.verticalCenter
+                color: UISettings.highlight
+            }
 
             RobotoText
             {
-                anchors.centerIn: parent
+                x: 14
+                anchors.verticalCenter: parent.verticalCenter
                 label: boxRoot.sectionLabel
-                height: UISettings.listItemHeight
+                height: parent.height
                 fontSize: UISettings.textSizeDefault
+                fontBold: true
             }
             Text
             {
                 x: parent.width - UISettings.listItemHeight
                 anchors.verticalCenter: parent.verticalCenter
                 font.family: UISettings.fontAwesomeFontName
-                font.pixelSize: UISettings.textSizeDefault * 1.2
-                text: boxRoot.isExpanded ? FontAwesome.fa_square_minus : FontAwesome.fa_square_plus
-                color: "white"
+                font.pixelSize: UISettings.textSizeDefault
+                text: boxRoot.isExpanded ? FontAwesome.fa_chevron_up : FontAwesome.fa_chevron_down
+                color: UISettings.fgMedium
             }
 
             MouseArea
@@ -76,7 +86,7 @@ Rectangle
                 width: parent.width
                 height: 1
                 y: parent.height - 1
-                color: UISettings.sectionHeaderDiv
+                color: UISettings.lineColor
             }
         }
 

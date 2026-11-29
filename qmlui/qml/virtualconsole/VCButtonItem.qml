@@ -29,16 +29,10 @@ VCWidgetItem
 
     property int btnState: buttonObj ? buttonObj.state : VCButton.Inactive
     property int btnAction: buttonObj ? buttonObj.actionType : VCButton.Toggle
-    property string activeColor: buttonObj.flashOverrides || buttonObj.flashForceLTP ? "#FF0000" : "#00FF00"
+    property string activeColor: buttonObj.flashOverrides || buttonObj.flashForceLTP ? UISettings.cutColor : UISettings.liveColor
 
-    radius: 4
+    radius: UISettings.controlRadius + 2
     border.width: 0
-
-    gradient: Gradient
-    {
-        GradientStop { position: 0 ; color: Qt.lighter(buttonRoot.color, 1.3) }
-        GradientStop { position: 1 ; color: buttonRoot.color }
-    }
 
     function checkActionType()
     {
@@ -76,10 +70,11 @@ VCWidgetItem
         y: 1
         width: parent.width - 2
         height: parent.height - 2
-        color: "transparent"
-        border.width: screenPixelDensity * UISettings.scalingFactor * 0.8
-        border.color: btnState === VCButton.Active ? activeColor : btnState === VCButton.Monitoring ? "orange" : "#A0A0A0"
-        radius: 3
+        // lit when active: a live-coloured edge and a faint fill, so it reads at a glance and not by colour alone
+        color: btnState === VCButton.Active ? Qt.rgba(Qt.color(activeColor).r, Qt.color(activeColor).g, Qt.color(activeColor).b, 0.18) : "transparent"
+        border.width: btnState === VCButton.Inactive ? 1 : 3
+        border.color: btnState === VCButton.Active ? activeColor : btnState === VCButton.Monitoring ? UISettings.soloColor : UISettings.lineColor
+        radius: UISettings.controlRadius + 1
 
         Rectangle
         {

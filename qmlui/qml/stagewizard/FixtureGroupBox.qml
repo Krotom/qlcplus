@@ -67,8 +67,8 @@ Rectangle
 
     height: contentCol.height + pad * 2
     radius: 8
-    color: dropHover ? "#13203A" : (selected ? "#161636" : "#101024")
-    border.color: dropHover ? "#0978FF" : (selected ? "#0978FF" : "#2A2A44")
+    color: dropHover ? UISettings.bgStrong : (selected ? UISettings.bgStronger : UISettings.bgStronger)
+    border.color: dropHover ? UISettings.highlight : (selected ? UISettings.highlight : UISettings.lineColor)
     border.width: dropHover || selected ? 2 : 1
 
     Behavior on border.color { ColorAnimation { duration: 120 } }
@@ -101,7 +101,7 @@ Rectangle
                 // re-seeds groupName when the delegate is recycled, which
                 // refreshes this field through the same binding.
                 text: box.groupName
-                color: "white"
+                color: UISettings.fgMain
                 font.family: UISettings.robotoFontName
                 font.pixelSize: UISettings.textSizeDefault
                 font.bold: true
@@ -109,8 +109,8 @@ Rectangle
                 padding: 4
                 background: Rectangle
                 {
-                    color: nameField.activeFocus ? "#0A0A18" : "transparent"
-                    border.color: nameField.activeFocus ? "#0978FF" : "transparent"
+                    color: nameField.activeFocus ? UISettings.bgStronger : "transparent"
+                    border.color: nameField.activeFocus ? UISettings.highlight : "transparent"
                     border.width: 1
                     radius: 4
                 }
@@ -140,8 +140,8 @@ Rectangle
                 width: UISettings.listItemHeight * 0.75
                 height: width
                 radius: 4
-                color: box.selected ? "#0978FF" : "#1A1A2E"
-                border.color: box.selected ? "#0978FF" : "#444466"
+                color: box.selected ? UISettings.highlight : UISettings.bgStronger
+                border.color: box.selected ? UISettings.highlight : UISettings.bgLighter
                 border.width: 2
 
                 Behavior on color { ColorAnimation { duration: 120 } }
@@ -154,7 +154,7 @@ Rectangle
                     font.family: UISettings.robotoFontName
                     font.pixelSize: parent.height * 0.7
                     font.bold: true
-                    color: "white"
+                    color: UISettings.fgMain
                 }
 
                 MouseArea
@@ -185,8 +185,8 @@ Rectangle
                 width: fixturesView.width
                 height: box.rowH
                 radius: 4
-                color: "#1A1A33"
-                border.color: "#2E2E50"
+                color: UISettings.bgStronger
+                border.color: UISettings.lineColor
                 border.width: 1
 
                 required property var modelData
@@ -206,7 +206,7 @@ Rectangle
                         text: qsTr("U%1 · A%2").arg(modelData.universe).arg(modelData.address)
                         font.family: UISettings.robotoFontName
                         font.pixelSize: UISettings.textSizeDefault * 0.78
-                        color: "#8888AA"
+                        color: UISettings.fgLight
                     }
 
                     Text
@@ -216,7 +216,7 @@ Rectangle
                         text: "✕"
                         font.family: UISettings.robotoFontName
                         font.pixelSize: UISettings.textSizeDefault * 0.85
-                        color: removeFxMa.containsMouse ? "#E94560" : "#555577"
+                        color: removeFxMa.containsMouse ? UISettings.highlight : UISettings.fgMedium
 
                         MouseArea
                         {
@@ -244,7 +244,7 @@ Rectangle
                     text: modelData.name
                     font.family: UISettings.robotoFontName
                     font.pixelSize: UISettings.textSizeDefault * 0.85
-                    color: "white"
+                    color: UISettings.fgMain
                     elide: Text.ElideRight
                 }
             }
@@ -259,7 +259,7 @@ Rectangle
             font.family: UISettings.robotoFontName
             font.pixelSize: UISettings.textSizeDefault * 0.78
             font.italic: true
-            color: "#555577"
+            color: UISettings.fgMedium
         }
 
         // ── Footer: remove group ────────────────────────────────────────────
@@ -276,7 +276,7 @@ Rectangle
                 text: qsTr("✕ Remove group")
                 font.family: UISettings.robotoFontName
                 font.pixelSize: UISettings.textSizeDefault * 0.78
-                color: removeMa.containsMouse ? "#E94560" : "#666688"
+                color: removeMa.containsMouse ? UISettings.highlight : UISettings.fgMedium
 
                 MouseArea
                 {

@@ -159,7 +159,7 @@ VCWidgetItem
                         id: colorButton
                         anchors.fill: parent
                         radius: 5
-                        border.color: colorMouseArea.containsMouse ? "white" : UISettings.bgLight
+                        border.color: colorMouseArea.containsMouse ? "white" : UISettings.lineColor
                         border.width: 2
                         color: animationObj && animationObj.colors.length > index ? animationObj.colors[index] : "transparent"
 
@@ -251,7 +251,7 @@ VCWidgetItem
             label: presetData ? animationRoot.presetButtonLabel(presetData) : ""
             bgColor: (presetData && presetData.colorIndex >= 0 && presetData.color)
                      ? presetData.color : UISettings.bgControl
-            border.color: (presetData && presetData.active) ? "white" : UISettings.bgLight
+            border.color: (presetData && presetData.active) ? "white" : UISettings.lineColor
             border.width: (presetData && presetData.active) ? 2 : 1
 
             onClicked:
@@ -277,7 +277,7 @@ VCWidgetItem
             to: 255
             // R/G/B knobs are tinted with their channel color
             knobColor: (presetData && presetData.color) ? presetData.color : "#808080"
-            levelColor: (presetData && presetData.color) ? presetData.color : "#00FF00"
+            levelColor: (presetData && presetData.color) ? presetData.color : UISettings.liveColor
             // re-read whenever the matrix colors change (referencing colors makes
             // the binding reactive even though the value comes from a method)
             value: (animationObj && presetData && animationObj.colors)

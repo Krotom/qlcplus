@@ -33,12 +33,16 @@ RowLayout
 
     signal backClicked()
 
+    spacing: 0
+
     IconButton
     {
         width: UISettings.iconSizeMedium
         height: width
         bgColor: UISettings.bgMedium
         faColor: UISettings.fgLight
+        radius: 0
+        border.width: 0
         faSource: FontAwesome.fa_chevron_left
         tooltip: qsTr("Go back to the previous view")
         onClicked: backClicked()
@@ -50,16 +54,23 @@ RowLayout
         height: UISettings.iconSizeMedium
         color: UISettings.bgMedium
 
+        // accent tick and hairline
+        Rectangle { x: 0; anchors.verticalCenter: parent.verticalCenter; width: 3; height: parent.height * 0.5; color: UISettings.highlight }
+        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: UISettings.lineColor }
+
         TextInput
         {
             id: fNameEdit
             anchors.fill: parent
+            anchors.leftMargin: 10
             color: UISettings.fgMain
             clip: true
             verticalAlignment: TextInput.AlignVCenter
             font.family: UISettings.robotoFontName
-            font.pixelSize: UISettings.textSizeDefault
+            font.pixelSize: UISettings.textSizeDefault * 1.1
+            font.bold: true
             selectByMouse: true
+            selectionColor: UISettings.highlightPressed
         }
     }
 }

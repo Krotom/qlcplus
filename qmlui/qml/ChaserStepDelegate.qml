@@ -120,7 +120,7 @@ Rectangle
         height: parent.height
         color: "transparent"
         border.width: 2
-        border.color: "yellow"
+        border.color: UISettings.highlight
     }
 
     Timer

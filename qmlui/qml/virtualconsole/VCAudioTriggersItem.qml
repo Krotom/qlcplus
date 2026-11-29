@@ -82,7 +82,7 @@ VCWidgetItem
                             // Keep a simple height binding
                             height: barValues ? parent.height * (Math.max(0, Math.min(255, barValues[index] || 0)) / 255.0) : 0
                             radius: 3
-                            color: index == 0 ? "#00FF00" : UISettings.selection
+                            color: index == 0 ? UISettings.liveColor : UISettings.selection
                         }
                     }
                 }
@@ -101,7 +101,7 @@ VCWidgetItem
             tooltip: qsTr("Enable/Disable the audio capture")
             enabled: audioTriggerObj ? !audioTriggerObj.isDisabled : true
             faSource: FontAwesome.fa_check
-            faColor: "lime"
+            faColor: UISettings.liveColor
             imgMargins: 1
             checked: audioTriggerObj ? audioTriggerObj.captureEnabled : false
             onToggled: if (audioTriggerObj) audioTriggerObj.captureEnabled = checked

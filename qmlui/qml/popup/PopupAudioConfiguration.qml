@@ -143,9 +143,9 @@ CustomPopupDialog
                         gradient: Gradient
                         {
                             orientation: Gradient.Horizontal
-                            GradientStop { position: 0.0; color: "green" }
-                            GradientStop { position: 0.7; color: "yellow" }
-                            GradientStop { position: 1.0; color: "red" }
+                            GradientStop { position: 0.0; color: UISettings.liveColor }
+                            GradientStop { position: 0.7; color: UISettings.soloColor }
+                            GradientStop { position: 1.0; color: UISettings.cutColor }
                         }
                     }
                 }

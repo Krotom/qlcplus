@@ -73,6 +73,7 @@ ColumnLayout
         messagePopup.message = qsTr("You are trying to edit a bundled input profile.<br>" +
                                     "If you modify and save it, a new file will be stored in<br><i>" +
                                     ioManager.profileUserFolder + "</i><br>and will override the bundled file.")
+        messagePopup.details = []
         messagePopup.standardButtons = Dialog.Ok
         messagePopup.open()
     }
@@ -87,6 +88,7 @@ ColumnLayout
                                     "auto-detection.<br><br>Note that the wizard cannot " +
                                     "tell the difference between a knob and a slider " +
                                     "so you will have to do the change manually.")
+        messagePopup.details = []
         messagePopup.standardButtons = Dialog.Ok
         messagePopup.open()
     }
@@ -95,6 +97,8 @@ ColumnLayout
     {
         messagePopup.title = qsTr("Unsaved changes")
         messagePopup.message = qsTr("Do you wish to save the current profile first?\nChanges will be lost if you don't save them.")
+        messagePopup.details = profileEditorRef ? profileEditorRef.unsavedChanges() : []
+        messagePopup.detailsTitle = qsTr("What changed since the profile was opened or saved")
         messagePopup.standardButtons = Dialog.Yes | Dialog.No | Dialog.Cancel
         messagePopup.open()
     }
@@ -705,7 +709,7 @@ ColumnLayout
                     readonly property bool selectedRow: channelList.selectedChannelNumber === modelData.chNumber
                     readonly property bool signaledRow: peContainer.signalChannelNumber === modelData.chNumber
                     visible: selectedRow || signaledRow
-                    color: signaledRow ? (peContainer.signalWasMapped ? "#2ecc71" : "#f39c12") : UISettings.highlight
+                    color: signaledRow ? (peContainer.signalWasMapped ? UISettings.liveColor : UISettings.soloColor) : UISettings.highlight
                 }
 
                 RowLayout

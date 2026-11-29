@@ -34,8 +34,8 @@ Rectangle
     radius: 10
 
     clip: true
-    color: isSelected ? "#1E1040" : (hovered ? "#1A1A3A" : "#111128")
-    border.color: isSelected ? "#0978FF" : (hovered ? "#555577" : "#2A2A44")
+    color: isSelected ? UISettings.bgStronger : (hovered ? UISettings.bgStrong : UISettings.bgStronger)
+    border.color: isSelected ? UISettings.highlight : (hovered ? UISettings.bgLighter : UISettings.lineColor)
     border.width: isSelected ? 2 : 1
 
     Behavior on color        { ColorAnimation { duration: 150 } }
@@ -94,6 +94,8 @@ Rectangle
             Text
             {
                 text: showData.icon || ""
+                font.family: UISettings.fontAwesomeFontName
+                color: card.isSelected ? UISettings.highlight : UISettings.fgLight
                 font.pixelSize: UISettings.textSizeDefault * 1.5
             }
 
@@ -103,7 +105,7 @@ Rectangle
                 label: showData.name || ""
                 fontSize: UISettings.textSizeDefault * 1.1
                 fontBold: true
-                labelColor: card.isSelected ? "#0978FF" : "white"
+                labelColor: card.isSelected ? UISettings.highlight : UISettings.fgMain
                 Behavior on labelColor { ColorAnimation { duration: 150 } }
             }
         }
@@ -114,7 +116,7 @@ Rectangle
             width: parent.width
             label: showData.description || ""
             fontSize: UISettings.textSizeDefault * 0.82
-            labelColor: "#999ABB"
+            labelColor: UISettings.fgLight
             wrapText: true
         }
 
@@ -126,13 +128,13 @@ Rectangle
             {
                 label: qsTr("Stage:")
                 fontSize: UISettings.textSizeDefault * 0.78
-                labelColor: "#555577"
+                labelColor: UISettings.fgMedium
             }
             RobotoText
             {
                 label: showData.stage || ""
                 fontSize: UISettings.textSizeDefault * 0.78
-                labelColor: "#8888AA"
+                labelColor: UISettings.fgLight
             }
         }
 
@@ -151,7 +153,7 @@ Rectangle
                     height: UISettings.textSizeDefault * 1.5
                     width: tagText.width + UISettings.iconSizeMedium / 3
                     radius: height / 3
-                    color: "#2A2A50"
+                    color: UISettings.bgMedium
 
                     RobotoText
                     {
@@ -159,7 +161,7 @@ Rectangle
                         anchors.centerIn: parent
                         label: modelData
                         fontSize: UISettings.textSizeDefault * 0.72
-                        labelColor: "#8888CC"
+                        labelColor: UISettings.fgLight
                     }
                 }
             }
@@ -176,14 +178,14 @@ Rectangle
         width: UISettings.listItemHeight * 0.9
         height: width
         radius: width / 2
-        color: "#0978FF"
+        color: UISettings.highlight
         visible: card.isSelected
 
         RobotoText
         {
             anchors.centerIn: parent
             label: "✓"
-            labelColor: "white"
+            labelColor: UISettings.fgMain
             fontBold: true
             fontSize: UISettings.textSizeDefault * 0.9
         }

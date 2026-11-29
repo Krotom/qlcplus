@@ -192,11 +192,7 @@ Rectangle
             implicitWidth: fgmContainer.width
             implicitHeight: UISettings.iconSizeMedium
             z: 5
-            gradient: Gradient
-            {
-                GradientStop { position: 0; color: UISettings.toolbarStartSub }
-                GradientStop { position: 1; color: UISettings.toolbarEnd }
-            }
+            color: UISettings.bgStrong
 
             RowLayout
             {
@@ -214,7 +210,7 @@ Rectangle
                     width: height
                     height: topBar.height - 2
                     faSource: FontAwesome.fa_plus
-                    faColor: "limegreen"
+                    faColor: UISettings.liveColor
                     tooltip: qsTr("Add a new fixture group")
                     onClicked: contextManager.createFixtureGroup()
                 }
@@ -227,7 +223,7 @@ Rectangle
                     width: height
                     height: topBar.height - 2
                     faSource: FontAwesome.fa_minus
-                    faColor: "crimson"
+                    faColor: UISettings.cutColor
                     tooltip: qsTr("Remove the selected items")
                     onClicked:
                     {
@@ -292,8 +288,7 @@ Rectangle
                     z: 2
                     width: height
                     height: topBar.height - 2
-                    bgColor: UISettings.bgMedium
-                    faColor: checked ? "white" : "gray"
+                    faColor: checked ? UISettings.fgMain : UISettings.fgLight
                     faSource: FontAwesome.fa_magnifying_glass
                     checkable: true
                     tooltip: qsTr("Set a Group/Fixture/Channel search filter")
@@ -312,7 +307,7 @@ Rectangle
                     z: 2
                     width: height
                     height: topBar.height - 2
-                    imgSource: "qrc:/rename.svg"
+                    faSource: FontAwesome.fa_pen
                     tooltip: qsTr("Rename the selected items")
                     enabled: false
 
@@ -383,7 +378,7 @@ Rectangle
                     width: height
                     height: topBar.height - 2
                     faSource: FontAwesome.fa_circle_info
-                    faColor: "skyblue"
+                    faColor: UISettings.highlight
                     tooltip: qsTr("Inspect the selected item")
                     enabled: false
                     checkable: true
@@ -397,7 +392,7 @@ Rectangle
                     visible: allowEditing
                     width: height
                     height: topBar.height - 2
-                    imgSource: "qrc:/edit.svg"
+                    faSource: FontAwesome.fa_pen_to_square
                     tooltip: qsTr("Toggle selected item editing")
                     checkable: true
 
@@ -412,7 +407,7 @@ Rectangle
                     width: height
                     height: topBar.height - 2
                     faSource: FontAwesome.fa_link
-                    faColor: "white"
+                    faColor: UISettings.fgMain
                     tooltip: qsTr("Add/Remove a linked fixture")
                     onClicked: contextManager.setLinkedFixture(gfhcDragItem.itemsList[0].itemID)
                 }
@@ -427,6 +422,8 @@ Rectangle
             implicitWidth: fgmContainer.width - (gEditScrollBar.visible ? gEditScrollBar.width : 0)
             z: 5
             color: UISettings.bgMedium
+
+            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: UISettings.lineColor }
 
             RowLayout
             {
@@ -450,26 +447,39 @@ Rectangle
         {
             id: searchBox
             visible: searchItem.checked
-            width: fgmContainer.width
-            implicitHeight: UISettings.iconSizeMedium
+            Layout.fillWidth: true
+            Layout.leftMargin: 4
+            Layout.rightMargin: 4
+            implicitHeight: UISettings.iconSizeMedium - 6
             z: 5
-            color: UISettings.bgMedium
-            radius: 5
-            border.width: 2
-            border.color: UISettings.borderColorDark
+            color: UISettings.bgStrong
+            radius: UISettings.controlRadius
+            border.width: sTextInput.activeFocus ? 2 : 1
+            border.color: sTextInput.activeFocus ? UISettings.highlight : UISettings.lineColor
 
             TextInput
             {
                 id: sTextInput
-                y: 3
-                height: parent.height - 6
-                width: parent.width
+                x: 8
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 16
+                clip: true
                 color: UISettings.fgMain
                 text: modelProvider ? modelProvider.searchFilter : fixtureManager.searchFilter
                 font.family: "Roboto Condensed"
-                font.pixelSize: parent.height - 6
+                font.pixelSize: parent.height * 0.55
                 selectionColor: UISettings.highlightPressed
                 selectByMouse: true
+                Keys.onEscapePressed: { text = ""; searchItem.checked = false; fixtureManager.searchFilter = "" }
+
+                Text
+                {
+                    visible: !parent.text
+                    anchors.verticalCenter: parent.verticalCenter
+                    font: parent.font
+                    color: UISettings.fgMedium
+                    text: qsTr("Filter groups, fixtures, channels...")
+                }
 
                 onTextEdited: modelProvider ? modelProvider.searchFilter = text : fixtureManager.searchFilter = text
             }

@@ -61,7 +61,7 @@ Column
 
                 width: height * 2
                 height: parent.height
-                imgSource: "qrc:/inputoutput.svg"
+                faSource: FontAwesome.fa_arrow_right_arrow_left
                 tooltip: qsTr("Add an external controller input")
 
                 Image
@@ -82,7 +82,7 @@ Column
 
                 width: height * 2
                 height: parent.height
-                imgSource: "qrc:/keybinding.svg"
+                faSource: FontAwesome.fa_keyboard
                 tooltip: qsTr("Add a keyboard combination")
 
                 Image

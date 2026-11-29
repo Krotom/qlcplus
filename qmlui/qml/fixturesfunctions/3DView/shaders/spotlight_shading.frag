@@ -54,6 +54,12 @@ void main()
 
     vec3 albedo, normal, position;
 
+    if (lightIntensity <= 0.0)
+    {
+        MGL_FRAG_COLOR = vec4(0.0, 0.0, 0.0, 1.0);
+        return;
+    }
+
     vec4 u =  viewProjectionMatrix * vec4(fsPos, 1.0);
     vec2 uv = (u.xy / u.w) * 0.5 + vec2(0.5);
     albedo = SAMPLE_TEX2D(albedoTex, uv).rgb;

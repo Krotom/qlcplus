@@ -47,7 +47,7 @@ CustomPopupDialog
             Text
             {
                 color: UISettings.fgMain
-                linkColor: "#8AC800"
+                linkColor: UISettings.highlight
                 font.family: UISettings.robotoFontName
                 font.pixelSize: UISettings.textSizeDefault
                 text: "<h3>" + qlcplus.appName + "<br>" + qlcplus.appVersion + "</h3>\n" +

@@ -48,26 +48,26 @@ CustomPopupDialog
         if (clientStatus === NetworkManager.Disconnected)
         {
             statusText.label = qsTr("Disconnected")
-            statusText.labelColor = "red"
+            statusText.labelColor = UISettings.cutColor
             statusProgress.visible = false
         }
         else if (clientStatus === NetworkManager.WaitAuthentication)
         {
             statusText.label = qsTr("Waiting for access")
-            statusText.labelColor = "yellow"
+            statusText.labelColor = UISettings.soloColor
             statusProgress.indeterminate = true
             statusProgress.visible = true
         }
         else if (clientStatus === NetworkManager.DownloadingProject)
         {
             statusText.label = qsTr("Downloading project")
-            statusText.labelColor = "yellow"
+            statusText.labelColor = UISettings.soloColor
             statusProgress.visible = true
         }
         else if (clientStatus === NetworkManager.Connected)
         {
             statusText.label = qsTr("Connected")
-            statusText.labelColor = "green"
+            statusText.labelColor = UISettings.liveColor
             statusProgress.visible = false
         }
     }

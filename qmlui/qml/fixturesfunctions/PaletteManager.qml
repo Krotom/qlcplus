@@ -90,7 +90,7 @@ Rectangle
                     z: 2
                     width: height
                     height: topBar.height - 2
-                    imgSource: "qrc:/intensity.svg"
+                    faSource: FontAwesome.fa_sun
                     checkable: true
                     checked: paletteManager.typeFilter & QLCPalette.Dimmer
                     tooltip: qsTr("Intensity")
@@ -102,7 +102,7 @@ Rectangle
                     z: 2
                     width: height
                     height: topBar.height - 2
-                    imgSource: "qrc:/color.svg"
+                    faSource: FontAwesome.fa_palette
                     checkable: true
                     checked: paletteManager.typeFilter & QLCPalette.Color
                     tooltip: qsTr("Color")
@@ -114,7 +114,7 @@ Rectangle
                     z: 2
                     width: height
                     height: topBar.height - 2
-                    imgSource: "qrc:/position.svg"
+                    faSource: FontAwesome.fa_crosshairs
                     checkable: true
                     checked: paletteManager.typeFilter & (QLCPalette.Pan | QLCPalette.Tilt | QLCPalette.PanTilt)
                     tooltip: qsTr("Position")
@@ -126,7 +126,7 @@ Rectangle
                     z: 2
                     width: height
                     height: topBar.height - 2
-                    imgSource: "qrc:/3dpoint.svg"
+                    faSource: FontAwesome.fa_cube
                     checkable: true
                     checked: paletteManager.typeFilter & QLCPalette.Position3D
                     tooltip: qsTr("3D Position")
@@ -143,7 +143,7 @@ Rectangle
                     height: topBar.height - 2
                     visible: allowEditing
                     faSource: FontAwesome.fa_minus
-                    faColor: "crimson"
+                    faColor: UISettings.cutColor
                     tooltip: qsTr("Delete the selected palette(s)")
                     enabled: pDragItem.itemsList.length
                     onClicked:
@@ -217,6 +217,40 @@ Rectangle
             Component.onDestruction: pmSelector.resetSelection(pListView.model)
 
             model: paletteManager.paletteList
+
+            // empty state
+            header:
+                Item
+                {
+                    width: pListView.width
+                    height: pListView.count === 0 ? UISettings.iconSizeDefault * 4 : 0
+                    visible: pListView.count === 0
+
+                    Column
+                    {
+                        anchors.centerIn: parent
+                        width: parent.width - UISettings.iconSizeDefault
+                        spacing: UISettings.listItemHeight * 0.3
+
+                        Text
+                        {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            font.family: UISettings.fontAwesomeFontName
+                            font.pixelSize: UISettings.iconSizeDefault * 0.8
+                            color: UISettings.bgLighter
+                            text: FontAwesome.fa_palette
+                        }
+                        RobotoText
+                        {
+                            width: parent.width
+                            wrapText: true
+                            height: UISettings.iconSizeDefault * 1.6
+                            textHAlign: Text.AlignHCenter
+                            labelColor: UISettings.fgMedium
+                            label: qsTr("No palettes yet. Select fixtures, set a colour, position or intensity in a tool, then save it as a palette.")
+                        }
+                    }
+                }
             delegate:
                 Item
                 {
@@ -328,9 +362,9 @@ Rectangle
                             Rectangle
                             {
                                 anchors.fill: parent
-                                radius: 3
-                                color: UISettings.highlight
+                                color: Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.22)
                                 visible: model.isSelected
+                                Rectangle { width: 3; height: parent.height; color: UISettings.highlight }
                             }
 
                             IconTextEntry

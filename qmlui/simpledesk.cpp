@@ -20,6 +20,7 @@
 #include <QQmlContext>
 
 #include "simpledesk.h"
+#include "inputoutputmap.h"
 #include "keypadparser.h"
 #include "genericfader.h"
 #include "functionmanager.h"
@@ -99,6 +100,9 @@ SimpleDesk::~SimpleDesk()
 void SimpleDesk::setUniverseFilter(quint32 universeFilter)
 {
     PreviewContext::setUniverseFilter(universeFilter);
+    // plain channel numbers of an old command belonged to the other universe
+    if (m_keyPadParser)
+        m_keyPadParser->clearSelection();
     updateChannelList();
     emit fixtureListChanged();
 }
@@ -543,23 +547,53 @@ void SimpleDesk::dumpDmxChannels(QString name, quint32 mask, int sceneID, bool n
 
 bool SimpleDesk::sendKeypadCommand(QString command)
 {
-    if (command.isEmpty())
+    if (command.trimmed().isEmpty())
         return false;
 
-    QByteArray uniData = m_prevUniverseValues.value(m_universeFilter);
-    QList<SceneValue> scvList = m_keyPadParser->parseCommand(m_doc, command.toUpper(), uniData);
-
-    for (SceneValue &scv : scvList)
+    // value of an absolute channel (universe << 9 | channel): what the desk holds, else what the universe has
+    auto current = [this](quint32 address) -> uchar
     {
-        quint32 fxID = m_doc->fixtureForAddress((m_universeFilter * 512) + scv.channel);
-        Fixture *fixture = m_doc->fixture(fxID);
-        if (fixture != nullptr)
-            setValue(fxID, fixtureChannelIndex(fixture, (m_universeFilter * 512) + scv.channel,
-                                               scv.channel - fixture->address()), scv.value);
+        {
+            QMutexLocker locker(&m_mutex);
+            if (m_values.contains(address))
+                return m_values.value(address);
+        }
+        Universe *uni = m_doc->inputOutputMap()->universe(address >> 9);
+        return uni ? uni->preGMValue(int(address & 0x01FF)) : uchar(0);
+    };
+
+    QList<QPair<quint32, uchar>> changes;
+    QStringList notes;
+    QString error;
+
+    if (m_keyPadParser->evaluate(m_doc, command, m_universeFilter, current, changes, notes, error) == false)
+    {
+        setKeypadFeedback(error, true);
+        return false;
+    }
+
+    for (const QPair<quint32, uchar> &change : changes)
+    {
+        const quint32 address = change.first;
+        const uchar value = change.second;
+
+        if ((address >> 9) == m_universeFilter)
+        {
+            const quint32 channel = address & 0x01FF;
+            quint32 fxID = m_doc->fixtureForAddress(address);
+            Fixture *fixture = m_doc->fixture(fxID);
+            if (fixture != nullptr)
+                setValue(fxID, fixtureChannelIndex(fixture, address, channel - fixture->address()), value);
+            else
+                setValue(fxID, channel, value);
+            QModelIndex mIndex = m_channelList->index(int(channel), 0, QModelIndex());
+            m_channelList->setData(mIndex, QVariant(value), UserRoleChannelValue);
+        }
         else
-            setValue(fxID, scv.channel, scv.value);
-        QModelIndex mIndex = m_channelList->index(int(scv.channel), 0, QModelIndex());
-        m_channelList->setData(mIndex, QVariant(scv.value), UserRoleChannelValue);
+        {
+            // a fixture (OF) in another universe than the one the desk shows
+            setAbsoluteChannelValue(address, value);
+        }
     }
 
     m_keypadCommandHistory.prepend(command.toUpper());
@@ -568,7 +602,29 @@ bool SimpleDesk::sendKeypadCommand(QString command)
 
     emit commandHistoryChanged();
 
+    QString feedback = tr("%n channel(s) set", "", changes.count());
+    if (notes.isEmpty() == false)
+        feedback += QStringLiteral(" (") + notes.join(QStringLiteral("; ")) + QStringLiteral(")");
+    setKeypadFeedback(feedback, false);
+
     return true;
+}
+
+QString SimpleDesk::keypadFeedback() const
+{
+    return m_keypadFeedback;
+}
+
+bool SimpleDesk::keypadFeedbackError() const
+{
+    return m_keypadFeedbackError;
+}
+
+void SimpleDesk::setKeypadFeedback(const QString &text, bool error)
+{
+    m_keypadFeedback = text;
+    m_keypadFeedbackError = error;
+    emit keypadFeedbackChanged();
 }
 
 QStringList SimpleDesk::commandHistory() const

@@ -887,9 +887,43 @@ void VCAudioTriggers::setDisabled(bool disable)
     VCWidget::setDisabled(disable);
 }
 
+void VCAudioTriggers::silenceChanged(bool silenced)
+{
+    m_zeroPending = silenced && VCWidget::zeroOnMute();
+
+    // a muted widget must not keep transmitting the values held by its faders
+    for (QSharedPointer<GenericFader> fader : m_fadersMap)
+    {
+        if (fader.isNull() == false)
+            fader->setEnabled(!isDisabled() && m_captureEnabled);
+    }
+}
+
 void VCAudioTriggers::writeDMX(MasterTimer *timer, QList<Universe *> universes)
 {
     Q_UNUSED(timer);
+
+    // muted: the faders are off; if asked for, put the DMX bar channels to 0 once
+    if (silenced())
+    {
+        if (m_zeroPending)
+        {
+            for (const AudioBar &bar : m_spectrumBars)
+            {
+                if (bar.m_type != VCAudioTriggers::BarType::DMXBar)
+                    continue;
+
+                for (int absAddress : bar.m_absDmxChannels)
+                {
+                    quint32 universe = quint32(absAddress) >> 9;
+                    if (universe < quint32(universes.size()) && universes[universe] != nullptr)
+                        universes[universe]->write(absAddress & 0x01FF, 0, true);
+                }
+            }
+            m_zeroPending = false;
+        }
+        return;
+    }
 
     if (isDisabled())
         return;

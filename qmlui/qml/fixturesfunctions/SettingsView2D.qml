@@ -259,7 +259,7 @@ Rectangle
                         width: UISettings.iconSizeMedium
                         height: width
                         faSource: FontAwesome.fa_image
-                        faColor: "lightyellow"
+                        faColor: UISettings.soloColor
                         tooltip: qsTr("Set a custom background")
 
                         onClicked: fileDialog.open()

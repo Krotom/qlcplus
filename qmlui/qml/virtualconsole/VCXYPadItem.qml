@@ -165,7 +165,7 @@ VCWidgetItem
                 height: ((vertRange.y * previewArea.height) / 255.0) - y
                 color: "darkcyan"
                 border.width: 1
-                border.color: "cyan"
+                border.color: UISettings.highlight
                 opacity: 0.5
             }
 
@@ -181,9 +181,9 @@ VCWidgetItem
                     radius: width / 2
                     x: ((Math.min(modelData.x, 255.0) * previewArea.width) / 255.0) - (width / 2)
                     y: ((Math.min(modelData.y, 255.0) * previewArea.height) / 255.0) - (height / 2)
-                    color: "#FFD95A"
+                    color: UISettings.soloColor
                     border.width: 1
-                    border.color: "#5E4A00"
+                    border.color: UISettings.bgStrong
                     opacity: 0.9
                 }
             }
@@ -254,7 +254,7 @@ VCWidgetItem
                     height: rangeWindow.height
                     color: "transparent"
                     border.width: 1
-                    border.color: "cyan"
+                    border.color: UISettings.highlight
                 }
 
                 // dim the four bands around the reachable area
@@ -290,6 +290,23 @@ VCWidgetItem
                     width: parent.width - x
                     height: floorRangeRect.height
                     color: "#99000000"
+                }
+            }
+
+            // keep-out zones: the aiming point cannot enter them
+            Repeater
+            {
+                model: xyPadRoot.floorControl && xyPadObj ? xyPadObj.floorZones : []
+
+                Rectangle
+                {
+                    x: xyPadRoot.floorSize.x > 0 ? (modelData.x0 * previewArea.width) / xyPadRoot.floorSize.x : 0
+                    y: xyPadRoot.floorSize.z > 0 ? (modelData.z0 * previewArea.height) / xyPadRoot.floorSize.z : 0
+                    width: xyPadRoot.floorSize.x > 0 ? ((modelData.x1 - modelData.x0) * previewArea.width) / xyPadRoot.floorSize.x : 0
+                    height: xyPadRoot.floorSize.z > 0 ? ((modelData.z1 - modelData.z0) * previewArea.height) / xyPadRoot.floorSize.z : 0
+                    color: Qt.rgba(UISettings.cutColor.r, UISettings.cutColor.g, UISettings.cutColor.b, 0.22)
+                    border.width: 1
+                    border.color: UISettings.cutColor
                 }
             }
 

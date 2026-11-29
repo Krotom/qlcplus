@@ -118,7 +118,7 @@ Rectangle
                     width: height
                     height: UISettings.iconSizeMedium - 2
                     faSource: FontAwesome.fa_circle_left
-                    faColor: "lightcyan"
+                    faColor: UISettings.fgLight
                     tooltip: qsTr("Preview the previous step")
                     visible: chaserEditor ? chaserEditor.previewEnabled : false
                     onClicked: chaserEditor.gotoPreviousStep()
@@ -129,7 +129,7 @@ Rectangle
                     width: height
                     height: UISettings.iconSizeMedium - 2
                     faSource: FontAwesome.fa_circle_right
-                    faColor: "lightcyan"
+                    faColor: UISettings.fgLight
                     tooltip: qsTr("Preview the next step")
                     visible: chaserEditor ? chaserEditor.previewEnabled : false
                     onClicked: chaserEditor.gotoNextStep()
@@ -141,7 +141,7 @@ Rectangle
                     width: height
                     height: UISettings.iconSizeMedium - 2
                     faSource: FontAwesome.fa_plus
-                    faColor: "limegreen"
+                    faColor: UISettings.liveColor
                     checkable: true
                     enabled: chaserEditor ? !chaserEditor.previewEnabled : true
                     tooltip: qsTr("Add a new step")
@@ -180,7 +180,7 @@ Rectangle
                     width: height
                     height: UISettings.iconSizeMedium - 2
                     faSource: FontAwesome.fa_shuffle
-                    faColor: "gold"
+                    faColor: UISettings.soloColor
                     tooltip: qsTr("Randomize the selected step(s) order")
                     enabled: chaserEditor ? !chaserEditor.previewEnabled : true
                     onClicked: chaserEditor.shuffleSteps(chWidget.selector.itemsList())
@@ -191,7 +191,7 @@ Rectangle
                     width: height
                     height: UISettings.iconSizeMedium - 2
                     faSource: FontAwesome.fa_stopwatch
-                    faColor: "lightskyblue"
+                    faColor: UISettings.highlight
                     tooltip: qsTr("Auto-set step durations from function total duration")
                     enabled: chaserEditor && !chaserEditor.previewEnabled && chWidget.selector.itemsCount
                     onClicked: chaserEditor.autoSetDurations()
@@ -203,7 +203,7 @@ Rectangle
                     width: height
                     height: UISettings.iconSizeMedium - 2
                     faSource: FontAwesome.fa_minus
-                    faColor: "crimson"
+                    faColor: UISettings.cutColor
                     tooltip: qsTr("Remove the selected steps")
                     enabled: chaserEditor && !chaserEditor.previewEnabled && chWidget.selector.itemsCount
                     onClicked: deleteSelectedItems()
@@ -378,4 +378,43 @@ Rectangle
             } // end of SectionBox
         } // end of Column
     } // end of SplitView
+
+    Item
+    {
+        visible: false
+        Repeater
+        {
+            id: stepCounter
+            model: chaserEditor ? chaserEditor.stepsList : null
+        }
+    }
+
+    // empty state: tell what to do instead of showing a bare table header
+    Column
+    {
+        visible: stepCounter.count === 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: (topbar.visible ? topbar.height : 0) + UISettings.iconSizeDefault * 3
+        width: Math.min(parent.width - UISettings.iconSizeDefault, UISettings.bigItemHeight * 4)
+        spacing: UISettings.listItemHeight * 0.3
+
+        Text
+        {
+            anchors.horizontalCenter: parent.horizontalCenter
+            font.family: UISettings.fontAwesomeFontName
+            font.pixelSize: UISettings.iconSizeDefault * 0.8
+            color: UISettings.bgLighter
+            text: FontAwesome.fa_list_ul
+        }
+        RobotoText
+        {
+            width: parent.width
+            wrapText: true
+            height: UISettings.iconSizeDefault * 1.6
+            textHAlign: Text.AlignHCenter
+            labelColor: UISettings.fgMedium
+            label: isSequence ? qsTr("No steps yet - use the + button to add one from the current scene values")
+                              : qsTr("No steps yet - use the + button, or drag functions from the Functions list into this table")
+        }
+    }
 }

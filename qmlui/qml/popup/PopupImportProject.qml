@@ -79,7 +79,7 @@ CustomPopupDialog
                     width: height
                     height: parent.height - 6
                     anchors.verticalCenter: parent.verticalCenter
-                    color: "gray"
+                    color: UISettings.fgMedium
                     font.family: UISettings.fontAwesomeFontName
                     font.pixelSize: height - 6
                     text: FontAwesome.fa_magnifying_glass
@@ -119,7 +119,7 @@ CustomPopupDialog
                     width: height
                     height: parent.height - 6
                     anchors.verticalCenter: parent.verticalCenter
-                    color: "gray"
+                    color: UISettings.fgMedium
                     font.family: UISettings.fontAwesomeFontName
                     font.pixelSize: height - 6
                     text: FontAwesome.fa_magnifying_glass

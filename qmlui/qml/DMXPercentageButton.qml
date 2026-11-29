@@ -25,10 +25,10 @@ Rectangle
     id: buttonRoot
     width: UISettings.iconSizeDefault * 1.1
     height: UISettings.listItemHeight
-    border.width: 2
-    border.color: "white"
-    radius: 5
-    color: UISettings.sectionHeader
+    border.width: 1
+    border.color: UISettings.bgLighter
+    radius: UISettings.controlRadius
+    color: UISettings.bgControl
 
     property bool dmxMode: true
     signal clicked

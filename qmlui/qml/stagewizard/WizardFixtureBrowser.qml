@@ -56,7 +56,7 @@ Item
             Text
             {
                 anchors.verticalCenter: parent.verticalCenter
-                color: "#777799"
+                color: UISettings.fgMedium
                 font.family: UISettings.fontAwesomeFontName
                 font.pixelSize: UISettings.textSizeDefault
                 text: FontAwesome.fa_magnifying_glass
@@ -254,9 +254,9 @@ Item
             anchors.bottomMargin: 4
             height: UISettings.listItemHeight
             label: qsTr("+ Add Fixture to Project")
-            bgColor: "#0550AA"
-            hoverColor: "#0978FF"
-            fgColor: "white"
+            bgColor: UISettings.highlightPressed
+            hoverColor: UISettings.highlight
+            fgColor: UISettings.fgMain
             enabled: fixtureBrowser.selectedModel.length > 0
             onClicked:
             {

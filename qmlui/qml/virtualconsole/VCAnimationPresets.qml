@@ -90,6 +90,7 @@ Rectangle
                         RobotoText
                         {
                             height: UISettings.listItemHeight
+                            labelColor: UISettings.fgLight
                             label: qsTr("Color slot")
                         }
 

@@ -304,6 +304,11 @@ public:
     /** @reimp */
     void updateFeedback() override;
 
+protected:
+    void silenceChanged(bool silenced) override;
+
+public:
+
 public slots:
     /** @reimp */
     void slotInputValueChanged(quint8 id, uchar value) override;

@@ -240,7 +240,7 @@ SidePanel
                 z: 2
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/functions.svg"
+                faSource: FontAwesome.fa_list_ul
                 tooltip: qsTr("Function Manager")
                 checkable: true
                 onToggled:
@@ -263,7 +263,7 @@ SidePanel
                 width: iconSize
                 height: iconSize
                 faSource: FontAwesome.fa_stopwatch
-                faColor: "turquoise"
+                faColor: UISettings.highlight
                 tooltip: qsTr("Timing Settings")
                 checkable: true
                 onToggled:
@@ -281,7 +281,7 @@ SidePanel
                 width: iconSize
                 height: iconSize
                 faSource: FontAwesome.fa_hat_wizard
-                faColor: "yellow"
+                faColor: UISettings.fgMain
                 tooltip: qsTr("Show Wizard")
                 visible: qlcplus.accessMask & App.AC_FunctionEditing
                 onClicked: mainView.openShowWizard()
@@ -295,7 +295,7 @@ SidePanel
                 width: iconSize
                 height: iconSize
                 faSource: FontAwesome.fa_plus
-                faColor: "limegreen"
+                faColor: UISettings.liveColor
                 tooltip: qsTr("Add a new function")
                 checkable: true
 
@@ -327,7 +327,7 @@ SidePanel
                 width: iconSize
                 height: iconSize
                 faSource: FontAwesome.fa_minus
-                faColor: "crimson"
+                faColor: UISettings.cutColor
                 tooltip: qsTr("Delete the selected functions")
                 counter: selectedItemsCount && !functionManager.isEditing
                 onClicked: confirmDeleteSelectedItems()
@@ -363,7 +363,7 @@ SidePanel
                 z: 2
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/rename.svg"
+                faSource: FontAwesome.fa_pen
                 tooltip: qsTr("Rename the selected items")
                 counter: selectedItemsCount && !functionManager.isEditing
                 onClicked:
@@ -414,7 +414,7 @@ SidePanel
                 z: 2
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/autostart.svg"
+                faSource: FontAwesome.fa_bolt
                 tooltip: qsTr("Set/Unset autostart function")
                 counter: functionManager.selectedFunctionCount
                 onClicked:
@@ -452,7 +452,7 @@ SidePanel
             {
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/multiple.svg"
+                faSource: FontAwesome.fa_clone
                 tooltip: qsTr("Toggle multiple item selection")
                 visible: inShowManager
                 checkable: true

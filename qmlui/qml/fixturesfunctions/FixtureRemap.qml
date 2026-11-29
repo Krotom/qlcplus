@@ -285,7 +285,7 @@ Rectangle
                 height: toolbar.height - 4
                 width: height * 3
                 faSource: FontAwesome.fa_check
-                faColor: "limegreen"
+                faColor: UISettings.liveColor
                 tooltip: qsTr("Apply remap and save project")
                 onClicked: fixtureRemapManager.applyRemap()
             }

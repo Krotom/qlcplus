@@ -27,9 +27,7 @@ Rectangle
     id: uniItem
     width: parent.width
     height: itemHeight ? itemHeight : UISettings.bigItemHeight
-    color: isSelected ? UISettings.highlightPressed : "transparent"
-    border.width: 2
-    border.color: isSelected ? UISettings.selection : "transparent"
+    color: isSelected ? Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.14) : "transparent"
     z: isSelected ? 5 : 1
 
     property int itemHeight: Math.max(inputPatchesNumber, outputPatchesNumber) * UISettings.bigItemHeight
@@ -130,7 +128,7 @@ Rectangle
                                             PropertyChanges
                                             {
                                                 target: profDropRect
-                                                color: "#33FFEC55"
+                                                color: Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.3)
                                             }
                                         }
                                     ]
@@ -141,6 +139,32 @@ Rectangle
                 } // Item
         } // Repeater
     } // Column
+
+    // empty input slot
+    Rectangle
+    {
+        x: 14
+        anchors.verticalCenter: uniItem.verticalCenter
+        width: inWireBox.width * 3
+        height: UISettings.bigItemHeight * 0.9
+        visible: inputPatchesNumber === 0
+        radius: UISettings.controlRadius
+        color: "transparent"
+        border.width: 1
+        border.color: UISettings.lineColor
+
+        RobotoText
+        {
+            anchors.fill: parent
+            anchors.margins: 6
+            label: qsTr("Input: drop a plugin line here")
+            wrapText: true
+            textHAlign: Text.AlignHCenter
+            textVAlign: Text.AlignVCenter
+            labelColor: UISettings.fgMedium
+            fontSize: UISettings.textSizeDefault * 0.85
+        }
+    }
 
     // Input patches wires box
     PatchWireBox
@@ -172,7 +196,7 @@ Rectangle
         {
             id: inDropRect
             anchors.fill: parent
-            color: inputDropTarget.containsDrag ? UISettings.highlight : "transparent"
+            color: inputDropTarget.containsDrag ? Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.3) : "transparent"
         }
     }
 
@@ -184,17 +208,10 @@ Rectangle
         z: 5
         width: UISettings.bigItemHeight * 1.2
         height: UISettings.bigItemHeight * 0.8
-        radius: 5
-        //color: "#1C2255"
-        gradient:
-            Gradient
-            {
-                id: bgGradient
-                GradientStop { position: 0 ; color: UISettings.highlightPressed }
-                GradientStop { position: 1 ; color: UISettings.highlight }
-            }
+        radius: UISettings.controlRadius
+        color: UISettings.bgControl
         border.width: 2
-        border.color: UISettings.borderColorDark
+        border.color: UISettings.highlight
 
         CustomTextInput
         {
@@ -226,8 +243,8 @@ Rectangle
             {
                 var vCenter = (height / 2) - 4
                 var wireMargin = width / 20
-                context.strokeStyle = "yellow"
-                context.lineWidth = 3
+                context.strokeStyle = String(UISettings.soloColor)
+                context.lineWidth = 2
                 context.beginPath()
                 context.clearRect(0, 0, width, height)
 
@@ -241,12 +258,36 @@ Rectangle
             }
         }
 
+        PopupPassthrough
+        {
+            id: ptPopup
+            universe: uniItem.universe
+        }
+
+        // priority of the DMX input against the values of QLC+: opens the settings popup
+        IconButton
+        {
+            id: ptModeButton
+            visible: ptCheckButton.checked
+            anchors.bottom: parent.bottom
+            anchors.right: ptCheckButton.left
+            anchors.rightMargin: 4
+            bgColor: UISettings.bgControl
+            faColor: UISettings.fgLight
+            width: UISettings.iconSizeMedium * 0.8
+            height: UISettings.iconSizeMedium * 0.8
+            faSource: FontAwesome.fa_sliders
+            tooltip: qsTr("DMX input priority")
+            onClicked: ptPopup.open()
+        }
+
         IconButton
         {
             id: ptCheckButton
             anchors.bottom: parent.bottom
             anchors.right: parent.right
-            checkedColor: UISettings.selection
+            checkedColor: UISettings.soloColor
+            faColor: checked ? UISettings.onFillColor : UISettings.fgLight
             width: UISettings.iconSizeMedium * 0.8
             height: UISettings.iconSizeMedium * 0.8
             faSource: FontAwesome.fa_arrow_right_long
@@ -264,7 +305,7 @@ Rectangle
             anchors.bottom: parent.bottom
             width: UISettings.iconSizeMedium * 0.8
             height: UISettings.iconSizeMedium * 0.8
-            checkedColor: "green"
+            checkedColor: UISettings.liveColor
             imgSource: ""
             checkable: true
             checked: universe ? universe.hasFeedback : false
@@ -279,9 +320,36 @@ Rectangle
             {
                 anchors.centerIn: parent
                 label: "F"
+                labelColor: parent.checked ? UISettings.onFillColor : UISettings.fgLight
                 fontSize: UISettings.textSizeDefault * 1.1
                 fontBold: true
             }
+        }
+    }
+
+    // empty output slot
+    Rectangle
+    {
+        x: outWireBox.x + outWireBox.width - 8
+        anchors.verticalCenter: uniItem.verticalCenter
+        width: outWireBox.width * 3
+        height: UISettings.bigItemHeight * 0.9
+        visible: outputPatchesNumber === 0
+        radius: UISettings.controlRadius
+        color: "transparent"
+        border.width: 1
+        border.color: UISettings.lineColor
+
+        RobotoText
+        {
+            anchors.fill: parent
+            anchors.margins: 6
+            label: qsTr("Output: drop a plugin line here")
+            wrapText: true
+            textHAlign: Text.AlignHCenter
+            textVAlign: Text.AlignVCenter
+            labelColor: UISettings.fgMedium
+            fontSize: UISettings.textSizeDefault * 0.85
         }
     }
 
@@ -388,7 +456,7 @@ Rectangle
         {
             id: outDropRect
             anchors.fill: parent
-            color: outputDropTarget.containsDrag ? UISettings.highlight : "transparent"
+            color: outputDropTarget.containsDrag ? Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.3) : "transparent"
             states: [
                 State
                 {
@@ -416,13 +484,22 @@ Rectangle
         }
     }
 
+    // selection edge
+    Rectangle
+    {
+        visible: isSelected
+        width: 3
+        height: parent.height
+        color: UISettings.highlight
+    }
+
     // items divider
     Rectangle
     {
         width: parent.width
-        height: 2
-        y: parent.height - 2
-        color: isSelected ? UISettings.selection : UISettings.bgLight
+        height: 1
+        y: parent.height - 1
+        color: UISettings.lineColor
     }
 }
 

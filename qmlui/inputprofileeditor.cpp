@@ -18,12 +18,15 @@
 */
 
 #include <QDebug>
+#include <QTemporaryDir>
+#include <QFile>
 #include <QtGlobal>
 
 #include "inputprofileeditor.h"
 #include "qlcinputchannel.h"
 #include "inputoutputmap.h"
 #include "doc.h"
+#include "projectdiff.h"
 
 #define kDetectionHistoryLength 3
 
@@ -36,6 +39,7 @@ InputProfileEditor::InputProfileEditor(QLCInputProfile *profile, Doc *doc,
     , m_detection(false)
     , m_editChannel(nullptr)
 {
+    m_savedXml = profileXml();
 }
 
 InputProfileEditor::~InputProfileEditor()
@@ -77,8 +81,39 @@ bool InputProfileEditor::modified() const
     return m_modified;
 }
 
+QByteArray InputProfileEditor::profileXml() const
+{
+    // the profile only knows how to write itself to a file
+    QTemporaryDir dir;
+    if (!dir.isValid() || m_profile == nullptr)
+        return QByteArray();
+
+    const QString path = dir.filePath("profile.qxi");
+    if (!m_profile->saveXML(path))
+        return QByteArray();
+
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return QByteArray();
+
+    return file.readAll();
+}
+
+QStringList InputProfileEditor::unsavedChanges()
+{
+    QStringList lines = ProjectDiff::describe(m_savedXml, profileXml());
+    if (lines.isEmpty() && m_modified)
+        lines << tr("Changes that cannot be listed (the profile is marked as changed)");
+
+    return ProjectDiff::limited(lines, 40);
+}
+
 void InputProfileEditor::setModified(bool newModified)
 {
+    // saved: what is in the profile now is the new starting point
+    if (!newModified)
+        m_savedXml = profileXml();
+
     if (m_modified == newModified)
         return;
     m_modified = newModified;

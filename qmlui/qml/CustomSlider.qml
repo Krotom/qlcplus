@@ -35,6 +35,9 @@ Slider
     from: 0
     to: 100
 
+    /** Show the value in a small bubble above the handle while it is dragged */
+    property bool showValueBubble: true
+
     background:
         Rectangle
         {
@@ -45,7 +48,7 @@ Slider
             width: control.horizontal ? control.availableWidth : implicitWidth
             height: control.horizontal ? implicitHeight : control.availableHeight
             radius: control.horizontal ? height / 2 : width / 2
-            color: UISettings.bgLight
+            color: UISettings.bgControl
 
             Rectangle
             {
@@ -64,8 +67,34 @@ Slider
             y: control.topPadding + (control.horizontal ? (control.availableHeight - height) / 2 : control.visualPosition * (control.availableHeight - height))
             implicitWidth: UISettings.listItemHeight * 0.8
             implicitHeight: UISettings.listItemHeight * 0.8
-            radius: implicitWidth / 5
-            color: UISettings.fgMain
+            radius: UISettings.controlRadius
+            color: control.pressed ? UISettings.highlight : UISettings.fgMain
+            border.width: control.activeFocus ? 2 : 0
+            border.color: UISettings.highlight
+
+            Rectangle
+            {
+                visible: control.pressed && control.showValueBubble
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.top
+                anchors.bottomMargin: 4
+                width: bubbleText.implicitWidth + 12
+                height: bubbleText.implicitHeight + 6
+                radius: UISettings.controlRadius
+                color: UISettings.bgStrong
+                border.width: 1
+                border.color: UISettings.bgLighter
+
+                Text
+                {
+                    id: bubbleText
+                    anchors.centerIn: parent
+                    font.family: UISettings.robotoFontName
+                    font.pixelSize: UISettings.textSizeDefault * 0.85
+                    color: UISettings.fgMain
+                    text: Math.round(control.value * 100) / 100
+                }
+            }
         }
 
     Rectangle

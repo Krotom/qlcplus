@@ -29,7 +29,7 @@ Rectangle
     height: UISettings.mediumItemHeight
     clip: true
 
-    color: isSelected ? UISettings.highlight : "#313F4A"
+    color: isSelected ? Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.22) : UISettings.bgMedium
 
     property Track trackRef: null
     property bool isSelected: false
@@ -53,12 +53,21 @@ Rectangle
             }
     }
 
+    // selection edge and divider
+    Rectangle
+    {
+        visible: trackRoot.isSelected
+        width: 3
+        height: parent.height
+        color: UISettings.highlight
+    }
+
     Rectangle
     {
         width: parent.width
-        height: 2
-        y: parent.height - 2
-        color: "#263039"
+        height: 1
+        y: parent.height - 1
+        color: UISettings.lineColor
     }
 
     IconButton
@@ -69,8 +78,8 @@ Rectangle
         z: 2
         width: parent.width / 6
         height: parent.height * 0.3
-        bgColor: "#8191A0"
-        checkedColor: "yellow"
+        bgColor: UISettings.bgControl
+        checkedColor: UISettings.soloColor
         imgSource: ""
         checkable: true
         tooltip: qsTr("Solo this track")
@@ -81,7 +90,7 @@ Rectangle
             anchors.centerIn: parent
             height: parent.height - 2
             label: "S"
-            labelColor: "#3C4A55"
+            labelColor: parent.checked ? UISettings.onFillColor : UISettings.fgLight
             fontSize: height - 2
             fontBold: true
         }
@@ -95,8 +104,8 @@ Rectangle
         z: 2
         width: parent.width / 6
         height: parent.height * 0.3
-        bgColor: "#8191A0"
-        checkedColor: "red"
+        bgColor: UISettings.bgControl
+        checkedColor: UISettings.cutColor
         checked: trackRef ? trackRef.mute : false
         imgSource: ""
         checkable: true
@@ -108,7 +117,7 @@ Rectangle
             anchors.centerIn: parent
             height: parent.height - 2
             label: "M"
-            labelColor: "#3C4A55"
+            labelColor: parent.checked ? UISettings.onFillColor : UISettings.fgLight
             fontSize: height - 2
             fontBold: true
         }

@@ -55,6 +55,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Show header")
                 }
 
@@ -71,6 +72,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Show enable button")
                 }
 
@@ -102,6 +104,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Exclude monitored functions")
                 }
 
@@ -132,6 +135,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Enable pages")
                 }
 
@@ -148,6 +152,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Circular pages scrolling")
                 }
 
@@ -168,6 +173,7 @@ Rectangle
                     RobotoText
                     {
                         height: gridItemsHeight
+                        labelColor: UISettings.fgLight
                         label: qsTr("Pages number")
                     }
 
@@ -212,6 +218,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Shortcuts")
                 }
                 CustomComboBox
@@ -228,6 +235,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Shortcut name")
                 }
                 CustomTextEdit

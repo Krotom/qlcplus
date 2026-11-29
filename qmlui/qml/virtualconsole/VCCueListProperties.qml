@@ -97,6 +97,7 @@ Rectangle
                   {
                       height: gridItemsHeight
                       Layout.fillWidth: true
+                      labelColor: UISettings.fgLight
                       label: qsTr("Play/Stop layout")
                   }
 
@@ -118,6 +119,7 @@ Rectangle
                       height: gridItemsHeight * 2
                       Layout.fillWidth: true
                       wrapText: true
+                      labelColor: UISettings.fgLight
                       label: qsTr("Next/Previous\n(when chaser is not running)")
                   }
 
@@ -154,6 +156,7 @@ Rectangle
                   {
                       height: gridItemsHeight
                       Layout.fillWidth: true
+                      labelColor: UISettings.fgLight
                       label: qsTr("Mode")
                   }
 
@@ -169,6 +172,7 @@ Rectangle
                   {
                       height: gridItemsHeight
                       Layout.fillWidth: true
+                      labelColor: UISettings.fgLight
                       label: qsTr("None")
                   }
 
@@ -184,6 +188,7 @@ Rectangle
                   {
                       height: gridItemsHeight
                       Layout.fillWidth: true
+                      labelColor: UISettings.fgLight
                       label: qsTr("Crossfade")
                   }
 
@@ -199,6 +204,7 @@ Rectangle
                   {
                       height: gridItemsHeight
                       Layout.fillWidth: true
+                      labelColor: UISettings.fgLight
                       label: qsTr("Steps")
                   }
               }

@@ -39,7 +39,7 @@ CustomPopupDialog
 
             Text
             {
-                color: "red"
+                color: UISettings.cutColor
                 font.family: UISettings.fontAwesomeFontName
                 font.pointSize: 50
                 text: FontAwesome.fa_triangle_exclamation
@@ -48,7 +48,7 @@ CustomPopupDialog
             Text
             {
                 color: UISettings.fgMain
-                linkColor: "#8AC800"
+                linkColor: UISettings.highlight
                 font.family: UISettings.robotoFontName
                 font.pixelSize: UISettings.textSizeDefault
                 text: "<h3>!! Warning !!</h3>\n" +
@@ -75,7 +75,7 @@ CustomPopupDialog
 
             Text
             {
-                color: "red"
+                color: UISettings.cutColor
                 font.family: UISettings.fontAwesomeFontName
                 font.pointSize: 50
                 text: FontAwesome.fa_triangle_exclamation

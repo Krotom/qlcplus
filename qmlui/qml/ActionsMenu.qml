@@ -209,16 +209,21 @@ Popup
         }
     }
 
+    BackupPopups { id: backupPopups }
+
     CustomPopupDialog
     {
         id: saveFirstPopup
         width: mainView.width / 2
-        height: mainView.height / 3
+        height: details.length ? implicitHeight : mainView.height / 3
         title: qsTr("Your project has changes")
         message: qsTr("Do you wish to save the current project first?\nChanges will be lost if you don't save them.")
         standardButtons: Dialog.Yes | Dialog.No | Dialog.Cancel
 
         property string action: ""
+
+        // what would be lost, worked out when the question is asked (also when quitting or opening another project)
+        onAboutToShow: details = qlcplus.unsavedChanges()
 
         onClicked: function(role)
         {
@@ -263,9 +268,9 @@ Popup
     background:
         Rectangle
         {
-            //radius: 2
+            radius: UISettings.controlRadius
             border.width: 1
-            border.color: UISettings.bgStronger
+            border.color: UISettings.bgLighter
             color: UISettings.bgStrong
         }
 
@@ -416,6 +421,20 @@ Popup
                 {
                     openDialog(App.SaveMode)
                     menuRoot.close()
+                }
+            }
+
+            ContextMenuEntry
+            {
+                id: fileRestore
+                faSource: FontAwesome.fa_clock_rotate_left
+                entryText: qsTr("Restore a previous version...")
+                onEntered: fileEntryEntered(null)
+
+                onClicked:
+                {
+                    menuRoot.close()
+                    backupPopups.openRestore()
                 }
             }
 
@@ -603,7 +622,7 @@ Popup
         {
             id: langEntry
             faSource: FontAwesome.fa_earth_europe
-            faColor: "deepskyblue"
+            faColor: UISettings.fgLight
             entryText: qsTr("Language")
             onEntered: submenuItem = languageMenu
 
@@ -633,6 +652,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_ca.svg"
                         iconWidth: flagSize
+                        monochrome: false
                         entryText: qsTr("Catalan")
                         onClicked: setLanguage("ca_ES")
                     }
@@ -641,6 +661,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_nl.svg"
                         iconWidth: flagSize
+                        monochrome: false
                         entryText: qsTr("Dutch")
                         onClicked: setLanguage("nl_NL")
                     }
@@ -657,6 +678,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_fr.svg"
                         iconWidth: flagSize
+                        monochrome: false
                         entryText: qsTr("French")
                         onClicked: setLanguage("fr_FR")
                     }
@@ -665,6 +687,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_de.svg"
                         iconWidth: flagSize
+                        monochrome: false
                         entryText: qsTr("German")
                         onClicked: setLanguage("de_DE")
                     }
@@ -673,6 +696,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_it.svg"
                         iconWidth: flagSize
+                        monochrome: false
                         entryText: qsTr("Italian")
                         onClicked: setLanguage("it_IT")
                     }
@@ -681,6 +705,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_jp.svg"
                         iconWidth: flagSize
+                        monochrome: false
                         entryText: qsTr("Japanese")
                         onClicked: setLanguage("ja_JP")
                     }
@@ -689,6 +714,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_pl.svg"
                         iconWidth: flagSize
+                        monochrome: false
                         entryText: qsTr("Polish")
                         onClicked: setLanguage("pl_PL")
                     }
@@ -697,6 +723,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_ru.svg"
                         iconWidth: flagSize
+                        monochrome: false
                         entryText: qsTr("Russian")
                         onClicked: setLanguage("ru_RU")
                     }
@@ -705,6 +732,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_es.svg"
                         iconWidth: flagSize
+                        monochrome: false
                         entryText: qsTr("Spanish")
                         onClicked: setLanguage("es_ES")
                     }
@@ -713,6 +741,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_ua.svg"
                         iconWidth: flagSize
+                        monochrome: false
                         entryText: qsTr("Ukrainian")
                         onClicked: setLanguage("uk_UA")
                     }
@@ -724,7 +753,7 @@ Popup
         {
             id: info
             faSource: FontAwesome.fa_circle_info
-            faColor: "skyblue"
+            faColor: UISettings.fgLight
             entryText: qsTr("About")
             onEntered: submenuItem = null
             onClicked:

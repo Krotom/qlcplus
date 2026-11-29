@@ -26,9 +26,9 @@ Item
     id: root
 
     readonly property var sectionIcons: ({
-        "Stage":           "🏛",
-        "Functions":       "🧩",
-        "Virtual Console": "🎛"
+        "Stage":           FontAwesome.fa_landmark,
+        "Functions":       FontAwesome.fa_layer_group,
+        "Virtual Console": FontAwesome.fa_sliders
     })
 
     // ── Header ──────────────────────────────────────────────────────────────
@@ -46,7 +46,7 @@ Item
             font.family: UISettings.robotoFontName
             font.pixelSize: UISettings.textSizeDefault * 1.5
             font.bold: true
-            color: "#DDDDEE"
+            color: UISettings.fgMain
         }
         Text
         {
@@ -54,7 +54,7 @@ Item
             text: qsTr("Review what will be created and press Generate. The wizard will build your show in a single step — fully undoable.")
             font.family: UISettings.robotoFontName
             font.pixelSize: UISettings.textSizeDefault * 0.95
-            color: "#888899"
+            color: UISettings.fgLight
             wrapMode: Text.WordWrap
         }
     }
@@ -84,7 +84,7 @@ Item
                 font.family: UISettings.robotoFontName
                 font.bold: true
                 font.pixelSize: UISettings.textSizeDefault
-                color: "#AAAACC"
+                color: UISettings.fgLight
             }
 
             Repeater
@@ -96,8 +96,8 @@ Item
                     Layout.fillWidth: true
                     Layout.preferredHeight: cardRow.implicitHeight + UISettings.listItemHeight * 0.7
                     radius: 10
-                    color: "#0E0E20"
-                    border.color: "#2A2A44"
+                    color: UISettings.bgStronger
+                    border.color: UISettings.lineColor
 
                     RowLayout
                     {
@@ -113,6 +113,8 @@ Item
                         {
                             Layout.alignment: Qt.AlignTop
                             text: root.sectionIcons[modelData.section] || "•"
+                            font.family: UISettings.fontAwesomeFontName
+                            color: UISettings.fgLight
                             font.pixelSize: UISettings.textSizeDefault * 1.5
                         }
 
@@ -128,7 +130,7 @@ Item
                                 font.family: UISettings.robotoFontName
                                 font.bold: true
                                 font.pixelSize: UISettings.textSizeDefault
-                                color: "white"
+                                color: UISettings.fgMain
                             }
                             Text
                             {
@@ -136,7 +138,7 @@ Item
                                 text: modelData.detail
                                 font.family: UISettings.robotoFontName
                                 font.pixelSize: UISettings.textSizeDefault * 0.88
-                                color: "#8888AA"
+                                color: UISettings.fgLight
                                 wrapMode: Text.WordWrap
                             }
                         }
@@ -150,8 +152,8 @@ Item
                 Layout.fillWidth: true
                 Layout.preferredHeight: effectsCol.implicitHeight + UISettings.listItemHeight * 0.7
                 radius: 10
-                color: "#0E0E20"
-                border.color: "#2A2A44"
+                color: UISettings.bgStronger
+                border.color: UISettings.lineColor
 
                 ColumnLayout
                 {
@@ -169,8 +171,8 @@ Item
                         font.family: UISettings.robotoFontName
                         font.bold: true
                         font.pixelSize: UISettings.textSizeDefault
-                        color: "white"
-                        text: qsTr("⚡  Selected effects")
+                        color: UISettings.fgMain
+                        text: qsTr("Selected effects")
                     }
 
                     Flow
@@ -188,8 +190,8 @@ Item
                                 height: efText.implicitHeight + 6
                                 width: efText.implicitWidth + 14
                                 radius: height / 2
-                                color: "#1A1A3A"
-                                border.color: "#E94560"
+                                color: UISettings.bgStrong
+                                border.color: UISettings.highlight
 
                                 Text
                                 {
@@ -198,7 +200,7 @@ Item
                                     text: modelData.name
                                     font.family: UISettings.robotoFontName
                                     font.pixelSize: UISettings.textSizeDefault * 0.78
-                                    color: "#DDAACC"
+                                    color: UISettings.fgLight
                                 }
                             }
                         }
@@ -214,7 +216,7 @@ Item
         {
             Layout.fillHeight: true
             Layout.preferredWidth: 1
-            color: "#2A2A44"
+            color: UISettings.bgStrong
         }
 
         // ── Right: VC layout preview ─────────────────────────────────────────
@@ -231,7 +233,7 @@ Item
                 font.family: UISettings.robotoFontName
                 font.bold: true
                 font.pixelSize: UISettings.textSizeDefault
-                color: "#AAAACC"
+                color: UISettings.fgLight
             }
 
             // Schematic mockup of the actual VC layout: ONE multipage frame with
@@ -242,8 +244,8 @@ Item
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: 10
-                color: "#080810"
-                border.color: "#2A2A44"
+                color: UISettings.bgStronger
+                border.color: UISettings.lineColor
                 clip: true
 
                 // Selected groups (page 1..N). Page 0 is the "All Groups" master.
@@ -272,11 +274,11 @@ Item
                     // ── Frame caption ────────────────────────────────────────
                     Text
                     {
-                        text: qsTr("🎛  Show Wizard  ·  multipage frame")
+                        text: qsTr("Show Wizard  ·  multipage frame")
                         font.family: UISettings.robotoFontName
                         font.pixelSize: UISettings.textSizeDefault * 0.78
                         font.bold: true
-                        color: "#7777AA"
+                        color: UISettings.fgLight
                     }
 
                     // ── Page-switch tabs (flash buttons): All Groups + each grp,
@@ -320,7 +322,7 @@ Item
                     }
 
                     // Separator
-                    Rectangle { width: parent.width; height: 1; color: "#1A1A30" }
+                    Rectangle { width: parent.width; height: 1; color: UISettings.lineColor }
 
                     // ── Current page body ────────────────────────────────────
                     Column
@@ -335,7 +337,7 @@ Item
                             font.family: UISettings.robotoFontName
                             font.pixelSize: UISettings.textSizeDefault * 0.8
                             font.bold: true
-                            color: vcMock.pageData.all ? "#E9C046" : "#AAAACC"
+                            color: vcMock.pageData.all ? UISettings.soloColor : UISettings.fgLight
                         }
 
                         // Intensity slider + XY pad
@@ -348,14 +350,14 @@ Item
                             Rectangle
                             {
                                 width: 16; height: 64
-                                radius: 6; color: "#0A0A1A"
-                                border.color: "#222244"
+                                radius: 6; color: UISettings.bgStronger
+                                border.color: UISettings.lineColor
                                 Rectangle
                                 {
                                     anchors.bottom: parent.bottom
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     width: 10; height: parent.height * 0.7
-                                    radius: 4; color: "#E94560"
+                                    radius: 4; color: UISettings.highlight
                                 }
                             }
 
@@ -364,12 +366,12 @@ Item
                             {
                                 visible: vcMock.pageData.hasMovement
                                 width: 64; height: 64
-                                radius: 4; color: "#0A0A1A"
-                                border.color: "#222244"
+                                radius: 4; color: UISettings.bgStronger
+                                border.color: UISettings.lineColor
                                 Rectangle
                                 {
                                     width: 10; height: 10
-                                    radius: 5; color: "#E94560"
+                                    radius: 5; color: UISettings.highlight
                                     x: 27; y: 27
                                 }
                             }
@@ -388,7 +390,7 @@ Item
                                     {
                                         width: 14; height: 14
                                         radius: 3; color: modelData
-                                        border.color: "#222244"
+                                        border.color: UISettings.lineColor
                                     }
                                 }
                             }
@@ -405,15 +407,15 @@ Item
                                 Rectangle
                                 {
                                     width: 30; height: 14
-                                    radius: 3; color: "#1A1A2A"
-                                    border.color: "#333355"
+                                    radius: 3; color: UISettings.bgMedium
+                                    border.color: UISettings.lineColor
                                 }
                             }
                         }
                     }
 
                     // Separator
-                    Rectangle { width: parent.width; height: 1; color: "#1A1A30" }
+                    Rectangle { width: parent.width; height: 1; color: UISettings.lineColor }
 
                     // ── Shared show-cue row (present on every page) ───────────
                     Flow
@@ -435,8 +437,8 @@ Item
                 Layout.fillWidth: true
                 Layout.preferredHeight: undoRow.implicitHeight + UISettings.listItemHeight * 0.5
                 radius: 8
-                color: "#0A1A0A"
-                border.color: "#1A4A1A"
+                color: UISettings.bgStronger
+                border.color: UISettings.bgLighter
 
                 RowLayout
                 {
@@ -452,7 +454,7 @@ Item
                         Layout.alignment: Qt.AlignTop
                         text: "↩"
                         font.pixelSize: UISettings.textSizeDefault * 1.1
-                        color: "#66AA66"
+                        color: UISettings.liveColor
                     }
                     Text
                     {
@@ -460,7 +462,7 @@ Item
                         text: qsTr("Everything the wizard creates is fully undoable with Ctrl+Z.")
                         font.family: UISettings.robotoFontName
                         font.pixelSize: UISettings.textSizeDefault * 0.85
-                        color: "#66AA66"
+                        color: UISettings.liveColor
                         wrapMode: Text.WordWrap
                     }
                 }

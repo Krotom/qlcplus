@@ -30,7 +30,7 @@ Item
         {
             id: 0,
             name: qsTr("Club Night"),
-            icon: "🎉",
+            icon: FontAwesome.fa_champagne_glasses,
             description: qsTr("Fast chasers, strobe hits, RGB chases, BPM-locked effects. Built for high energy dance floors."),
             stage: qsTr("Box / Club"),
             palette: ["#E94560", "#7C5C9F", "#0044FF"],
@@ -39,7 +39,7 @@ Item
         {
             id: 1,
             name: qsTr("Concert / Live"),
-            icon: "🎸",
+            icon: FontAwesome.fa_guitar,
             description: qsTr("Position presets, color washes, audience blinders, movement EFX. Designed for live performances."),
             stage: qsTr("Rock Stage"),
             palette: ["#FF4500", "#FFA500", "#FFD700"],
@@ -48,7 +48,7 @@ Item
         {
             id: 2,
             name: qsTr("Theatrical"),
-            icon: "🎭",
+            icon: FontAwesome.fa_masks_theater,
             description: qsTr("Scene-based, slow fades, warm colors, gobo patterns, position presets. For theatre and dance."),
             stage: qsTr("Theatre"),
             palette: ["#FFD700", "#FFA07A", "#E8D5B7"],
@@ -57,7 +57,7 @@ Item
         {
             id: 3,
             name: qsTr("Architectural"),
-            icon: "🏛",
+            icon: FontAwesome.fa_landmark,
             description: qsTr("Gentle pixel chases, color blends, ambient loops. Ideal for permanent installations."),
             stage: qsTr("Open Space"),
             palette: ["#00CED1", "#40E0D0", "#7FFFD4"],
@@ -66,7 +66,7 @@ Item
         {
             id: 4,
             name: qsTr("Custom"),
-            icon: "⚙",
+            icon: FontAwesome.fa_gear,
             description: qsTr("Choose your own effects and settings in the next steps. Nothing is pre-selected."),
             stage: qsTr("Any"),
             palette: ["#888888", "#AAAAAA", "#CCCCCC"],
@@ -86,7 +86,7 @@ Item
             label: qsTr("What kind of show are you creating?")
             fontSize: UISettings.textSizeDefault * 1.5
             fontBold: true
-            labelColor: "#DDDDEE"
+            labelColor: UISettings.fgMain
         }
 
         RobotoText
@@ -95,7 +95,7 @@ Item
             Layout.topMargin: 4
             label: qsTr("Your choice sets sensible defaults for stage layout and effects — you can customise everything in the next steps.")
             fontSize: UISettings.textSizeDefault
-            labelColor: "#888899"
+            labelColor: UISettings.fgLight
         }
 
         Item { Layout.preferredHeight: UISettings.listItemHeight * 0.8 }

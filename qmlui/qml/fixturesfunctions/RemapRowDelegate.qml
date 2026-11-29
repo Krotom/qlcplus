@@ -151,7 +151,7 @@ Item
                 width: height
                 height: rowRoot.rowH - 4
                 faSource: FontAwesome.fa_link_slash
-                faColor: "yellow"
+                faColor: UISettings.soloColor
                 tooltip: qsTr("Remove all connections for this fixture")
                 onClicked: rowRoot.disconnectClicked(rowData.fxId)
             }
@@ -164,7 +164,7 @@ Item
                 width: height
                 height: rowRoot.rowH - 4
                 faSource: FontAwesome.fa_trash_can
-                faColor: "darkred"
+                faColor: UISettings.cutColor
                 tooltip: qsTr("Remove this target fixture")
                 onClicked: rowRoot.removeClicked(rowData.fxId)
             }
@@ -223,7 +223,7 @@ Item
                 width: height
                 height: rowRoot.rowH - 4
                 faSource: FontAwesome.fa_link_slash
-                faColor: "yellow"
+                faColor: UISettings.soloColor
                 tooltip: qsTr("Remove connection for this channel")
                 onClicked: rowRoot.disconnectChannelClicked(rowData.fxId, rowData.chIdx)
             }

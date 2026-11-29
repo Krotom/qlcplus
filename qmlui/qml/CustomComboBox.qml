@@ -305,8 +305,8 @@ ComboBox
             implicitHeight: delegateHeight
             color: control.hovered ? UISettings.bgLight : UISettings.bgControl
             border.width: 1
-            border.color: UISettings.bgStrong
-            radius: 3
+            border.color: UISettings.lineColor
+            radius: UISettings.controlRadius
         }
 
     popup:

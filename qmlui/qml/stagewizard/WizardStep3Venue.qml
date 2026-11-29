@@ -31,28 +31,28 @@ Item
         {
             id: 0,
             name: qsTr("Open Space"),
-            icon: "⬜",
+            icon: FontAwesome.fa_border_all,
             description: qsTr("Plain floor with no scenic elements. Good for temporary rigs and general-purpose events."),
             bestFor: [qsTr("Architectural"), qsTr("Custom")]
         },
         {
             id: 1,
             name: qsTr("Box / Club"),
-            icon: "🏠",
+            icon: FontAwesome.fa_house,
             description: qsTr("Four walls and a ceiling. Truss along the perimeter. Best for club nights and small venues."),
             bestFor: [qsTr("Club Night")]
         },
         {
             id: 2,
             name: qsTr("Rock Stage"),
-            icon: "🎸",
+            icon: FontAwesome.fa_guitar,
             description: qsTr("Raised stage with front truss and vertical columns. Standard for concerts and live shows."),
             bestFor: [qsTr("Concert / Live")]
         },
         {
             id: 3,
             name: qsTr("Theatre"),
-            icon: "🎭",
+            icon: FontAwesome.fa_masks_theater,
             description: qsTr("Proscenium arch, front-of-house bars, side booms. Classic theatrical rig."),
             bestFor: [qsTr("Theatrical")]
         }
@@ -73,14 +73,14 @@ Item
             label: qsTr("Venue type")
             fontSize: UISettings.textSizeDefault * 1.3
             fontBold: true
-            labelColor: "#DDDDEE"
+            labelColor: UISettings.fgMain
         }
         RobotoText
         {
             Layout.fillWidth: true
             label: qsTr("Fixtures are automatically positioned following industry rigging conventions.")
             fontSize: UISettings.textSizeDefault * 0.9
-            labelColor: "#888899"
+            labelColor: UISettings.fgLight
             wrapText: true
         }
 
@@ -98,8 +98,8 @@ Item
                 readonly property bool isSelected: stageWizard && stageWizard.stageType === modelData.id
                 property bool hovered: false
 
-                color: isSelected ? "#1E1040" : (hovered ? "#1A1A3A" : "#111128")
-                border.color: isSelected ? "#E94560" : (hovered ? "#555577" : "#2A2A44")
+                color: isSelected ? UISettings.bgStronger : (hovered ? UISettings.bgStrong : UISettings.bgStronger)
+                border.color: isSelected ? UISettings.highlight : (hovered ? UISettings.bgLighter : UISettings.lineColor)
                 border.width: isSelected ? 2 : 1
 
                 Behavior on color        { ColorAnimation { duration: 150 } }
@@ -130,6 +130,8 @@ Item
                     Text
                     {
                         text: modelData.icon
+                        font.family: UISettings.fontAwesomeFontName
+                        color: UISettings.fgLight
                         font.pixelSize: UISettings.textSizeDefault * 1.8
                         Layout.alignment: Qt.AlignVCenter
                     }
@@ -151,7 +153,7 @@ Item
                                 font.family: UISettings.robotoFontName
                                 font.pixelSize: UISettings.textSizeDefault * 1.05
                                 font.bold: true
-                                color: stageCard.isSelected ? "#E94560" : "white"
+                                color: stageCard.isSelected ? UISettings.highlight : UISettings.fgMain
                             }
 
                             // "Best for" tags
@@ -163,7 +165,7 @@ Item
                                     height: bfText.implicitHeight + 6
                                     width: bfText.implicitWidth + 12
                                     radius: height / 2
-                                    color: "#2A1030"
+                                    color: UISettings.bgStronger
 
                                     Text
                                     {
@@ -172,7 +174,7 @@ Item
                                         text: modelData
                                         font.family: UISettings.robotoFontName
                                         font.pixelSize: UISettings.textSizeDefault * 0.72
-                                        color: "#E94560"
+                                        color: UISettings.highlight
                                     }
                                 }
                             }
@@ -186,7 +188,7 @@ Item
                             text: modelData.description
                             font.family: UISettings.robotoFontName
                             font.pixelSize: UISettings.textSizeDefault * 0.82
-                            color: "#777799"
+                            color: UISettings.fgMedium
                             wrapMode: Text.WordWrap
                         }
                     }
@@ -197,7 +199,7 @@ Item
                         width: UISettings.listItemHeight * 0.6
                         height: width
                         radius: width / 2
-                        color: "#E94560"
+                        color: UISettings.highlight
                         visible: stageCard.isSelected
 
                         Text
@@ -207,7 +209,7 @@ Item
                             font.family: UISettings.robotoFontName
                             font.pixelSize: UISettings.textSizeDefault * 0.85
                             font.bold: true
-                            color: "white"
+                            color: UISettings.fgMain
                         }
                     }
                 }
@@ -221,7 +223,7 @@ Item
             label: qsTr("Stage size (metres)")
             fontSize: UISettings.textSizeDefault * 1.0
             fontBold: true
-            labelColor: "#AAAACC"
+            labelColor: UISettings.fgLight
         }
 
         RowLayout
@@ -247,7 +249,7 @@ Item
                         label: modelData.key
                         fontSize: UISettings.textSizeDefault
                         fontBold: true
-                        labelColor: "#888899"
+                        labelColor: UISettings.fgLight
                     }
 
                     TextField
@@ -255,7 +257,7 @@ Item
                         id: dimField
                         Layout.preferredWidth: UISettings.bigItemHeight
                         height: UISettings.listItemHeight
-                        color: "white"
+                        color: UISettings.fgMain
                         font.family: UISettings.robotoFontName
                         font.pixelSize: UISettings.textSizeDefault
                         horizontalAlignment: TextInput.AlignHCenter
@@ -271,8 +273,8 @@ Item
                         background: Rectangle
                         {
                             radius: 4
-                            color: "#0E0E20"
-                            border.color: dimField.activeFocus ? "#0978FF" : "#2A2A44"
+                            color: UISettings.bgStronger
+                            border.color: dimField.activeFocus ? UISettings.highlight : UISettings.lineColor
                             border.width: 1
                         }
 
@@ -295,7 +297,7 @@ Item
             Layout.fillWidth: true
             label: qsTr("Suggested from your fixture count. Adjust if your real stage differs.")
             fontSize: UISettings.textSizeDefault * 0.8
-            labelColor: "#666688"
+            labelColor: UISettings.fgMedium
             wrapText: true
         }
 
@@ -311,7 +313,7 @@ Item
         anchors.left: leftPanel.right
         anchors.leftMargin: UISettings.listItemHeight * 0.5
         width: 1
-        color: "#2A2A44"
+        color: UISettings.bgStrong
     }
 
     // ── Right: Placement summary ─────────────────────────────────────────────
@@ -329,7 +331,7 @@ Item
             label: qsTr("Automatic fixture placement")
             fontSize: UISettings.textSizeDefault * 1.3
             fontBold: true
-            labelColor: "#DDDDEE"
+            labelColor: UISettings.fgMain
         }
 
         RobotoText
@@ -337,7 +339,7 @@ Item
             Layout.fillWidth: true
             label: qsTr("Based on the roles you assigned, fixtures will be positioned as follows. No manual placement needed.")
             fontSize: UISettings.textSizeDefault * 0.9
-            labelColor: "#888899"
+            labelColor: UISettings.fgLight
             wrapText: true
         }
 
@@ -355,7 +357,7 @@ Item
                 width: ListView.view.width
                 height: UISettings.listItemHeight * 1.1
                 radius: 8
-                color: "#0E0E20"
+                color: UISettings.bgStronger
 
                 readonly property var rolePlacement: [
                     qsTr("Front truss, high — aimed at stage centre ~45°"),
@@ -382,7 +384,7 @@ Item
                         Layout.alignment: Qt.AlignVCenter
                         label: modelData.name
                         fontBold: true
-                        labelColor: "white"
+                        labelColor: UISettings.fgMain
                     }
 
                     RobotoText
@@ -390,7 +392,7 @@ Item
                         Layout.alignment: Qt.AlignVCenter
                         implicitHeight: UISettings.listItemHeight
                         label: "→"
-                        labelColor: "#555577"
+                        labelColor: UISettings.fgMedium
                     }
 
                     RobotoText
@@ -400,7 +402,7 @@ Item
                         implicitHeight: UISettings.listItemHeight
                         label: rolePlacement[modelData.role] || ""
                         fontSize: UISettings.textSizeDefault * 0.85
-                        labelColor: "#8888AA"
+                        labelColor: UISettings.fgLight
                         wrapText: true
                     }
 
@@ -410,7 +412,7 @@ Item
                         implicitHeight: UISettings.listItemHeight
                         label: modelData.fixtureCount + "x"
                         fontSize: UISettings.textSizeDefault * 0.85
-                        labelColor: "#555566"
+                        labelColor: UISettings.fgMedium
                     }
                 }
             }

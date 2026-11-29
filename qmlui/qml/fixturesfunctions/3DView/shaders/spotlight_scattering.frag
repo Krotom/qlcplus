@@ -99,7 +99,18 @@ void main()
     if(distance(begP,intersectBackgroundP) < distance(begP, fsPos))
         endP =  intersectBackgroundP;
 
-    float stepLength = distance(begP, endP) / float(raymarchSteps);
+    if (raymarchSteps <= 0 || lightIntensity <= 0.0)
+    {
+        MGL_FRAG_COLOR = vec4(0.0, 0.0, 0.0, 0.0);
+        return;
+    }
+
+    // raymarchSteps is the budget for a ray as long as the whole cone. A shorter ray (a beam that
+    // ends on the floor or a wall a few metres away) gets the same sample spacing with fewer samples
+    float rayLength = distance(begP, endP);
+    float minStep = 0.5 * coneDistCutoff / float(raymarchSteps);
+    int steps = clamp(int(ceil(rayLength / minStep)), min(8, raymarchSteps), raymarchSteps);
+    float stepLength = rayLength / float(steps);
 
     vec3 p = begP;
 
@@ -109,13 +120,13 @@ void main()
 
     float accum = 0.0;
     int i;
-    float beta = 2.0e-5;
 
-    // precalculate fixed math
-    float g = 0.67;
-    float pmFactor = ((1.0) / (4.0 * 3.14)) * ((3.0 * (1.0 - g * g)) / (2.0 * (2.0 + g * g)));
+    // (the phase function that used to be worked out here at every step, with a pow(), was never
+    // used in the sum, so it is gone)
+    mat2x2 goboRot = mat2x2(goboRotation.x, goboRotation.y, goboRotation.z, goboRotation.w);
+    float invConeLength = 1.0 / coneDistCutoff;
 
-    for (i = 0; i < raymarchSteps; ++i)
+    for (i = 0; i < steps; ++i)
     {
         float shadowMask = 1.0f;
         if(useShadows == 1)
@@ -127,13 +138,10 @@ void main()
         }
 
         float dist = distance(p, lightPos);
-        float cos_theta = dot(l, -rd);
-        float pm = pmFactor * ((1.0 + cos_theta * cos_theta) / (pow(1.0 + g * g - 2.0 * g * cos_theta, 3.0 / 2.0)));
-        vec3 pf = p * 0.5;
 
         vec4 myq = lightViewMatrix * vec4(p.xyz, 1.0);
-        float r = coneTopRadius + (coneBottomRadius - coneTopRadius) * ((abs(myq.z) - 0.5 * headLength) / coneDistCutoff);
-        vec2 tc = mat2x2(goboRotation.x, goboRotation.y, goboRotation.z, goboRotation.w) * (((-myq.xy) * (1.0 / r))) * 0.5 + 0.5;
+        float r = coneTopRadius + (coneBottomRadius - coneTopRadius) * ((abs(myq.z) - 0.5 * headLength) * invConeLength);
+        vec2 tc = goboRot * (((-myq.xy) * (1.0 / r))) * 0.5 + 0.5;
 
         vec4 gSample = SAMPLE_TEX2D(goboTex, tc.xy);
 

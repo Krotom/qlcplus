@@ -69,6 +69,7 @@ Column
     {
         id: nodeBgRect
         color: nodeIconImg.visible ? "transparent" : UISettings.sectionHeader
+        // hairline between rows
         width: nodeContainer.width
         height: UISettings.listItemHeight
         z: 1
@@ -86,13 +87,14 @@ Column
             border.color: UISettings.fgMedium
         }
 
-        // selection rectangle
+        // selection: accent tint plus a 3 px edge on the left
         Rectangle
         {
             anchors.fill: parent
-            radius: 3
-            color: UISettings.highlight
+            color: Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.22)
             visible: isSelected
+
+            Rectangle { width: 3; height: parent.height; color: UISettings.highlight }
         }
 
         RowLayout
@@ -248,7 +250,7 @@ Column
                         width: height
                         border.width: 0
                         faSource: checked ? FontAwesome.fa_eye : FontAwesome.fa_eye_slash
-                        faColor: checked ? "#00FF00" : UISettings.fgMedium
+                        faColor: checked ? UISettings.liveColor : UISettings.fgMedium
                         bgColor: "transparent"
                         checkedColor: "transparent"
                         checkable: true
@@ -269,7 +271,7 @@ Column
                         width: height
                         border.width: 0
                         faSource: checked ? FontAwesome.fa_lock : FontAwesome.fa_lock_open
-                        faColor: checked ? "#00FF00" : UISettings.fgMedium
+                        faColor: checked ? UISettings.liveColor : UISettings.fgMedium
                         bgColor: "transparent"
                         checkedColor: "transparent"
                         checkable: true
@@ -290,7 +292,7 @@ Column
                         width: height
                         border.width: 0
                         faSource: FontAwesome.fa_arrows_left_right
-                        faColor: checked ? "#00FF00" : UISettings.fgMedium
+                        faColor: checked ? UISettings.liveColor : UISettings.fgMedium
                         bgColor: "transparent"
                         checkedColor: "transparent"
                         checkable: true
@@ -312,7 +314,7 @@ Column
                         width: height
                         border.width: 0
                         faSource: FontAwesome.fa_arrows_up_down
-                        faColor: checked ? "#00FF00" : UISettings.fgMedium
+                        faColor: checked ? UISettings.liveColor : UISettings.fgMedium
                         bgColor: "transparent"
                         checkedColor: "transparent"
                         checkable: true

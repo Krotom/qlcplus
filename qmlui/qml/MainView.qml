@@ -35,6 +35,17 @@ Rectangle
 
     property string currentContext: ""
 
+    // file name of the project, refreshed when a project is loaded or saved
+    readonly property string projectName:
+    {
+        var trigger = qlcplus.docLoaded + qlcplus.docModified
+        var f = qlcplus.fileName()
+        if (!f)
+            return qsTr("Untitled project")
+        var parts = f.split(/[\\/]/)
+        return parts[parts.length - 1]
+    }
+
     // Window edges overlaid by system UI (e.g. Android status/navigation bars
     // drawn edge-to-edge). Interactive items must stay inside these margins.
     readonly property bool isAndroid: Qt.platform.os === "android"
@@ -133,6 +144,22 @@ Rectangle
         mainViewLoader.source = qmlRes
     }
 
+    /** Unload and load the same view again, so that it re-reads its state (e.g. after a theme reset) */
+    function reloadResource(qmlRes)
+    {
+        mainViewLoader.source = ""
+        reloadTimer.res = qmlRes
+        reloadTimer.restart()
+    }
+
+    Timer
+    {
+        id: reloadTimer
+        interval: 40
+        property string res: ""
+        onTriggered: mainViewLoader.source = res
+    }
+
     function showScalingInfo()
     {
         scalingInfoPopup.open()
@@ -164,16 +191,21 @@ Rectangle
         width: parent.width - mainView.safeLeft - mainView.safeRight
         height: UISettings.iconSizeDefault
         z: 50
-        gradient: Gradient
+        color: UISettings.bgStrong
+
+        Rectangle
         {
-            GradientStop { position: 0; color: UISettings.toolbarStartMain }
-            GradientStop { position: 1; color: UISettings.toolbarEnd }
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 1
+            color: UISettings.lineColor
         }
 
         RowLayout
         {
-            spacing: 5
+            spacing: 4
             anchors.fill: parent
+            anchors.rightMargin: 8
 
             ButtonGroup { id: menuBarGroup }
 
@@ -187,15 +219,17 @@ Rectangle
                 autoExclusive: false
                 checkable: false
 
-                Image
+                Rectangle
                 {
                     visible: qlcplus.docModified
-                    source: "qrc:/filesave.svg"
-                    x: 1
-                    y: parent.height - height - 1
-                    height: parent.height / 3
-                    width: height
-                    sourceSize: Qt.size(width, height)
+                    x: 3
+                    y: parent.height - height - 5
+                    width: UISettings.iconSizeDefault * 0.22
+                    height: width
+                    radius: width / 2
+                    color: UISettings.soloColor
+                    border.width: 1
+                    border.color: UISettings.bgStrong
                 }
             }
             MenuBarEntry
@@ -206,7 +240,7 @@ Rectangle
                 property string ctxRes: "qrc:/FixturesAndFunctions.qml"
 
                 //visible: qlcplus.accessMask & App.AC_FunctionEditing
-                imgSource: "qrc:/editor.svg"
+                faSource: FontAwesome.fa_lightbulb
                 entryText: qsTr("Fixtures & Functions")
                 checked: false
                 ButtonGroup.group: menuBarGroup
@@ -224,7 +258,7 @@ Rectangle
                 property string ctxRes: "qrc:/VirtualConsole.qml"
 
                 visible: qlcplus.accessMask & App.AC_VCControl
-                imgSource: "qrc:/virtualconsole.svg"
+                faSource: FontAwesome.fa_table_cells
                 entryText: qsTr("Virtual Console")
                 ButtonGroup.group: menuBarGroup
                 onCheckedChanged:
@@ -246,7 +280,7 @@ Rectangle
                 property string ctxRes: "qrc:/SimpleDesk.qml"
 
                 visible: qlcplus.accessMask & App.AC_SimpleDesk
-                imgSource: "qrc:/simpledesk.svg"
+                faSource: FontAwesome.fa_sliders
                 entryText: qsTr("Simple Desk")
                 ButtonGroup.group: menuBarGroup
                 onCheckedChanged:
@@ -268,7 +302,7 @@ Rectangle
                 property string ctxRes: "qrc:/ShowManager.qml"
 
                 visible: qlcplus.accessMask & App.AC_ShowManager
-                imgSource: "qrc:/showmanager.svg"
+                faSource: FontAwesome.fa_film
                 entryText: qsTr("Show Manager")
                 ButtonGroup.group: menuBarGroup
                 onCheckedChanged:
@@ -290,7 +324,7 @@ Rectangle
                 property string ctxRes: "qrc:/InputOutputManager.qml"
 
                 visible: qlcplus.accessMask & App.AC_InputOutput
-                imgSource: "qrc:/inputoutput.svg"
+                faSource: FontAwesome.fa_arrow_right_arrow_left
                 entryText: qsTr("Input/Output")
                 ButtonGroup.group: menuBarGroup
                 onCheckedChanged:
@@ -304,6 +338,21 @@ Rectangle
                     contextManager.detachContext("IOMGR")
                 }
             }
+            // ################## PROJECT NAME ##################
+            Text
+            {
+                id: projectLabel
+                visible: mainView.width > 1100
+                Layout.alignment: Qt.AlignVCenter
+                Layout.leftMargin: 16
+                Layout.maximumWidth: mainView.width * 0.16
+                elide: Text.ElideMiddle
+                font.family: UISettings.robotoFontName
+                font.pixelSize: UISettings.textSizeDefault * 0.9
+                color: qlcplus.docModified ? UISettings.fgLight : UISettings.fgMedium
+                text: mainView.projectName + (qlcplus.docModified ? "  \u2022" : "")
+            }
+
             Rectangle
             {
                 // acts like an horizontal spacer
@@ -321,6 +370,7 @@ Rectangle
                 implicitHeight: UISettings.iconSizeDefault
                 Layout.alignment: Qt.AlignTop
                 bgColor: "transparent"
+                border.width: 0
                 imgSource: "qrc:/dmxdump.svg"
                 imgMargins: 10
                 tooltip: qsTr("Dump DMX values on a Scene")
@@ -354,9 +404,9 @@ Rectangle
                     y: parent.height - height + 3
                     width: sceneDump.width * 0.4
                     height: width
-                    color: "red"
+                    color: UISettings.highlight
                     border.width: 1
-                    border.color: UISettings.fgMain
+                    border.color: UISettings.bgStrong
                     radius: 3
                     clip: true
                     visible: sceneDump.bubbleLabel !== "0" ? true : false
@@ -430,7 +480,7 @@ Rectangle
                         width: UISettings.iconSizeMedium
                         height: width
                         radius: width / 4
-                        color: "red"
+                        color: UISettings.highlight
 
                         RobotoText
                         {
@@ -470,9 +520,10 @@ Rectangle
             // ################## BEATS ##################
             RobotoText
             {
-                label: "BPM: " + (ioManager.bpmNumber > 0 ? ioManager.bpmNumber : qsTr("Off"))
-                color: gsMouseArea.containsMouse ? UISettings.bgLight : "transparent"
-                fontSize: UISettings.textSizeDefault
+                label: "BPM  " + (ioManager.bpmNumber > 0 ? ioManager.bpmNumber : qsTr("Off"))
+                labelColor: UISettings.fgLight
+                color: gsMouseArea.containsMouse ? UISettings.hoverFill : "transparent"
+                fontSize: UISettings.textSizeDefault * 0.9
                 Layout.alignment: Qt.AlignTop
                 implicitWidth: width
                 implicitHeight: parent.height
@@ -508,7 +559,7 @@ Rectangle
                 ColorAnimation on color
                 {
                     id: cAnim
-                    from: "#00FF00"
+                    from: UISettings.liveColor
                     to: UISettings.fgMedium
                     // half the duration of the current BPM
                     duration: ioManager.bpmNumber ? 30000 / ioManager.bpmNumber : 200
@@ -533,54 +584,72 @@ Rectangle
                 color: "transparent"
             }
 
-            // ################## STOP ALL FUNCTIONS ##################
-            IconButton
+            Rectangle
             {
-                id: stopAllButton
-                implicitWidth: UISettings.iconSizeDefault
-                implicitHeight: UISettings.iconSizeDefault
-                Layout.alignment: Qt.AlignTop
-                enabled: runningCount ? true : false
-                bgColor: "transparent"
-                faSource: FontAwesome.fa_octagon
-                faColor: "red"
-                tooltip: qsTr("Stop all the running functions")
+                // thin divider before the status cluster
+                Layout.alignment: Qt.AlignVCenter
+                Layout.leftMargin: 2
+                Layout.rightMargin: 4
+                implicitWidth: 1
+                implicitHeight: parent.height * 0.5
+                color: UISettings.lineColor
+            }
 
-                onClicked: qlcplus.stopAllFunctions()
+            // ################## STATUS CLUSTER ##################
+            // Output state that matters on stage, always visible: blackout, stop all, widget mute, DMX output
+            StatusChip
+            {
+                id: blackoutChip
+                Layout.alignment: Qt.AlignVCenter
+                faSource: FontAwesome.fa_moon
+                label: qsTr("Blackout")
+                showLabel: mainView.width > 1700
+                tooltip: active ? qsTr("Blackout is ON: all outputs are dark. Click to release (Ctrl+B)")
+                                : qsTr("Blackout all the outputs (Ctrl+B)")
+                active: ioManager.blackout
+                activeColor: UISettings.cutColor
+                onClicked: ioManager.blackout = !ioManager.blackout
+            }
 
+            StatusChip
+            {
+                id: stopAllChip
+                Layout.alignment: Qt.AlignVCenter
                 property int runningCount: qlcplus.runningFunctionsCount
+                enabled: runningCount > 0
+                faSource: FontAwesome.fa_stop
+                label: qsTr("Stop all")
+                showLabel: mainView.width > 1700
+                badge: runningCount
+                tooltip: qsTr("Stop all the running functions")
+                onClicked: qlcplus.stopAllFunctions()
+            }
 
-                onRunningCountChanged: console.log("Functions running: " + runningCount)
+            StatusChip
+            {
+                id: muteChip
+                Layout.alignment: Qt.AlignVCenter
+                visible: virtualConsole ? true : false
+                faSource: FontAwesome.fa_volume_xmark
+                label: active ? qsTr("Muted") : qsTr("Mute")
+                showLabel: mainView.width > 1700
+                active: virtualConsole ? virtualConsole.muteActive : false
+                activeColor: UISettings.cutColor
+                tooltip: active ? qsTr("Some Virtual Console widgets are muted or soloed. Click to clear")
+                                : qsTr("Mute all the Virtual Console widgets")
+                onClicked: virtualConsole.setAllMuted(!virtualConsole.muteActive)
+            }
 
-                RobotoText
-                {
-                    anchors.centerIn: parent
-                    height: parent.height * 0.2
-                    fontSize: height
-                    label: "STOP"
-                }
-
-                Rectangle
-                {
-                    x: parent.width / 2
-                    y: parent.height / 2
-                    width: parent.width * 0.4
-                    height: width
-                    color: UISettings.highlight
-                    border.width: 1
-                    border.color: UISettings.fgMain
-                    radius: 3
-                    clip: true
-                    visible: stopAllButton.runningCount
-
-                    RobotoText
-                    {
-                        anchors.centerIn: parent
-                        height: parent.height * 0.7
-                        label: stopAllButton.runningCount
-                        fontSize: height
-                    }
-                }
+            StatusChip
+            {
+                id: dmxChip
+                Layout.alignment: Qt.AlignVCenter
+                clickable: false
+                label: qsTr("DMX")
+                showLabel: mainView.width > 1350
+                dotColor: ioManager.blackout ? UISettings.cutColor : (qlcplus.runningFunctionsCount > 0 ? UISettings.liveColor : UISettings.fgMedium)
+                idleColor: UISettings.fgMedium
+                tooltip: ioManager.blackout ? qsTr("DMX output: blackout") : (qlcplus.runningFunctionsCount > 0 ? qsTr("DMX output: functions running") : qsTr("DMX output: idle"))
             }
 
         } // end of RowLayout
@@ -615,6 +684,40 @@ Rectangle
     }
 
     PopupNetworkConnect { id: clientAccessPopup }
+
+    // ################## SHORTCUTS ##################
+    Shortcut { sequence: "Ctrl+1"; enabled: fnfEntry.visible; onActivated: fnfEntry.checked = true }
+    Shortcut { sequence: "Ctrl+2"; enabled: vcEntry.visible; onActivated: vcEntry.checked = true }
+    Shortcut { sequence: "Ctrl+3"; enabled: sdEntry.visible; onActivated: sdEntry.checked = true }
+    Shortcut { sequence: "Ctrl+4"; enabled: smEntry.visible; onActivated: smEntry.checked = true }
+    Shortcut { sequence: "Ctrl+5"; enabled: ioEntry.visible; onActivated: ioEntry.checked = true }
+    Shortcut { sequence: "Ctrl+B"; onActivated: ioManager.blackout = !ioManager.blackout }
+    Shortcut { sequence: "Ctrl+K"; enabled: mainToolbar.visible; onActivated: commandPalette.open() }
+
+    CommandPalette
+    {
+        id: commandPalette
+        views: [
+            { title: qsTr("Fixtures & Functions"), glyph: FontAwesome.fa_lightbulb, run: function() { fnfEntry.checked = true } },
+            { title: qsTr("Virtual Console"), glyph: FontAwesome.fa_table_cells, run: function() { vcEntry.checked = true } },
+            { title: qsTr("Simple Desk"), glyph: FontAwesome.fa_sliders, run: function() { sdEntry.checked = true } },
+            { title: qsTr("Show Manager"), glyph: FontAwesome.fa_film, run: function() { smEntry.checked = true } },
+            { title: qsTr("Input/Output"), glyph: FontAwesome.fa_arrow_right_arrow_left, run: function() { ioEntry.checked = true } }
+        ]
+        actions: [
+            { title: ioManager.blackout ? qsTr("Release blackout") : qsTr("Blackout"), sub: "Ctrl+B", run: function() { ioManager.blackout = !ioManager.blackout } },
+            { title: qsTr("Stop all functions"), run: function() { qlcplus.stopAllFunctions() } },
+            { title: virtualConsole && virtualConsole.muteActive ? qsTr("Clear mute and solo") : qsTr("Mute all widgets"),
+              run: function() { if (virtualConsole) virtualConsole.setAllMuted(!virtualConsole.muteActive) } },
+            { title: qsTr("Save project"), run: function() { mainView.saveProject() } },
+            { title: qsTr("Open the Actions menu"), run: function() { actionsMenu.open() } }
+        ]
+        onFixtureRequested: (name) =>
+        {
+            fnfEntry.checked = true
+            fixtureManager.searchFilter = name
+        }
+    }
 
     CustomPopupDialog
     {

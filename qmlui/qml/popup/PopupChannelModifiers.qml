@@ -271,7 +271,7 @@ CustomPopupDialog
                     width: UISettings.iconSizeMedium
                     height: width
                     faSource: FontAwesome.fa_plus
-                    faColor: "limegreen"
+                    faColor: UISettings.liveColor
                     tooltip: qsTr("Insert a modified value after the selected")
                     onClicked: popupRoot.addHandler()
                 }
@@ -282,7 +282,7 @@ CustomPopupDialog
                     width: UISettings.iconSizeMedium
                     height: width
                     faSource: FontAwesome.fa_minus
-                    faColor: "crimson"
+                    faColor: UISettings.cutColor
                     tooltip: qsTr("Delete the selected modifier value")
                     onClicked: popupRoot.removeHandler()
                 }
@@ -355,7 +355,7 @@ CustomPopupDialog
                     var ctx = getContext("2d")
                     ctx.globalAlpha = 1.0
                     ctx.fillStyle = UISettings.bgStronger
-                    ctx.strokeStyle = "yellow"
+                    ctx.strokeStyle = String(UISettings.soloColor)
                     ctx.lineWidth = 1
 
                     var x1, y1, x2, y2
@@ -396,7 +396,7 @@ CustomPopupDialog
                         x: (origDMX * modPreview.dX) - (width / 2)
                         y: modPreview.height - (modDMX * modPreview.dY) - (height / 2)
                         radius: width / 2
-                        color: modPreview.selectedPointIndex === index ? UISettings.highlight : "yellow"
+                        color: modPreview.selectedPointIndex === index ? UISettings.highlight : UISettings.soloColor
 
                         MouseArea
                         {

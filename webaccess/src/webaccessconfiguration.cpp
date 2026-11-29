@@ -143,6 +143,19 @@ QString WebAccessConfiguration::getIOConfigHTML(const Doc *doc)
         html += " onchange=\"ioChanged('PASSTHROUGH', " + QString::number(i) + ", this.checked);\">";
         html += tr("Passthrough") + "</label></td>\n";
 
+        // DMX input priority and the channels the console owns (console on top)
+        Universe *uniObj = ioMap->universe(i);
+        const int ptMode = uniObj ? uniObj->passthroughMode() : 0;
+        html += "<td><select onchange=\"ioChanged('PASSTHROUGHMODE', " + QString::number(i) + ", this.value);\">";
+        html += QString("<option value=\"0\"%1>%2</option>").arg(ptMode == 0 ? " selected=\"selected\"" : "").arg(tr("Highest value wins"));
+        html += QString("<option value=\"1\"%1>%2</option>").arg(ptMode == 1 ? " selected=\"selected\"" : "").arg(tr("Console on top"));
+        html += QString("<option value=\"3\"%1>%2</option>").arg(ptMode == 3 ? " selected=\"selected\"" : "").arg(tr("Console on top, zero releases"));
+        html += QString("<option value=\"2\"%1>%2</option>").arg(ptMode == 2 ? " selected=\"selected\"" : "").arg(tr("Console underneath"));
+        html += "</select>\n";
+        html += QString("<input type=\"text\" value=\"%1\" style=\"width:10em\" title=\"1,5-12,512\" onchange=\"ioChanged('PASSTHROUGHCHANNELS', %2, this.value);\">")
+                .arg((uniObj ? uniObj->passthroughChannels() : QString("1-512")).toHtmlEscaped()).arg(i);
+        html += "</td>\n";
+
         html += "</tr>\n";
     }
     html += "</table>\n";

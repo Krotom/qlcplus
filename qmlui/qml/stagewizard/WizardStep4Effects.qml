@@ -27,11 +27,11 @@ Item
     id: root
 
     readonly property var familyIcons: ({
-        "Color":     "🎨",
-        "Intensity": "💡",
-        "Movement":  "🎯",
-        "Matrix":    "▦",
-        "Show Cues": "🎬"
+        "Color":     FontAwesome.fa_palette,
+        "Intensity": FontAwesome.fa_lightbulb,
+        "Movement":  FontAwesome.fa_crosshairs,
+        "Matrix":    FontAwesome.fa_table_cells,
+        "Show Cues": FontAwesome.fa_film
     })
 
     readonly property var familyColors: ({
@@ -82,13 +82,13 @@ Item
                 label: qsTr("Effects & functions to generate")
                 fontSize: UISettings.textSizeDefault * 1.3
                 fontBold: true
-                labelColor: "#DDDDEE"
+                labelColor: UISettings.fgMain
             }
             RobotoText
             {
                 label: qsTr("Pre-selected based on your show type. Greyed items need fixtures with the matching capability.")
                 fontSize: UISettings.textSizeDefault * 0.9
-                labelColor: "#888899"
+                labelColor: UISettings.fgLight
                 //wrapText: true
             }
         }
@@ -102,7 +102,7 @@ Item
             height: UISettings.listItemHeight * 0.9
             width: countText.implicitWidth + 20
             radius: height / 2
-            color: "#E94560"
+            color: UISettings.highlight
 
             property int selectedCount: 0
 
@@ -128,7 +128,7 @@ Item
                 font.family: UISettings.robotoFontName
                 font.pixelSize: UISettings.textSizeDefault * 0.9
                 font.bold: true
-                color: "white"
+                color: UISettings.fgMain
             }
 
             Connections
@@ -182,16 +182,16 @@ Item
                         radius: 8
 
                         // Icon
-                        RobotoText
+                        Text
                         {
                             id: famIcon
                             anchors.left: parent.left
                             anchors.leftMargin: 12
                             anchors.verticalCenter: parent.verticalCenter
-                            height: parent.height
-                            label: root.familyIcons[modelData.family] || "•"
-                            fontSize: UISettings.textSizeDefault * 1.3
-                            labelColor: "white"
+                            text: root.familyIcons[modelData.family] || "•"
+                            font.family: UISettings.fontAwesomeFontName
+                            font.pixelSize: UISettings.textSizeDefault * 1.3
+                            color: UISettings.fgMain
                         }
 
                         // Family name
@@ -204,7 +204,7 @@ Item
                             label: modelData.family
                             fontSize: UISettings.textSizeDefault * 1.1
                             fontBold: true
-                            labelColor: "white"
+                            labelColor: UISettings.fgMain
                         }
 
                         // Select all / none for this family
@@ -217,7 +217,7 @@ Item
                             height: UISettings.listItemHeight * 0.65
                             width: allText.width + 14
                             radius: height / 2
-                            color: "#00000033"
+                            color: UISettings.bgStronger
                             property bool famHover: false
 
                             MouseArea
@@ -241,7 +241,7 @@ Item
                                 anchors.centerIn: parent
                                 label: qsTr("All / None")
                                 fontSize: UISettings.textSizeDefault * 0.78
-                                labelColor: allNoneBtn.famHover ? "white" : "#AAAACC"
+                                labelColor: allNoneBtn.famHover ? UISettings.fgMain : UISettings.fgLight
                             }
                         }
                     }

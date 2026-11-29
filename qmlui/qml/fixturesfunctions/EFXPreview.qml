@@ -84,7 +84,7 @@ Rectangle
         onPaint:
         {
             context.globalAlpha = 1.0;
-            context.fillStyle = sphereView ? "black" : "white";
+            context.fillStyle = sphereView ? "black" : String(UISettings.bgStronger);
             context.lineWidth = 1;
 
             context.clearRect(0, 0, width, height);
@@ -280,7 +280,7 @@ Rectangle
             if (sphereView == false)
             {
                 var scaleFactor = height / 255;
-                context.strokeStyle = "black";
+                context.strokeStyle = String(UISettings.highlight);
                 context.lineWidth = 1;
 
                 context.beginPath();

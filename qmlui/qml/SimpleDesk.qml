@@ -54,8 +54,8 @@ Rectangle
 
         handle: Rectangle
         {
-            implicitHeight: screenPixelDensity * UISettings.scalingFactor * 0.9
-            color: SplitHandle.hovered || SplitHandle.pressed ? UISettings.highlight : UISettings.bgLighter
+            implicitHeight: screenPixelDensity * UISettings.scalingFactor * 0.7
+            color: SplitHandle.hovered || SplitHandle.pressed ? UISettings.highlight : UISettings.lineColor
         }
 
         // Top view (faders)
@@ -73,20 +73,21 @@ Rectangle
                 width: parent.width
                 height: UISettings.iconSizeDefault
                 z: 10
-                gradient: Gradient
-                {
-                    GradientStop { position: 0; color: UISettings.toolbarStartSub }
-                    GradientStop { position: 1; color: UISettings.toolbarEnd }
-                }
+                color: UISettings.bgStrong
+
+                Rectangle { y: parent.height - 1; width: parent.width; height: 1; color: UISettings.lineColor }
 
                 RowLayout
                 {
                     anchors.fill: parent
-                    spacing: 5
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 6
 
                     RobotoText
                     {
                         label: qsTr("Universe")
+                        labelColor: UISettings.fgMedium
                     }
 
                     CustomComboBox
@@ -102,9 +103,11 @@ Rectangle
                     // universe reset button
                     IconButton
                     {
-                        faSource: FontAwesome.fa_xmark
-                        faColor: UISettings.bgControl
-                        tooltip: qsTr("Reset the whole universe")
+                        height: UISettings.iconSizeDefault * 0.8
+                        width: height
+                        faSource: FontAwesome.fa_rotate_left
+                        faColor: UISettings.fgLight
+                        tooltip: qsTr("Release every overridden channel of this universe")
                         onClicked:
                         {
                             simpleDesk.resetUniverse(viewUniverseCombo.currentIndex)
@@ -191,7 +194,7 @@ Rectangle
                         color: {
                             if (isOverride)
                             {
-                                return "red"
+                                return Qt.rgba(UISettings.soloColor.r, UISettings.soloColor.g, UISettings.soloColor.b, 0.13)
                             }
                             else
                             {
@@ -205,6 +208,16 @@ Rectangle
                         }
                         border.width: 1
                         border.color: UISettings.borderColorDark
+
+                        // overridden channel: an amber cap on the strip, the value and the reset button turn amber too
+                        Rectangle
+                        {
+                            visible: chRoot.isOverride
+                            z: 5
+                            width: parent.width
+                            height: 3
+                            color: UISettings.soloColor
+                        }
 
                         property Fixture fixtureObj: model.cRef
                         property int chDisplay: model.chDisplay
@@ -270,6 +283,7 @@ Rectangle
                                 showControls: false
                                 padding: 0
                                 horizontalAlignment: Qt.AlignHCenter
+                                font.bold: chRoot.isOverride
                                 value: dmxValues ? model.chValue : (model.chValue / 255.0) * 100.0
                                 onValueModified:
                                 {
@@ -287,7 +301,7 @@ Rectangle
                                 // Item.focusPolicy exists only from Qt 6.7
                                 Component.onCompleted: if ("focusPolicy" in this) focusPolicy = Qt.NoFocus
                                 fontSize: UISettings.textSizeDefault
-                                labelColor: UISettings.fgMain
+                                labelColor: chRoot.isOverride ? UISettings.soloColor : UISettings.fgLight
                                 fontBold: true
                                 label: index + 1
                             }
@@ -295,9 +309,15 @@ Rectangle
                             // channel reset button
                             IconButton
                             {
-                                faSource: FontAwesome.fa_xmark
-                                faColor: UISettings.bgControl
-                                tooltip: qsTr("Reset the channel")
+                                width: parent.width * 0.8
+                                Layout.alignment: Qt.AlignHCenter
+                                height: UISettings.listItemHeight
+                                faSource: FontAwesome.fa_rotate_left
+                                faColor: chRoot.isOverride ? UISettings.soloColor : UISettings.fgMedium
+                                bgColor: "transparent"
+                                border.width: 0
+                                enabled: chRoot.isOverride
+                                tooltip: qsTr("Release the channel")
                                 focusPolicy: Qt.NoFocus
                                 onClicked:
                                 {
@@ -328,14 +348,22 @@ Rectangle
                 width: parent.width / 2
                 height: parent.height
 
-                RobotoText
+                Rectangle
                 {
                     id: fixtureHeader
                     z: 2
                     width: parent.width
-                    color: UISettings.sectionHeader
-                    label: qsTr("Fixture List")
-                    leftMargin: 5
+                    height: UISettings.iconSizeDefault * 0.85
+                    color: UISettings.bgMedium
+
+                    Rectangle { width: 3; height: parent.height * 0.5; anchors.verticalCenter: parent.verticalCenter; color: UISettings.highlight }
+                    RobotoText
+                    {
+                        x: 12
+                        height: parent.height
+                        fontBold: true
+                        label: qsTr("Fixture List")
+                    }
                 }
 
                 ListView
@@ -353,15 +381,25 @@ Rectangle
                         {
                             id: fixtureDelegate
                             width: fixtureList.width
-                            height: UISettings.listItemHeight
-                            color: fixtureList.currentIndex == index ? UISettings.highlight : "transparent"
+                            height: UISettings.rowHeight
+                            color: fixtureList.currentIndex == index ? UISettings.selectionFill : (fxHover.hovered ? UISettings.hoverFill : "transparent")
+
+                            HoverHandler { id: fxHover }
+
+                            Rectangle
+                            {
+                                visible: fixtureList.currentIndex == index
+                                width: 3
+                                height: parent.height
+                                color: UISettings.highlight
+                            }
 
                             property Fixture fixtureObj: modelData
 
                             IconTextEntry
                             {
                                 width: parent.width
-                                height: UISettings.listItemHeight
+                                height: UISettings.rowHeight
 
                                 tLabel: fixtureObj.name
                                 iSrc: fixtureObj.iconResource(true)
@@ -382,8 +420,9 @@ Rectangle
                             RobotoText
                             {
                                 x: parent.width - width
-                                height: UISettings.listItemHeight
-                                rightMargin: 5
+                                height: UISettings.rowHeight
+                                rightMargin: 10
+                                labelColor: UISettings.fgMedium
                                 label: (fixtureObj.address + 1) + " - " + (fixtureObj.address + fixtureObj.channels)
                             }
                         }
@@ -396,20 +435,42 @@ Rectangle
                 width: parent.width / 2
                 height: parent.height
 
-                RobotoText
+                Rectangle
                 {
                     id: historyHeader
                     z: 2
                     width: parent.width - keypad.width
-                    leftMargin: 7
-                    color: UISettings.sectionHeader
-                    label: qsTr("Commands history")
+                    height: UISettings.iconSizeDefault * 0.85
+                    color: UISettings.bgMedium
+
+                    Rectangle { width: 3; height: parent.height * 0.5; anchors.verticalCenter: parent.verticalCenter; color: UISettings.highlight }
+                    RobotoText
+                    {
+                        x: 12
+                        height: parent.height
+                        fontBold: true
+                        label: qsTr("Commands history")
+                    }
+
+                    RobotoText
+                    {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
+                        height: parent.height
+                        width: parent.width - 190
+                        wrapText: true
+                        fontSize: UISettings.textSizeDefault * 0.75
+                        textHAlign: Text.AlignRight
+                        label: simpleDesk.keypadFeedback
+                        labelColor: simpleDesk.keypadFeedbackError ? UISettings.cutColor : UISettings.fgMedium
+                    }
 
                     Rectangle
                     {
-                        width: 2
+                        x: parent.width - 1
+                        width: 1
                         height: parent.height
-                        color: UISettings.bgLight
+                        color: UISettings.lineColor
                     }
                 }
 
@@ -433,7 +494,7 @@ Rectangle
                                 y: parent.height - 1
                                 width: parent.width
                                 height: 1
-                                color: UISettings.bgLight
+                                color: UISettings.lineColor
                             }
 
                             MouseArea
@@ -445,9 +506,10 @@ Rectangle
 
                     Rectangle
                     {
-                        width: 2
+                        x: parent.width - 1
+                        width: 1
                         height: parent.height
-                        color: UISettings.bgLight
+                        color: UISettings.lineColor
                     }
                 }
             }
@@ -460,8 +522,8 @@ Rectangle
 
                 onExecuteCommand: (cmd) =>
                 {
-                    simpleDesk.sendKeypadCommand(cmd)
-                    keypad.commandString = ""
+                    if (simpleDesk.sendKeypadCommand(cmd))
+                        keypad.commandString = ""
                 }
             }
         }

@@ -119,7 +119,7 @@ Rectangle
                             width: acDelegate.width
                             height: 1
                             y: acDelegate.height - 1
-                            color: UISettings.bgLight
+                            color: UISettings.lineColor
                         }
                     }
                 }// MouseArea

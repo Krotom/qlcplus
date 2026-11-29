@@ -152,11 +152,7 @@ Rectangle
                                 id: chEditToolbar
                                 width: channelSection.width
                                 height: UISettings.iconSizeDefault
-                                gradient: Gradient
-                                {
-                                    GradientStop { position: 0; color: UISettings.toolbarStartSub }
-                                    GradientStop { position: 1; color: UISettings.toolbarEnd }
-                                }
+                                color: UISettings.toolbarStartSub
 
                                 RowLayout
                                 {
@@ -190,7 +186,7 @@ Rectangle
                                     {
                                         id: delChButton
                                         faSource: FontAwesome.fa_minus
-                                        faColor: "crimson"
+                                        faColor: UISettings.cutColor
                                         tooltip: qsTr("Remove the selected channel(s)")
                                         enabled: modeChanSelector.itemsCount
 
@@ -521,11 +517,7 @@ Rectangle
                             id: headEditToolbar
                             width: headSection.width
                             height: UISettings.iconSizeDefault
-                            gradient: Gradient
-                            {
-                                GradientStop { position: 0; color: UISettings.toolbarStartSub }
-                                GradientStop { position: 1; color: UISettings.toolbarEnd }
-                            }
+                            color: UISettings.toolbarStartSub
 
                             RowLayout
                             {
@@ -535,7 +527,7 @@ Rectangle
                                 {
                                     id: delHeadButton
                                     faSource: FontAwesome.fa_minus
-                                    faColor: "crimson"
+                                    faColor: UISettings.cutColor
                                     tooltip: qsTr("Remove the selected emitter(s)")
                                     enabled: modeHeadSelector.itemsCount
 

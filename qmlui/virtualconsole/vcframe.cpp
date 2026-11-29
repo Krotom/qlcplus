@@ -691,8 +691,8 @@ void VCFrame::removeWidgetFromPageMap(VCWidget *widget)
 
 void VCFrame::setDisabled(bool disable)
 {
-    if (isDisabled() != disable)
-        Tardis::instance()->enqueueAction(Tardis::VCFrameSetDisabled, id(), isDisabled(), disable);
+    if (isLocallyDisabled() != disable)
+        Tardis::instance()->enqueueAction(Tardis::VCFrameSetDisabled, id(), isLocallyDisabled(), disable);
 
     for (VCWidget *widget : children(true)) // C++11
         widget->setDisabled(disable);
@@ -1058,9 +1058,10 @@ void VCFrame::updateFeedback()
     {
         // temporarily revert the disabled state otherwise
         // this feedback will never go through
+        const bool wasDisabled = m_isDisabled;
         m_isDisabled = false;
         sendFeedback(0, INPUT_ENABLE_ID, VCWidget::LowerValue);
-        m_isDisabled = true;
+        m_isDisabled = wasDisabled;
     }
     else
     {
@@ -1481,7 +1482,7 @@ bool VCFrame::saveXML(QXmlStreamWriter *doc) const
     doc->writeTextElement(KXMLQLCVCFrameIsCollapsed, isCollapsed() ? KXMLQLCTrue : KXMLQLCFalse);
 
     /* Disabled */
-    doc->writeTextElement(KXMLQLCVCFrameIsDisabled, isDisabled() ? KXMLQLCTrue : KXMLQLCFalse);
+    doc->writeTextElement(KXMLQLCVCFrameIsDisabled, isLocallyDisabled() ? KXMLQLCTrue : KXMLQLCFalse);
 
     /* Optional PIN */
     if (PIN() != 0)

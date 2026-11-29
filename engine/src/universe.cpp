@@ -33,6 +33,7 @@
 #include "inputpatch.h"
 #include "qlcmacros.h"
 #include "universe.h"
+#include "passthroughmath.h"
 #include "function.h"
 #include "qlcfile.h"
 #include "utils.h"
@@ -70,6 +71,11 @@ Universe::Universe(quint32 id, GrandMaster *gm, QObject *parent)
     , m_blackoutValues(new QByteArray(UNIVERSE_SIZE, char(0)))
     , m_passthroughValues()
 {
+    m_passthroughMode = PassthroughHighest;
+    m_passthroughOwned = QByteArray(UNIVERSE_SIZE, char(1));
+    m_parkedValues = QByteArray(UNIVERSE_SIZE, char(0));
+    m_parkedNext = QByteArray(UNIVERSE_SIZE, char(0));
+
     m_modifiers.fill(NULL, UNIVERSE_SIZE);
 
     connect(m_grandMaster, SIGNAL(valueChanged(uchar)),
@@ -320,6 +326,7 @@ void Universe::tick()
 void Universe::processFaders(uint elapsedMs)
 {
     flushInput();
+    m_parkedNext.fill(char(0));
     zeroIntensityChannels();
 
     QList<QSharedPointer<GenericFader>> activeFaders;
@@ -352,6 +359,8 @@ void Universe::processFaders(uint elapsedMs)
 
     foreach (const QSharedPointer<GenericFader> &fader, activeFaders)
         fader->write(this, elapsedMs);
+
+    refreshParkedChannels();
 
     bool dataChanged = hasChanged();
     const QByteArray postGM = QByteArray::fromRawData(m_postGMValues->constData(), m_usedChannels);
@@ -432,12 +441,7 @@ void Universe::applyPassthroughValues(int address, int range)
         return;
 
     for (int i = address; i < address + range && i < UNIVERSE_SIZE; i++)
-    {
-        if (static_cast<uchar>(m_postGMValues->at(i)) < static_cast<uchar>(m_passthroughValues->at(i))) // HTP merge
-        {
-            (*m_postGMValues)[i] = (*m_passthroughValues)[i];
-        }
-    }
+        (*m_postGMValues)[i] = static_cast<char>(applyPassthrough(i, static_cast<uchar>(m_postGMValues->at(i))));
 }
 
 void Universe::zeroIntensityChannels()
@@ -548,16 +552,85 @@ uchar Universe::applyModifiers(int channel, uchar value)
 
 uchar Universe::applyPassthrough(int channel, uchar value)
 {
-    if (m_passthrough)
+    if (!m_passthrough)
+        return value;
+
+    // a parked channel (Simple Desk) is always above the DMX input, see passthroughmath.h for the rules
+    return mergePassthrough(m_passthroughMode, m_passthroughOwned.at(channel) != 0, value,
+                            static_cast<uchar>(m_passthroughValues->at(channel)), m_parkedValues.at(channel) != 0);
+}
+
+void Universe::setPassthroughMode(int mode)
+{
+    mode = qBound(int(PassthroughHighest), mode, int(PassthroughConsoleOnTopRelease));
+    if (mode == m_passthroughMode)
+        return;
+
+    m_passthroughMode = mode;
+    refreshPostGMValues();
+    emit passthroughModeChanged();
+}
+
+int Universe::passthroughMode() const
+{
+    return m_passthroughMode;
+}
+
+bool Universe::setPassthroughChannels(const QString &channels)
+{
+    bool set[UNIVERSE_SIZE];
+    if (!parseChannelList(channels.toStdString(), set, UNIVERSE_SIZE))
+        return false;
+
+    QByteArray owned(UNIVERSE_SIZE, char(0));
+    for (int i = 0; i < UNIVERSE_SIZE; i++)
+        owned[i] = set[i] ? 1 : 0;
+
+    if (owned == m_passthroughOwned)
+        return true;
+
+    m_passthroughOwned = owned;
+    refreshPostGMValues();
+    emit passthroughModeChanged();
+    return true;
+}
+
+QString Universe::passthroughChannels() const
+{
+    bool set[UNIVERSE_SIZE];
+    for (int i = 0; i < UNIVERSE_SIZE; i++)
+        set[i] = m_passthroughOwned.at(i) != 0;
+    return QString::fromStdString(formatChannelList(set, UNIVERSE_SIZE));
+}
+
+void Universe::refreshPostGMValues()
+{
+    for (int i = 0; i < UNIVERSE_SIZE; i++)
+        updatePostGMValue(i);
+}
+
+bool Universe::writeOverride(int address, uchar value)
+{
+    if (address >= 0 && address < UNIVERSE_SIZE)
     {
-        const uchar passthroughValue = static_cast<uchar>(m_passthroughValues->at(channel));
-        if (value < passthroughValue) // HTP merge
-        {
-            return passthroughValue;
-        }
+        m_parkedNext[address] = char(1);
+        m_parkedValues[address] = char(1);
     }
 
-    return value;
+    return write(address, value, true);
+}
+
+void Universe::refreshParkedChannels()
+{
+    // channels that stopped being overridden fall back under the rules of the DMX input
+    for (int i = 0; i < UNIVERSE_SIZE; i++)
+    {
+        if (m_parkedValues.at(i) != m_parkedNext.at(i))
+        {
+            m_parkedValues[i] = m_parkedNext.at(i);
+            updatePostGMValue(i);
+        }
+    }
 }
 
 void Universe::updatePostGMValue(int channel)
@@ -1133,6 +1206,33 @@ bool Universe::loadXML(QXmlStreamReader &root, int index, InputOutputMap *ioMap)
         setPassthrough(false);
     }
 
+    if (attrs.hasAttribute(KXMLQLCUniversePassthroughMode))
+    {
+        const QString mode = attrs.value(KXMLQLCUniversePassthroughMode).toString();
+        if (mode == "console-on-top")
+            setPassthroughMode(PassthroughConsoleOnTop);
+        else if (mode == "console-below")
+            setPassthroughMode(PassthroughConsoleBelow);
+        else if (mode == "console-on-top-release")
+            setPassthroughMode(PassthroughConsoleOnTopRelease);
+        else
+            setPassthroughMode(PassthroughHighest);
+    }
+
+    if (attrs.hasAttribute(KXMLQLCUniversePassthroughChannels))
+    {
+        setPassthroughChannels(attrs.value(KXMLQLCUniversePassthroughChannels).toString());
+    }
+    else if (attrs.hasAttribute(KXMLQLCUniversePassthroughFirst) && attrs.hasAttribute(KXMLQLCUniversePassthroughLast))
+    {
+        // projects saved by the first version of the priority feature stored a single range
+        int first = qBound(1, attrs.value(KXMLQLCUniversePassthroughFirst).toInt(), UNIVERSE_SIZE);
+        int last = qBound(1, attrs.value(KXMLQLCUniversePassthroughLast).toInt(), UNIVERSE_SIZE);
+        if (last < first)
+            qSwap(first, last);
+        setPassthroughChannels(first == last ? QString::number(first) : QString("%1-%2").arg(first).arg(last));
+    }
+
     while (root.readNextStartElement())
     {
         QXmlStreamAttributes pAttrs = root.attributes();
@@ -1296,7 +1396,18 @@ bool Universe::saveXML(QXmlStreamWriter *doc) const
     doc->writeAttribute(KXMLQLCUniverseID, QString::number(id()));
 
     if (passthrough() == true)
+    {
         doc->writeAttribute(KXMLQLCUniversePassthrough, KXMLQLCTrue);
+
+        if (m_passthroughMode != PassthroughHighest)
+            doc->writeAttribute(KXMLQLCUniversePassthroughMode,
+                                m_passthroughMode == PassthroughConsoleOnTop ? "console-on-top" :
+                                m_passthroughMode == PassthroughConsoleOnTopRelease ? "console-on-top-release" : "console-below");
+
+        const QString channels = passthroughChannels();
+        if (channels != QLatin1String("1-512"))
+            doc->writeAttribute(KXMLQLCUniversePassthroughChannels, channels);
+    }
 
     if (inputPatch() != NULL)
     {

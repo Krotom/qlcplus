@@ -239,6 +239,17 @@ public:
     /** @reimp */
     void setDisabled(bool disable) override;
 
+protected:
+    void silenceChanged(bool silenced) override;
+
+private:
+    /** Pending "zero on mute": write 0 to the DMX bar channels at the next cycle */
+    bool m_zeroPending = false;
+
+public:
+
+public:
+
 private:
     /** Map used to lookup a GenericFader instance for a Universe ID */
     QMap<quint32, QSharedPointer<GenericFader> > m_fadersMap;

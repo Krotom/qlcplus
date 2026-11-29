@@ -21,6 +21,7 @@
 #define VCXYPAD_H
 
 #include <QVector3D>
+#include <QElapsedTimer>
 #include <QPointer>
 #include <QHash>
 
@@ -51,6 +52,9 @@ class VCXYPad : public VCWidget, public DMXSource
     Q_PROPERTY(QRectF floorRangeArea READ floorRangeArea NOTIFY floorRangeAreaChanged FINAL)
     Q_PROPERTY(qreal floorHeightMax READ floorHeightMax CONSTANT)
     Q_PROPERTY(qreal floorHeightStep READ floorHeightStep CONSTANT)
+    Q_PROPERTY(bool floorAllowTip READ floorAllowTip WRITE setFloorAllowTip NOTIFY floorAllowTipChanged FINAL)
+    Q_PROPERTY(qreal floorMaxSpeed READ floorMaxSpeed WRITE setFloorMaxSpeed NOTIFY floorMaxSpeedChanged FINAL)
+    Q_PROPERTY(QVariantList floorZones READ floorZones NOTIFY floorZonesChanged FINAL)
 
     Q_PROPERTY(QVariant fixtureList READ fixtureList NOTIFY fixtureListChanged)
     Q_PROPERTY(QVariantList fixturePositions READ fixturePositions NOTIFY fixturePositionsChanged)
@@ -151,6 +155,31 @@ public:
     qreal floorHeightMax() const;
     qreal floorHeightStep() const;
 
+    /** Let a head tip over the vertical to reach a spot with less movement
+     *  (see floormath.h). On by default; off keeps to whole-turn solutions */
+    bool floorAllowTip() const;
+    void setFloorAllowTip(bool allow);
+
+    /** Fastest Pan / Tilt movement in floor mode, in degrees per second. 0 = no limit */
+    qreal floorMaxSpeed() const;
+    void setFloorMaxSpeed(qreal degreesPerSecond);
+
+    /** Keep-out zones on the stage floor, as a list of { x0, z0, x1, z1 } in metres.
+     *  A floor target inside one is moved to the nearest point outside */
+    QVariantList floorZones() const;
+    Q_INVOKABLE void addFloorZone();
+    Q_INVOKABLE void setFloorZone(int index, qreal x0, qreal z0, qreal x1, qreal z1);
+    Q_INVOKABLE void removeFloorZone(int index);
+
+    /** Aim trim (degrees) of the selected fixture entries: the first one's values,
+     *  and whether the selection has different ones */
+    Q_INVOKABLE QVariantMap headsTrimInfo(QVariantList heads);
+    Q_INVOKABLE void setHeadsTrim(QVariantList heads, qreal panTrim, qreal tiltTrim);
+
+    /** Switch to floor control and put the target in the middle of the stage, ignoring
+     *  the keep-out zones, so that each beam can be trimmed onto a marker placed there */
+    Q_INVOKABLE void calibrate();
+
 signals:
     void invertedAppearanceChanged();
     void displayModeChanged();
@@ -161,6 +190,9 @@ signals:
     void floorPositionChanged();
     void floorSizeChanged();
     void floorRangeAreaChanged();
+    void floorAllowTipChanged();
+    void floorMaxSpeedChanged();
+    void floorZonesChanged();
 
 private:
     bool m_invertedAppearance;
@@ -173,6 +205,10 @@ private:
 
     bool m_floorControl;
     QVector3D m_floorPosition;
+    bool m_floorAllowTip = true;
+    qreal m_floorMaxSpeed = 0.0;
+    QList<QRectF> m_floorZones; //!< x0, z0 / width, depth in metres, normalized
+    bool m_floorIgnoreZones = false;
 
     /** Flag raised while a position change is driven by external input, so
      *  that setCurrentPosition doesn't echo a feedback straight back to the
@@ -224,6 +260,10 @@ public:
          *  unused: the group is resolved to its heads at DMX write time, so
          *  that adding/removing fixtures from the group is picked up. */
         quint32 m_groupID;
+
+        /** Aim trim in degrees, added to the Pan / Tilt travel position in floor mode */
+        qreal m_panTrim;
+        qreal m_tiltTrim;
     } XYPadFixture;
 
     /** Add a Fixture Group or a Universe to this XY Pad.
@@ -382,6 +422,18 @@ public:
     /** @reimp */
     void setDisabled(bool disable) override;
 
+protected:
+    void silenceChanged(bool silenced) override;
+
+private:
+    /** Pending "zero on mute": write 0 to the pan / tilt channels at the next cycle */
+    bool m_zeroPending = false;
+    void writeZero(QList<Universe *> universes);
+
+public:
+
+public:
+
 private:
     void updateChannel(FadeChannel *fc, uchar value);
 
@@ -389,16 +441,35 @@ private:
      *  the current floor position. Used when floor control is enabled. */
     void writeDMXFloor(QList<Universe *> universes);
 
-    /** On fixtures with more than 360° of Pan travel, the same direction can
-     *  be reached at several Pan angles (e.g. 30° and 390° on a 540° head).
-     *  Pick the one closest to where the fixture is already pointing, so that
-     *  dragging across the stage keeps moving the head the short way instead
-     *  of sweeping it back through the centre. Tilt is never altered. */
-    qreal resolvePanDegrees(const Fixture *fixture, qreal panDeg);
+    /** Pan / Tilt values (in \a values) that point the fixtures at a floor position, with the pose of every fixture
+     *  in degrees of travel (\a pose). \a lastPan / \a lastTilt are what the heads were last aimed at and are
+     *  updated, so a trial run can work on copies. */
+    void computeFloorAim(const QVector3D &position, const QList<quint32> &fixtureIDs,
+                         const QHash<quint32, QPointF> &trims, QList<SceneValue> &values,
+                         QHash<quint32, qreal> &lastPan, QHash<quint32, qreal> &lastTilt,
+                         QHash<quint32, QPointF> &pose);
+
+    /** The point on the floor the heads are really aimed at: it walks to m_floorPosition along a straight line,
+     *  at a pace the heads can follow (see floorStepFraction() in floormath.h) */
+    QVector3D m_aimPosition;
+    bool m_aimValid = false;
+    bool m_floorWalking = false;
+    /** Current pace of the aiming point (degrees per second of the farthest axis) */
+    double m_walkSpeed = 0.0;
+    QElapsedTimer m_aimClock;
+    /** Pan / Tilt (degrees of travel) of every fixture at the last aim */
+    QHash<quint32, QPointF> m_lastAimPose;
+
+    /** On heads that pan more than one turn and tilt past the vertical the same spot
+     *  is reached in several ways: the Pan / Tilt pair is chosen in writeDMXFloor() with
+     *  chooseFloorAim() (floormath.h), keeping the movement short and away from the end stops. */
 
     /** Last Pan angle (degrees) commanded per fixture in floor mode, used to
      *  resolve the wrap-around ambiguity above */
     QHash<quint32, qreal> m_lastFloorPan;
+
+    /** Last Tilt travel position (degrees) commanded per fixture in floor mode */
+    QHash<quint32, qreal> m_lastFloorTilt;
 
 public slots:
     void slotUniverseWritten(quint32 idx, const QByteArray& universeData);

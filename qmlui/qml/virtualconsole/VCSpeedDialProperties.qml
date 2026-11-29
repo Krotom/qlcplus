@@ -92,6 +92,7 @@ Rectangle
                                 {
                                     width: functionList.funcColWidth
                                     height: UISettings.listItemHeight
+                                    labelColor: UISettings.fgLight
                                     label: qsTr("Function")
                                     color: UISettings.sectionHeader
                                 }
@@ -101,6 +102,7 @@ Rectangle
                                 {
                                     width: functionList.fInColWidth
                                     height: UISettings.listItemHeight
+                                    labelColor: UISettings.fgLight
                                     label: qsTr("Fade In Factor")
                                     color: UISettings.sectionHeader
                                 }
@@ -110,6 +112,7 @@ Rectangle
                                 {
                                     width: functionList.fOutColWidth
                                     height: UISettings.listItemHeight
+                                    labelColor: UISettings.fgLight
                                     label: qsTr("Fade Out Factor")
                                     color: UISettings.sectionHeader
                                 }
@@ -119,6 +122,7 @@ Rectangle
                                 {
                                     width: functionList.durColWidth
                                     height: UISettings.listItemHeight
+                                    labelColor: UISettings.fgLight
                                     label: qsTr("Duration Factor (+tap)")
                                     color: UISettings.sectionHeader
                                 }
@@ -199,6 +203,7 @@ Rectangle
                         {
                             anchors.centerIn: parent
                             textHAlign: Text.AlignHCenter
+                            labelColor: UISettings.fgLight
                             label: qsTr("Drag & Drop Functions over\nthe widget to populate this list")
                         }
                     }
@@ -229,6 +234,7 @@ Rectangle
                     RobotoText
                     {
                         height: UISettings.listItemHeight
+                        labelColor: UISettings.fgLight
                         label: qsTr("Tap button controls the global BPM rate")
                     }
                 }
@@ -248,6 +254,7 @@ Rectangle
                     RobotoText
                     {
                         height: UISettings.listItemHeight
+                        labelColor: UISettings.fgLight
                         label: qsTr("Reset multiplier factor when the dial value changes")
                     }
                 }
@@ -260,6 +267,7 @@ Rectangle
                     RobotoText
                     {
                         height: UISettings.listItemHeight
+                        labelColor: UISettings.fgLight
                         label: qsTr("Dial time range")
                     }
                     CustomSpinBox
@@ -280,6 +288,7 @@ Rectangle
                     RobotoText
                     {
                         height: UISettings.listItemHeight
+                        labelColor: UISettings.fgLight
                         label: qsTr("to")
                     }
 
@@ -364,6 +373,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("+/- Buttons")
                 }
                 */
@@ -389,6 +399,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Dial")
                 }
 
@@ -414,6 +425,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Tap")
                 }
 
@@ -438,6 +450,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Multipliers")
                 }
 
@@ -463,6 +476,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Apply")
                 }
 
@@ -488,6 +502,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Hours")
                 }
 
@@ -512,6 +527,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Minutes")
                 }
 
@@ -537,6 +553,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Seconds")
                 }
 
@@ -561,6 +578,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Milliseconds")
                 }
 
@@ -585,6 +603,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Beats")
                 }
               } // GridLayout

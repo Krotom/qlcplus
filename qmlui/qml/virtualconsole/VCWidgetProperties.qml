@@ -111,7 +111,7 @@ Rectangle
         handle: Rectangle
         {
             implicitWidth: screenPixelDensity * UISettings.scalingFactor * 0.9
-            color: SplitHandle.hovered || SplitHandle.pressed ? UISettings.highlight : UISettings.bgLighter
+            color: SplitHandle.hovered || SplitHandle.pressed ? UISettings.highlight : UISettings.lineColor
         }
 
         Loader
@@ -139,7 +139,7 @@ Rectangle
                 width: 2
                 height: parent.height
                 x: parent.width - 2
-                color: UISettings.bgLighter
+                color: UISettings.lineColor
             }
         }
 
@@ -169,18 +169,46 @@ Rectangle
                 width: parent.width - (wpBar.visible ? wpBar.width : 0)
                 spacing: 5
 
+                // what is being edited
+                Rectangle
+                {
+                    id: selectionHeader
+                    width: parent.width
+                    height: UISettings.listItemHeight * 1.5
+                    visible: wObj ? true : false
+                    color: UISettings.bgMedium
+
+                    Rectangle { width: 3; height: parent.height; color: UISettings.highlight }
+
+                    Text
+                    {
+                        x: 14
+                        width: parent.width - 20
+                        height: parent.height
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                        font.family: UISettings.robotoFontName
+                        font.pixelSize: UISettings.textSizeDefault * 1.1
+                        font.bold: true
+                        color: UISettings.fgMain
+                        text: selectedWidgetsCount > 1 ? qsTr("%1 widgets selected").arg(selectedWidgetsCount) :
+                              (wObj && wObj.caption !== "" ? wObj.caption : qsTr("Widget"))
+                    }
+                }
+
                 Rectangle
                 {
                     id: selectToolBar
                     width: parent.width
                     height: UISettings.listItemHeight
                     z: 10
+                    color: UISettings.bgStrong
                     gradient:
                         Gradient
                         {
                             id: cBarGradient
-                            GradientStop { position: 0; color: UISettings.toolbarStartSub }
-                            GradientStop { position: 1; color: UISettings.toolbarEnd }
+                            GradientStop { position: 0; color: UISettings.bgStrong }
+                            GradientStop { position: 1; color: UISettings.bgStrong }
                         }
 
                     MenuBarEntry
@@ -190,7 +218,7 @@ Rectangle
                         entryText: qsTr("Settings")
                         checked: true
                         autoExclusive: true
-                        checkedColor: UISettings.toolbarSelectionSub
+                        checkedColor: UISettings.highlight
                         bgGradient: cBarGradient
                         mFontSize: UISettings.textSizeDefault
                     }
@@ -203,7 +231,7 @@ Rectangle
                         anchors.left: settingsView.right
                         entryText: qsTr("Presets")
                         autoExclusive: true
-                        checkedColor: UISettings.toolbarSelectionSub
+                        checkedColor: UISettings.highlight
                         bgGradient: cBarGradient
                         mFontSize: UISettings.textSizeDefault
                     }
@@ -215,7 +243,7 @@ Rectangle
                         anchors.left: presetsTabVisible ? presetsView.right : settingsView.right
                         entryText: qsTr("External controls")
                         autoExclusive: true
-                        checkedColor: UISettings.toolbarSelectionSub
+                        checkedColor: UISettings.highlight
                         bgGradient: cBarGradient
                         mFontSize: UISettings.textSizeDefault
                     }
@@ -226,7 +254,7 @@ Rectangle
                     id: commonProps
                     width: parent.width
                     visible: settingsView.checked ? true : false
-                    sectionLabel: qsTr("Basic properties")
+                    sectionLabel: qsTr("Appearance")
 
                     sectionContents:
                       GridLayout
@@ -241,6 +269,7 @@ Rectangle
                         RobotoText
                         {
                             height: UISettings.listItemHeight
+                            labelColor: UISettings.fgLight
                             label: qsTr("Label")
                         }
                         CustomTextEdit
@@ -266,6 +295,7 @@ Rectangle
                         RobotoText
                         {
                             height: UISettings.listItemHeight
+                            labelColor: UISettings.fgLight
                             label: qsTr("Background color")
                         }
                         Rectangle
@@ -273,6 +303,9 @@ Rectangle
                             Layout.fillWidth: true
                             height: UISettings.listItemHeight
                             color: wObj ? wObj.backgroundColor : "black"
+                            border.width: 1
+                            border.color: UISettings.lineColor
+                            radius: UISettings.controlRadius
 
                             MouseArea
                             {
@@ -289,6 +322,7 @@ Rectangle
                         RobotoText
                         {
                             height: UISettings.listItemHeight
+                            labelColor: UISettings.fgLight
                             label: qsTr("Foreground color")
                         }
                         Rectangle
@@ -296,6 +330,9 @@ Rectangle
                             Layout.fillWidth: true
                             height: UISettings.listItemHeight
                             color: wObj ? wObj.foregroundColor : "black"
+                            border.width: 1
+                            border.color: UISettings.lineColor
+                            radius: UISettings.controlRadius
 
                             MouseArea
                             {
@@ -312,6 +349,7 @@ Rectangle
                         RobotoText
                         {
                             height: UISettings.listItemHeight
+                            labelColor: UISettings.fgLight
                             label: qsTr("Font")
                         }
 
@@ -329,7 +367,7 @@ Rectangle
                                 font.italic: wObj ? wObj.font.italic : false
                                 font.pixelSize: UISettings.textSizeDefault * 0.8
                                 text: wObj ? wObj.font.family : ""
-                                color: "white"
+                                color: UISettings.fgMain
                                 verticalAlignment: Text.AlignVCenter
                             }
 
@@ -339,7 +377,7 @@ Rectangle
                                 height: width
                                 anchors.right: parent.right
                                 faSource: FontAwesome.fa_font
-                                faColor: "lightcyan"
+                                faColor: UISettings.fgMain
 
                                 onClicked:
                                 {
@@ -373,6 +411,7 @@ Rectangle
                         RobotoText
                         {
                             height: UISettings.listItemHeight
+                            labelColor: UISettings.fgLight
                             label: qsTr("Background image")
                         }
 
@@ -397,7 +436,7 @@ Rectangle
                                 height: width
                                 anchors.right: parent.right
                                 faSource: FontAwesome.fa_image
-                                faColor: "lightyellow"
+                                faColor: UISettings.fgMain
                                 tooltip: qsTr("Set a custom background")
 
                                 onClicked: fileDialog.visible = true
@@ -424,6 +463,7 @@ Rectangle
                         RobotoText
                         {
                             height: UISettings.listItemHeight
+                            labelColor: UISettings.fgLight
                             label: qsTr("Z-Index")
                             visible: selectedWidgetsCount < 2
                         }
@@ -457,7 +497,7 @@ Rectangle
                                 id: alignLeftBtn
                                 width: UISettings.iconSizeDefault
                                 height: width
-                                bgColor: UISettings.bgLighter
+                                bgColor: UISettings.bgControl
                                 imgSource: "qrc:/align-left.svg"
                                 tooltip: qsTr("Align the selected widgets to the left")
                                 onClicked: virtualConsole.setWidgetsAlignment(wObj, Qt.AlignLeft)
@@ -467,7 +507,7 @@ Rectangle
                                 id: alignRightBtn
                                 width: UISettings.iconSizeDefault
                                 height: width
-                                bgColor: UISettings.bgLighter
+                                bgColor: UISettings.bgControl
                                 imgSource: "qrc:/align-right.svg"
                                 tooltip: qsTr("Align the selected widgets to the right")
                                 onClicked: virtualConsole.setWidgetsAlignment(wObj, Qt.AlignRight)
@@ -477,7 +517,7 @@ Rectangle
                                 id: alignTopBtn
                                 width: UISettings.iconSizeDefault
                                 height: width
-                                bgColor: UISettings.bgLighter
+                                bgColor: UISettings.bgControl
                                 imgSource: "qrc:/align-top.svg"
                                 tooltip: qsTr("Align the selected widgets to the top")
                                 onClicked: virtualConsole.setWidgetsAlignment(wObj, Qt.AlignTop)
@@ -487,7 +527,7 @@ Rectangle
                                 id: alignBottomBtn
                                 width: UISettings.iconSizeDefault
                                 height: width
-                                bgColor: UISettings.bgLighter
+                                bgColor: UISettings.bgControl
                                 imgSource: "qrc:/align-bottom.svg"
                                 tooltip: qsTr("Align the selected widgets to the bottom")
                                 onClicked: virtualConsole.setWidgetsAlignment(wObj, Qt.AlignBottom)
@@ -511,7 +551,7 @@ Rectangle
                                 id: distributeXBtn
                                 width: UISettings.iconSizeDefault
                                 height: width
-                                bgColor: UISettings.bgLighter
+                                bgColor: UISettings.bgControl
                                 imgSource: "qrc:/distribute-x.svg"
                                 tooltip: qsTr("Equally distribute horizontally the selected widgets")
                                 onClicked: virtualConsole.setWidgetsDistribution(Qt.Horizontal)
@@ -521,7 +561,7 @@ Rectangle
                                 id: distributeYBtn
                                 width: UISettings.iconSizeDefault
                                 height: width
-                                bgColor: UISettings.bgLighter
+                                bgColor: UISettings.bgControl
                                 imgSource: "qrc:/distribute-y.svg"
                                 tooltip: qsTr("Equally distribute vertically the selected widgets")
                                 onClicked: virtualConsole.setWidgetsDistribution(Qt.Vertical)
@@ -529,6 +569,71 @@ Rectangle
                         }
                      } // GridLayout
                 } // SectionBox
+
+                SectionBox
+                {
+                    width: parent.width
+                    visible: settingsView.checked && wObj && selectedWidgetsCount < 2 ? true : false
+                    sectionLabel: qsTr("Position and size")
+
+                    sectionContents:
+                        GridLayout
+                        {
+                            id: geomGrid
+                            width: parent.width
+                            columns: 4
+                            columnSpacing: 5
+                            rowSpacing: 4
+
+                            function setGeom(nx, ny, nw, nh)
+                            {
+                                if (wObj)
+                                    wObj.geometry = Qt.rect(nx, ny, Math.max(nw, 10), Math.max(nh, 10))
+                            }
+
+                            RobotoText { height: UISettings.listItemHeight; label: qsTr("X"); labelColor: UISettings.fgLight }
+                            CustomSpinBox
+                            {
+                                Layout.fillWidth: true
+                                height: UISettings.listItemHeight
+                                from: -5000
+                                to: 20000
+                                value: wObj ? Math.round(wObj.geometry.x) : 0
+                                onValueModified: geomGrid.setGeom(value, wObj.geometry.y, wObj.geometry.width, wObj.geometry.height)
+                            }
+                            RobotoText { height: UISettings.listItemHeight; label: qsTr("Y"); labelColor: UISettings.fgLight }
+                            CustomSpinBox
+                            {
+                                Layout.fillWidth: true
+                                height: UISettings.listItemHeight
+                                from: -5000
+                                to: 20000
+                                value: wObj ? Math.round(wObj.geometry.y) : 0
+                                onValueModified: geomGrid.setGeom(wObj.geometry.x, value, wObj.geometry.width, wObj.geometry.height)
+                            }
+
+                            RobotoText { height: UISettings.listItemHeight; label: qsTr("Width"); labelColor: UISettings.fgLight }
+                            CustomSpinBox
+                            {
+                                Layout.fillWidth: true
+                                height: UISettings.listItemHeight
+                                from: 10
+                                to: 20000
+                                value: wObj ? Math.round(wObj.geometry.width) : 0
+                                onValueModified: geomGrid.setGeom(wObj.geometry.x, wObj.geometry.y, value, wObj.geometry.height)
+                            }
+                            RobotoText { height: UISettings.listItemHeight; label: qsTr("Height"); labelColor: UISettings.fgLight }
+                            CustomSpinBox
+                            {
+                                Layout.fillWidth: true
+                                height: UISettings.listItemHeight
+                                from: 10
+                                to: 20000
+                                value: wObj ? Math.round(wObj.geometry.height) : 0
+                                onValueModified: geomGrid.setGeom(wObj.geometry.x, wObj.geometry.y, wObj.geometry.width, value)
+                            }
+                        }
+                }
 
                 Loader
                 {

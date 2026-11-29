@@ -61,6 +61,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Clock")
                 }
 
@@ -78,6 +79,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Stopwatch")
                 }
 
@@ -95,6 +97,7 @@ Rectangle
                 {
                     height: gridItemsHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Countdown")
                 }
 
@@ -219,6 +222,7 @@ Rectangle
                                 {
                                     visible: !countdownMode
                                     height: gridItemsHeight
+                                    labelColor: UISettings.fgLight
                                     label: qsTr("Start time")
                                 }
                                 DayTimeTool
@@ -242,6 +246,7 @@ Rectangle
                                 {
                                     visible: !countdownMode
                                     height: gridItemsHeight
+                                    labelColor: UISettings.fgLight
                                     label: qsTr("Stop time")
                                 }
 
@@ -277,6 +282,7 @@ Rectangle
                                 {
                                     visible: !countdownMode
                                     height: gridItemsHeight
+                                    labelColor: UISettings.fgLight
                                     label: qsTr("Days")
                                 }
 
@@ -419,6 +425,7 @@ Rectangle
                             id: ntText
                             visible: false
                             anchors.centerIn: parent
+                            labelColor: UISettings.fgLight
                             label: qsTr("Add a new schedule")
                         }
 

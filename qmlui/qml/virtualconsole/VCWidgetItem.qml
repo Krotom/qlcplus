@@ -30,15 +30,19 @@ Rectangle
     width: wObj ? wObj.geometry.width : 100
     height: wObj ? wObj.geometry.height : 100
     color: wObj ? wObj.backgroundColor : "darkgray"
-    border.width: 2
-    border.color: UISettings.bgLight
+    border.width: 1
+    border.color: UISettings.lineColor
     z: wObj ? wObj.zIndex : 0
     visible: wObj ? wObj.isVisible : true
 
     property VCWidget wObj: null
     property bool isSelected: false
+
+    /* Output mute / solo controls. Widgets that send nothing (labels) turn them off */
+    property bool muteSupported: true
+    property bool showMuteChips: true
     property real minimumSize: UISettings.iconSizeMedium * 0.7
-    property int handleSize:Math.min(UISettings.iconSizeMedium, Math.min(height / 2.5, width / 2.5))
+    property int handleSize: Math.max(10, Math.min(UISettings.iconSizeMedium * 0.45, Math.min(height / 2.5, width / 2.5)))
 
     Drag.source: wRoot
     Drag.keys: [ "vcwidget" ]
@@ -103,14 +107,70 @@ Rectangle
         fillMode: Image.PreserveAspectFit
     }
 
+    HoverHandler { id: widgetHover }
+
+    // output mute / solo: hatch over a silenced widget, M / S buttons on hover (or always, when pinned)
+    Item
+    {
+        id: muteLayer
+        anchors.fill: parent
+        z: 150
+        visible: muteSupported && wObj && virtualConsole && !virtualConsole.editMode
+
+        Rectangle
+        {
+            anchors.fill: parent
+            visible: wObj && wObj.silenced
+            color: "#A00C0E11"
+            border.width: 2
+            border.color: wObj && wObj.muted ? UISettings.cutColor : UISettings.lineColor
+        }
+
+        Canvas
+        {
+            anchors.fill: parent
+            visible: wObj && wObj.silenced
+            property color stripe: wObj && wObj.muted ? UISettings.cutColor : UISettings.fgMedium
+            onStripeChanged: requestPaint()
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
+            onVisibleChanged: if (visible) requestPaint()
+            onPaint:
+            {
+                var ctx = getContext("2d")
+                ctx.reset()
+                ctx.globalAlpha = 0.28
+                ctx.strokeStyle = stripe
+                ctx.lineWidth = 2
+                var step = 14
+                ctx.beginPath()
+                for (var i = -height; i < width; i += step)
+                {
+                    ctx.moveTo(i, height)
+                    ctx.lineTo(i + height, 0)
+                }
+                ctx.stroke()
+            }
+        }
+
+        VCMuteChips
+        {
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.margins: 3
+            wObj: wRoot.wObj
+            visible: showMuteChips && (widgetHover.hovered || (wObj && (wObj.muted || wObj.solo)) || UISettings.vcMuteControlsPinned)
+        }
+    }
+
     // resize area
     Rectangle
     {
         id: resizeLayer
         anchors.fill: parent
         color: "transparent"
-        border.width: isSelected ? 3 : 2
-        border.color: isSelected ? "yellow" : UISettings.bgLight
+        border.width: isSelected ? 2 : 1
+        border.color: isSelected ? UISettings.highlight : UISettings.lineColor
         // this must be above the widget root but
         // underneath the widget children (if any)
         z: isSelected ? 99 : 1
@@ -134,7 +194,8 @@ Rectangle
                     virtualConsole.setWidgetSelection(wObj.id, wRoot, isSelected, mouse.modifiers & Qt.ControlModifier)
                 }
 
-                drag.target = wRoot
+                // a locked layout can be selected but not moved
+                drag.target = virtualConsole.layoutLocked ? null : wRoot
                 dragRemapped = false
             }
 
@@ -169,21 +230,45 @@ Rectangle
             }
         }
 
+        // size and position of the selected widget
+        Rectangle
+        {
+            visible: isSelected && virtualConsole && virtualConsole.editMode
+            x: 0
+            y: parent.height + 3
+            width: sizeTag.paintedWidth + 10
+            height: sizeTag.paintedHeight + 4
+            color: UISettings.highlight
+            radius: 2
+            z: 98
+
+            Text
+            {
+                id: sizeTag
+                anchors.centerIn: parent
+                font.family: UISettings.robotoFontName
+                font.pixelSize: Math.max(9, UISettings.textSizeDefault * 0.6)
+                color: UISettings.onFillColor
+                text: Math.round(wRoot.width) + " \u00D7 " + Math.round(wRoot.height) + "  @ " + Math.round(wRoot.x) + ", " + Math.round(wRoot.y)
+            }
+        }
+
         // top-left corner
-        Image
+        Rectangle
         {
             id: tlHandle
-            rotation: 180
+            color: UISettings.highlight
+            border.width: 1
+            border.color: UISettings.fgMain
+            radius: 2
             width: handleSize
             height: width
-            source: "qrc:/arrow-corner.svg"
-            sourceSize: Qt.size(handleSize, handleSize)
-            visible: isSelected && wObj && wObj.allowResize
+            visible: isSelected && wObj && wObj.allowResize && !virtualConsole.layoutLocked
 
             MouseArea
             {
                 anchors.fill: parent
-                cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                cursorShape: Qt.SizeFDiagCursor
 
                 onPressed:
                 {
@@ -205,21 +290,22 @@ Rectangle
             }
         }
         // top-right corner
-        Image
+        Rectangle
         {
             id: trHandle
+            color: UISettings.highlight
+            border.width: 1
+            border.color: UISettings.fgMain
+            radius: 2
             width: handleSize
             height: width
             x: parent.width - handleSize
-            rotation: 270
-            source: "qrc:/arrow-corner.svg"
-            sourceSize: Qt.size(handleSize, handleSize)
-            visible: isSelected && wObj && wObj.allowResize
+            visible: isSelected && wObj && wObj.allowResize && !virtualConsole.layoutLocked
 
             MouseArea
             {
                 anchors.fill: parent
-                cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                cursorShape: Qt.SizeBDiagCursor
 
                 onPressed:
                 {
@@ -240,21 +326,23 @@ Rectangle
             }
         }
         // bottom-right corner
-        Image
+        Rectangle
         {
             id: brHandle
+            color: UISettings.highlight
+            border.width: 1
+            border.color: UISettings.fgMain
+            radius: 2
             width: handleSize
             height: width
             x: parent.width - handleSize
             y: parent.height - handleSize
-            source: "qrc:/arrow-corner.svg"
-            sourceSize: Qt.size(handleSize, handleSize)
-            visible: isSelected && wObj && wObj.allowResize
+            visible: isSelected && wObj && wObj.allowResize && !virtualConsole.layoutLocked
 
             MouseArea
             {
                 anchors.fill: parent
-                cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                cursorShape: Qt.SizeFDiagCursor
                 onPressed:
                 {
                     drag.target = brHandle
@@ -273,21 +361,22 @@ Rectangle
             }
         }
         // bottom-left corner
-        Image
+        Rectangle
         {
             id: blHandle
-            rotation: 90
+            color: UISettings.highlight
+            border.width: 1
+            border.color: UISettings.fgMain
+            radius: 2
             width: handleSize
             height: width
             y: parent.height - handleSize
-            source: "qrc:/arrow-corner.svg"
-            sourceSize: Qt.size(handleSize, handleSize)
-            visible: isSelected && wObj && wObj.allowResize
+            visible: isSelected && wObj && wObj.allowResize && !virtualConsole.layoutLocked
 
             MouseArea
             {
                 anchors.fill: parent
-                cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                cursorShape: Qt.SizeBDiagCursor
 
                 onPressed:
                 {

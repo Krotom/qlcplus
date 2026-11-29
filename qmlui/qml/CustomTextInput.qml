@@ -90,6 +90,20 @@ TextInput
         controlRoot.textConfirmed(text)
     }
 
+    // inline editing (F2 / double click): an accent-ringed field, so it is obvious the value is being edited
+    Rectangle
+    {
+        z: -1
+        x: -4
+        width: parent.width + 8
+        height: parent.height
+        visible: !controlRoot.readOnly
+        radius: UISettings.controlRadius
+        color: UISettings.bgStrong
+        border.width: 2
+        border.color: UISettings.highlight
+    }
+
     MouseArea
     {
         anchors.fill: parent

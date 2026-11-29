@@ -98,6 +98,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Apply color and preset changes immediately")
                 }
               } // GridLayout
@@ -137,6 +138,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Level Fader")
                 }
 
@@ -161,6 +163,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Label")
                 }
 
@@ -186,6 +189,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Color 1 Button")
                 }
 
@@ -210,6 +214,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Color 2 Button")
                 }
 
@@ -235,6 +240,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Color 3 Button")
                 }
 
@@ -260,6 +266,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Color 4 Button")
                 }
 
@@ -285,6 +292,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Color 5 Button")
                 }
 
@@ -310,6 +318,7 @@ Rectangle
                 {
                     height: UISettings.listItemHeight
                     Layout.fillWidth: true
+                    labelColor: UISettings.fgLight
                     label: qsTr("Preset List")
                 }
               } // GridLayout

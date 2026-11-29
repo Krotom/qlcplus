@@ -18,6 +18,8 @@
 */
 
 #include <QQmlEngine>
+#include <QTemporaryDir>
+#include <QFile>
 
 #include "qlcfixturemode.h"
 #include "qlcfixturedef.h"
@@ -28,6 +30,7 @@
 #include "editorview.h"
 #include "listmodel.h"
 #include "qlcfile.h"
+#include "projectdiff.h"
 
 EditorView::EditorView(QQuickView *view, int id, QLCFixtureDef *fixtureDef, QObject *parent)
     : QObject(parent)
@@ -66,6 +69,8 @@ EditorView::EditorView(QQuickView *view, int id, QLCFixtureDef *fixtureDef, QObj
     m_aliasList->setRoleNames(aliasRoles);
 
     updateAliasList();
+
+    m_savedXml = definitionXml();
 }
 
 EditorView::~EditorView()
@@ -561,6 +566,7 @@ QString EditorView::save()
         return tr("Could not save file! (%1)").arg(QLCFile::errorString(error));
 
     setModified(false);
+    m_savedXml = definitionXml();
     emit definitionSaved(m_fixtureDef);
     return errors;
 }
@@ -590,6 +596,35 @@ void EditorView::setFilenameFromModel()
     QString man = m_fixtureDef->manufacturer().replace(" ", "-");
     QString mod = m_fixtureDef->model().replace(" ", "-");
     m_fileName = QString("%1-%2%3").arg(man, mod, KExtFixture);
+}
+
+QByteArray EditorView::definitionXml()
+{
+    // the definition only knows how to write itself to a file
+    QTemporaryDir dir;
+    if (!dir.isValid())
+        return QByteArray();
+
+    m_fixtureDef->setPhysical(m_globalPhy->physical());
+
+    const QString path = dir.filePath("definition.qxf");
+    if (m_fixtureDef->saveXML(path) != QFile::NoError)
+        return QByteArray();
+
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return QByteArray();
+
+    return file.readAll();
+}
+
+QStringList EditorView::unsavedChanges()
+{
+    QStringList lines = ProjectDiff::describe(m_savedXml, definitionXml());
+    if (lines.isEmpty() && m_isModified)
+        lines << tr("Changes that cannot be listed (the definition is marked as changed)");
+
+    return ProjectDiff::limited(lines, 40);
 }
 
 bool EditorView::isModified() const

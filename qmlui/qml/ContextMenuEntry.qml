@@ -18,6 +18,7 @@
 */
 
 import QtQuick
+import QtQuick.Effects
 
 import "."
 
@@ -33,8 +34,9 @@ Rectangle
     property string faSource: ""
     property color faColor: UISettings.fgMain
     property color bgColor: "transparent"
-    property color hoverColor: UISettings.highlight
-    property color pressColor: UISettings.highlightPressed
+    property color hoverColor: UISettings.hoverFill
+    property color pressColor: UISettings.selectionFill
+    property bool monochrome: true
 
     property int iconHeight: UISettings.iconSizeDefault
     property int iconWidth: iconHeight
@@ -45,8 +47,7 @@ Rectangle
     signal exited
 
     color: bgColor
-    border.color: UISettings.bgLight
-    border.width: 1
+    border.width: 0
 
     states: [
         State
@@ -83,6 +84,14 @@ Rectangle
             width: iconWidth
             source: imgSource
             sourceSize: Qt.size(width, height)
+            layer.enabled: baseMenuEntry.monochrome
+            layer.effect: MultiEffect
+            {
+                colorization: 1.0
+                colorizationColor: UISettings.fgLight
+                brightness: 0.35
+                contrast: 0.2
+            }
         }
 
         Text
@@ -102,8 +111,17 @@ Rectangle
             label: entryText
             height: baseMenuEntry.height
             fontSize: UISettings.textSizeDefault
-            fontBold: true
+            fontBold: false
         }
+    }
+
+    // accent edge on the hovered / pressed entry
+    Rectangle
+    {
+        visible: entryMouseArea.containsMouse
+        width: 3
+        height: parent.height
+        color: UISettings.highlight
     }
 
     MouseArea

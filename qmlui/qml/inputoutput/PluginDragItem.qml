@@ -40,18 +40,12 @@ Rectangle
         spacing: 3
         Rectangle
         {
-            radius: 3
+            radius: UISettings.controlRadius
             height: pluginDragItem.height - 4
             width: height
-            gradient:
-                Gradient
-                {
-                    id: bgGradient
-                    GradientStop { position: 0.75 ; color: UISettings.fgMain }
-                    GradientStop { position: 1 ; color: UISettings.fgMedium }
-                }
-            border.width: 2
-            border.color: "#777"
+            color: UISettings.fgLight
+            border.width: 1
+            border.color: UISettings.lineColor
             x: 5
             y: 2
 

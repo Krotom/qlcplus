@@ -42,6 +42,8 @@ class SimpleDesk final : public PreviewContext, public DMXSource
     Q_PROPERTY(quint32 dumpChannelMask READ dumpChannelMask NOTIFY dumpChannelMaskChanged)
     Q_PROPERTY(QVariantList fixtureList READ fixtureList NOTIFY fixtureListChanged)
     Q_PROPERTY(QStringList commandHistory READ commandHistory NOTIFY commandHistoryChanged)
+    Q_PROPERTY(QString keypadFeedback READ keypadFeedback NOTIFY keypadFeedbackChanged)
+    Q_PROPERTY(bool keypadFeedbackError READ keypadFeedbackError NOTIFY keypadFeedbackChanged)
 
 public:
     SimpleDesk(QQuickView *view, Doc *doc,
@@ -178,12 +180,22 @@ public:
      *  entered on the keypad */
     QStringList commandHistory() const;
 
+    /** What the last keypad command did or what was wrong with it (shown under the keypad history) */
+    QString keypadFeedback() const;
+    bool keypadFeedbackError() const;
+
 signals:
     void commandHistoryChanged();
+    void keypadFeedbackChanged();
+
+private:
+    void setKeypadFeedback(const QString &text, bool error);
 
 private:
     KeyPadParser *m_keyPadParser;
     QStringList m_keypadCommandHistory;
+    QString m_keypadFeedback;
+    bool m_keypadFeedbackError = false;
 
     /************************************************************************
      * DMXSource

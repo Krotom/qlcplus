@@ -238,7 +238,7 @@ Rectangle
                         {
                             width: parent.width
                             height: (showEnablers ? enableCheckBox.height : 0) + chIcon.height + 1
-                            color: UISettings.bgLight
+                            color: UISettings.bgControl
                         }
 
                         Column

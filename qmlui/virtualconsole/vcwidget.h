@@ -89,6 +89,9 @@ class VCWidget : public QObject
     Q_PROPERTY(int zIndex READ zIndex WRITE setZIndex NOTIFY zIndexChanged)
     Q_PROPERTY(bool allowResize READ allowResize WRITE setAllowResize NOTIFY allowResizeChanged)
     Q_PROPERTY(bool isDisabled READ isDisabled WRITE setDisabled NOTIFY disabledStateChanged)
+    Q_PROPERTY(bool muted READ muted WRITE setMuted NOTIFY muteStateChanged)
+    Q_PROPERTY(bool solo READ solo WRITE setSolo NOTIFY muteStateChanged)
+    Q_PROPERTY(bool silenced READ silenced NOTIFY muteStateChanged)
     Q_PROPERTY(bool isVisible READ isVisible WRITE setVisible NOTIFY isVisibleChanged)
     Q_PROPERTY(QString caption READ caption WRITE setCaption NOTIFY captionChanged)
     Q_PROPERTY(QColor backgroundColor READ backgroundColor WRITE setBackgroundColor NOTIFY backgroundColorChanged)
@@ -267,8 +270,12 @@ protected:
      * their children widgets.
      */
 public:
-    /** Get the widget's disable state */
+    /** Get the widget's disable state. A silenced widget (see below) counts as disabled,
+     *  so every existing "disabled" check also cuts a muted widget */
     bool isDisabled() const;
+
+    /** Get the disable state set on this widget itself, as saved in the project */
+    bool isLocallyDisabled() const;
 
     /** Set the widget's disable state flag */
     virtual void setDisabled(bool disable);
@@ -278,6 +285,48 @@ signals:
 
 protected:
     bool m_isDisabled;
+
+    /*********************************************************************
+     * Output mute / solo
+     *********************************************************************/
+    /**
+     * Runtime-only output cut, never saved in the project.
+     * A widget is *silenced* when it, or a frame containing it, is muted, or when
+     * another widget is soloed and this one is neither soloed, inside a soloed frame
+     * nor a frame that contains a soloed widget. VirtualConsole computes this
+     * whenever a flag changes. A silenced widget writes no DMX, starts no
+     * functions and ignores input.
+     */
+public:
+    bool muted() const;
+    void setMuted(bool muted);
+
+    bool solo() const;
+    void setSolo(bool solo);
+
+    bool silenced() const;
+    /** Called by VirtualConsole only */
+    void setSilenced(bool silenced);
+
+    /** When enabled, a widget that holds channel values (XY pad, level slider, audio triggers)
+     *  writes 0 to them, once, when it gets silenced. Application wide, kept by VirtualConsole */
+    static bool zeroOnMute();
+    static void setZeroOnMute(bool enable);
+
+protected:
+    /** Widgets override this to stop whatever they started, when they get silenced */
+    virtual void silenceChanged(bool silenced);
+
+signals:
+    /** The effective state of the widget changed */
+    void muteStateChanged();
+    /** The user changed a mute or solo flag: the silenced state of other widgets may change */
+    void muteFlagsChanged();
+
+private:
+    bool m_muted;
+    bool m_solo;
+    bool m_silenced;
 
     /*********************************************************************
      * Visibility state

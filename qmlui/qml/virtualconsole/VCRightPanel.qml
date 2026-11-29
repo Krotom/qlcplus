@@ -25,6 +25,12 @@ import "."
 
 SidePanel
 {
+    /* used by the Delete key of the edit mode: same confirmation as the button */
+    function requestDelete()
+    {
+        removeButton.clicked()
+    }
+
     onContentLoaded: (item, ID) =>
     {
         if (item.functionID)
@@ -54,7 +60,7 @@ SidePanel
                 width: iconSize
                 height: iconSize
                 faSource: FontAwesome.fa_plus
-                faColor: "limegreen"
+                faColor: UISettings.liveColor
                 ButtonGroup.group: vcButtonsGroup
                 autoExclusive: false
                 tooltip: qsTr("Add a new widget to the console")
@@ -74,8 +80,9 @@ SidePanel
                 z: 2
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/edit.svg"
-                border.color: checked ? "red" : "#1D1D1D"
+                faSource: FontAwesome.fa_pen
+                border.color: checked ? UISettings.highlight : UISettings.lineColor
+                checkedColor: UISettings.highlightPressed
                 checked: virtualConsole.editMode
                 ButtonGroup.group: vcButtonsGroup
                 autoExclusive: false
@@ -89,14 +96,6 @@ SidePanel
                         loaderSource = "qrc:/VCWidgetProperties.qml"
                     animatePanel(checked)
                 }
-
-                SequentialAnimation on border.color
-                {
-                    PropertyAnimation { to: "red"; duration: 1000 }
-                    PropertyAnimation { to: "white"; duration: 1000 }
-                    running: editModeButton.checked
-                    loops: Animation.Infinite
-                }
             }
             IconButton
             {
@@ -104,7 +103,7 @@ SidePanel
                 z: 2
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/functions.svg"
+                faSource: FontAwesome.fa_bolt
                 tooltip: qsTr("Function Manager")
                 ButtonGroup.group: vcButtonsGroup
                 autoExclusive: false
@@ -125,7 +124,7 @@ SidePanel
                 width: iconSize
                 height: iconSize
                 faSource: FontAwesome.fa_minus
-                faColor: "crimson"
+                faColor: UISettings.cutColor
                 tooltip: qsTr("Remove the selected widgets")
                 counter: virtualConsole.selectedWidgetsCount
                 onClicked:
@@ -187,9 +186,9 @@ SidePanel
                     y: -3
                     width: pasteButton.width * 0.4
                     height: width
-                    color: "red"
+                    color: UISettings.highlight
                     border.width: 1
-                    border.color: UISettings.fgMain
+                    border.color: UISettings.bgStrong
                     radius: 3
                     clip: true
 
@@ -198,6 +197,7 @@ SidePanel
                         anchors.centerIn: parent
                         height: parent.height * 0.7
                         label: virtualConsole.clipboardItemsCount
+                        labelColor: UISettings.onFillColor
                         fontSize: height
                     }
                 }
@@ -250,7 +250,7 @@ SidePanel
                         width: UISettings.iconSizeMedium
                         height: width
                         radius: width / 4
-                        color: "red"
+                        color: UISettings.highlight
 
                         RobotoText
                         {

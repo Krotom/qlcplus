@@ -293,7 +293,7 @@ Rectangle
                                         width: height
                                         height: parent.height
                                         faSource: FontAwesome.fa_arrow_down_wide_short
-                                        faColor: "white"
+                                        faColor: UISettings.fgMain
                                         tooltip: qsTr("Set an offset on all fixtures")
                                         onClicked: offsetPopup.open()
                                     }
@@ -307,7 +307,7 @@ Rectangle
                                         width: height
                                         height: parent.height
                                         faSource: FontAwesome.fa_plus
-                                        faColor: "limegreen"
+                                        faColor: UISettings.liveColor
                                         checkable: true
                                         tooltip: qsTr("Add a fixture/head")
                                         onCheckedChanged:
@@ -336,7 +336,7 @@ Rectangle
                                         width: height
                                         height: parent.height
                                         faSource: FontAwesome.fa_minus
-                                        faColor: "crimson"
+                                        faColor: UISettings.cutColor
                                         tooltip: qsTr("Remove the selected fixture head(s)")
                                         onClicked: efxeContainer.deleteSelectedItems()
                                     }
@@ -438,9 +438,9 @@ Rectangle
                                                 anchors.fill: parent
                                                 //z: 5
                                                 //opacity: 0.3
-                                                radius: 3
-                                                color: UISettings.highlight
+                                                color: Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.22)
                                                 visible: model.isSelected
+                                                Rectangle { width: 3; height: parent.height; color: UISettings.highlight }
                                             }
 
                                             MouseArea

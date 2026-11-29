@@ -100,7 +100,7 @@ Rectangle
         handle: Rectangle
         {
             implicitWidth: screenPixelDensity * UISettings.scalingFactor * 0.9
-            color: SplitHandle.hovered || SplitHandle.pressed ? UISettings.highlight : UISettings.bgLighter
+            color: SplitHandle.hovered || SplitHandle.pressed ? UISettings.highlight : UISettings.lineColor
         }
 
         Loader
@@ -120,10 +120,10 @@ Rectangle
 
             Rectangle
             {
-                width: 2
+                width: 1
                 height: parent.height
-                x: parent.width - 2
-                color: UISettings.bgLight
+                x: parent.width - 1
+                color: UISettings.lineColor
             }
         }
 
@@ -156,18 +156,18 @@ Rectangle
                     id: addFixture
                     width: height
                     height: UISettings.iconSizeMedium
-                    imgSource: "qrc:/fixture.svg"
+                    faSource: FontAwesome.fa_lightbulb
                     checkable: true
                     tooltip: qsTr("Add a fixture/group")
 
-                    Image
+                    Text
                     {
-                        x: parent.width - width - 2
-                        y: 2
-                        width: parent.height / 3
-                        height: width
-                        source: "qrc:/add.svg"
-                        sourceSize: Qt.size(width, height)
+                        x: parent.width - width - 3
+                        y: 1
+                        font.family: UISettings.fontAwesomeFontName
+                        font.pixelSize: parent.height * 0.32
+                        color: UISettings.liveColor
+                        text: FontAwesome.fa_plus
                     }
 
                     onCheckedChanged:
@@ -194,18 +194,18 @@ Rectangle
                     id: addPalette
                     width: height
                     height: UISettings.iconSizeMedium
-                    imgSource: "qrc:/palette.svg"
+                    faSource: FontAwesome.fa_palette
                     checkable: true
                     tooltip: qsTr("Add a palette")
 
-                    Image
+                    Text
                     {
-                        x: parent.width - width - 2
-                        y: 2
-                        width: parent.height / 3
-                        height: width
-                        source: "qrc:/add.svg"
-                        sourceSize: Qt.size(width, height)
+                        x: parent.width - width - 3
+                        y: 1
+                        font.family: UISettings.fontAwesomeFontName
+                        font.pixelSize: parent.height * 0.32
+                        color: UISettings.liveColor
+                        text: FontAwesome.fa_plus
                     }
 
                     onCheckedChanged:
@@ -234,7 +234,7 @@ Rectangle
                     width: height
                     height: UISettings.iconSizeMedium
                     faSource: FontAwesome.fa_minus
-                    faColor: "crimson"
+                    faColor: UISettings.cutColor
                     tooltip: qsTr("Remove the selected items")
                     onClicked: deleteSelectedItems()
                 }
@@ -262,9 +262,9 @@ Rectangle
                         Rectangle
                         {
                             anchors.fill: parent
-                            radius: 3
-                            color: UISettings.highlight
+                            color: Qt.rgba(UISettings.highlight.r, UISettings.highlight.g, UISettings.highlight.b, 0.22)
                             visible: model.isSelected
+                            Rectangle { width: 3; height: parent.height; color: UISettings.highlight }
                         }
 
                         IconTextEntry
@@ -304,6 +304,19 @@ Rectangle
                             }
                         }
                     }
+
+                // empty state
+                RobotoText
+                {
+                    visible: sfxList.count === 0
+                    anchors.centerIn: parent
+                    width: parent.width - 40
+                    wrapText: true
+                    height: UISettings.iconSizeDefault * 2
+                    textHAlign: Text.AlignHCenter
+                    labelColor: UISettings.fgMedium
+                    label: qsTr("This scene is empty.\nAdd fixtures or palettes with the buttons above, then set their channel values.")
+                }
 
                 DropArea
                 {

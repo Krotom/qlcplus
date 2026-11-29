@@ -45,8 +45,11 @@ Dial
      *  body is tinted accordingly (used e.g. for R/G/B knobs) */
     property color knobColor: "#808080"
 
+    /** Draw the current value in the middle of the knob */
+    property bool showValue: false
+
     /** Color of the level progress arc */
-    property color levelColor: "#00FF00"
+    property color levelColor: UISettings.highlight
 
     onPositionChanged: kCanvas.requestPaint()
     onHeightChanged: kCanvas.requestPaint()
@@ -104,32 +107,38 @@ Dial
 
             var startAngle = 90 + 40
             var arcWidth = 4
-            var darkShade = Qt.darker(control.knobColor, 1.13).toString()
-            var lightShade = Qt.lighter(control.knobColor, 1.07).toString()
-            var outerGrad = context.createLinearGradient(0, 0, 0, height)
-            var innerGrad = context.createLinearGradient(0, 0, 0, height)
-            outerGrad.addColorStop(0, darkShade)
-            outerGrad.addColorStop(1, lightShade)
-            innerGrad.addColorStop(0, lightShade)
-            innerGrad.addColorStop(1, darkShade)
+            // flat: a neutral knob follows the theme, a tinted one (R/G/B knobs) keeps its colour
+            var neutral = (Math.abs(control.knobColor.r - control.knobColor.g) < 0.02 && Math.abs(control.knobColor.g - control.knobColor.b) < 0.02)
+            var bodyColor = neutral ? UISettings.bgControl : Qt.darker(control.knobColor, 1.6)
+            var capColor = neutral ? UISettings.bgMedium : Qt.darker(control.knobColor, 2.2)
 
             context.globalAlpha = 1.0
             context.clearRect(0, 0, width, height)
 
             context.beginPath()
-            context.fillStyle = outerGrad
+            context.fillStyle = bodyColor.toString()
             context.arc(width / 2, height / 2, (width * 0.5) - arcWidth, 0, 2 * Math.PI)
             context.fill()
             context.closePath()
 
             context.beginPath()
-            context.fillStyle = innerGrad
+            context.fillStyle = capColor.toString()
             context.arc(width / 2, height / 2, (width * 0.35), 0, 2 * Math.PI)
             context.fill()
             context.closePath()
 
             if (drawOuterLevel)
             {
+                // the empty part of the travel
+                context.beginPath()
+                context.strokeStyle = UISettings.bgStrong.toString()
+                context.lineWidth = arcWidth
+                context.arc(width / 2, height / 2, (width / 2) - (arcWidth / 2),
+                            DrawFuncs.degToRad(startAngle),
+                            DrawFuncs.degToRad(startAngle + 280))
+                context.stroke()
+                context.closePath()
+
                 context.beginPath()
                 context.strokeStyle = control.levelColor.toString()
                 context.lineWidth = arcWidth
@@ -142,13 +151,24 @@ Dial
         }
     }
 
+    Text
+    {
+        visible: control.showValue
+        anchors.centerIn: parent
+        font.family: UISettings.robotoFontName
+        font.pixelSize: control.knobSize * 0.24
+        font.bold: true
+        color: UISettings.fgMain
+        text: Math.round(control.value)
+    }
+
     handle: Rectangle {
         id: handleItem
         x: background.x + background.width / 2 - handle.width / 2
         y: background.y + background.height / 2 - handle.height / 2
         width: control.knobSize / 7
         height: width
-        color: control.pressed ? "#17a81a" : "#21be2b"
+        color: control.pressed ? UISettings.highlight : UISettings.fgMain
         border.width: 1
         border.color: UISettings.bgStrong
         radius: height / 2

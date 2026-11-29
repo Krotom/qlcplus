@@ -27,8 +27,9 @@ Rectangle
     width: 150
     height: UISettings.iconSizeDefault
     color: gbMouseArea.containsMouse ? (gbMouseArea.pressed ? pressedColor : hoverColor) : bgColor
-    border.width: 2
-    border.color: UISettings.bgStrong
+    radius: UISettings.controlRadius
+    border.width: 1
+    border.color: UISettings.lineColor
 
     property bool useFontawesome: false // false means Roboto, true means FontAwesome
     property int fontSize: UISettings.textSizeDefault

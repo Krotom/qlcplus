@@ -85,7 +85,7 @@ MainView3D::MainView3D(QQuickView *view, Doc *doc, QObject *parent)
     , m_createItemCount(0)
     , m_sceneGeneration(0)
     , m_frameAction(nullptr)
-    , m_frameCountEnabled(false)
+    , m_frameCountEnabled(qEnvironmentVariableIsSet("QLCPLUS_3D_STATS"))
     , m_frameCount(0)
     , m_minFrameCount(0)
     , m_maxFrameCount(0)
@@ -442,6 +442,9 @@ void MainView3D::slotFrameProcessed()
     m_frameCount++;
     if (m_fpsElapsed.elapsed() >= 1000)
     {
+        // QLCPLUS_3D_STATS in the environment turns the counter on at start and logs it (needs -d)
+        if (qEnvironmentVariableIsSet("QLCPLUS_3D_STATS"))
+            qDebug() << "3D frames per second:" << m_frameCount;
         emit FPSChanged(m_frameCount);
         if (m_minFrameCount == 0 || m_frameCount < m_minFrameCount)
         {
@@ -1584,10 +1587,26 @@ void MainView3D::updateFixtureItem(Fixture *fixture, quint16 headIndex, quint16 
 
                 if (wheelColor1.isValid())
                 {
-                    color = FixtureUtils::applyColorFilter(color, wheelColor1);
-                    QMetaObject::invokeMethod(fixtureItem, "setHeadRGBColor",
-                                              Q_ARG(QVariant, 0),
-                                              Q_ARG(QVariant, color));
+                    // On a fixture with its own R/G/B emitters a colour macro (a colour picked by value)
+                    // is a colour source that overrides the R/G/B/W values, as on the real light, not a
+                    // filter in front of them: filtering black (R/G/B/W at 0) would stay black. The master
+                    // dimmer still sets the brightness. A wheel only fixture keeps filtering.
+                    if (cap->preset() == QLCCapability::ColorMacro &&
+                        fixture->rgbChannels(0).size() == 3)
+                    {
+                        color = wheelColor1;
+                        for (int headIdx = 0; headIdx < fixture->heads(); headIdx++)
+                            QMetaObject::invokeMethod(fixtureItem, "setHeadRGBColor",
+                                                      Q_ARG(QVariant, headIdx),
+                                                      Q_ARG(QVariant, color));
+                    }
+                    else
+                    {
+                        color = FixtureUtils::applyColorFilter(color, wheelColor1);
+                        QMetaObject::invokeMethod(fixtureItem, "setHeadRGBColor",
+                                                  Q_ARG(QVariant, 0),
+                                                  Q_ARG(QVariant, color));
+                    }
                 }
             }
             break;

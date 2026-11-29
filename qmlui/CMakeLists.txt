@@ -20,6 +20,8 @@ set(SRC_FILES
     ../plugins/interfaces/utils.h
     app.cpp app.h
     audioeditor.cpp audioeditor.h
+    backupmanager.cpp backupmanager.h
+    projectdiff.cpp projectdiff.h
     chasereditor.cpp chasereditor.h
     collectioneditor.cpp collectioneditor.h
     colorfilters.cpp colorfilters.h

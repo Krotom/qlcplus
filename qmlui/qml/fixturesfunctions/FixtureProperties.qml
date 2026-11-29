@@ -216,7 +216,7 @@ Rectangle
                         width: propsGrid.itemsHeight
                         height: width
                         faSource: FontAwesome.fa_circle_info
-                        faColor: "skyblue"
+                        faColor: UISettings.highlight
                         checkable: true
                     }
                 }

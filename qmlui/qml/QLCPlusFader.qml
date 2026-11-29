@@ -38,25 +38,27 @@ Slider
     property color trackColor: defaultTrackColor
     property real scaleFactor: 1.0
 
-    property color defaultTrackColor: "#38b0ff"
+    property color defaultTrackColor: UISettings.highlight
     property Gradient defaultGradient:
         Gradient
         {
-            GradientStop { position: 0; color: "#ccc" }
-            GradientStop { position: 0.45; color: "#555" }
-            GradientStop { position: 0.50; color: "#000" }
-            GradientStop { position: 0.55; color: "#555" }
-            GradientStop { position: 1.0; color: "#888" }
+            GradientStop { position: 0; color: "#D3DAE3" }
+            GradientStop { position: 0.46; color: "#D3DAE3" }
+            GradientStop { position: 0.47; color: "#0C0E11" }
+            GradientStop { position: 0.53; color: "#0C0E11" }
+            GradientStop { position: 0.54; color: "#D3DAE3" }
+            GradientStop { position: 1.0; color: "#D3DAE3" }
         }
 
     property Gradient defaultGradientHover:
         Gradient
         {
-            GradientStop { position: 0; color: "#eee" }
-            GradientStop { position: 0.45; color: "#999" }
-            GradientStop { position: 0.50; color: "red" }
-            GradientStop { position: 0.55; color: "#999" }
-            GradientStop { position: 1.0; color: "#ccc" }
+            GradientStop { position: 0; color: "#FFFFFF" }
+            GradientStop { position: 0.46; color: "#FFFFFF" }
+            GradientStop { position: 0.47; color: "#3EA6FF" }
+            GradientStop { position: 0.53; color: "#3EA6FF" }
+            GradientStop { position: 0.54; color: "#FFFFFF" }
+            GradientStop { position: 1.0; color: "#FFFFFF" }
         }
 
     background:
@@ -66,7 +68,7 @@ Slider
             x: slider.topPadding + slider.availableWidth / 2 - width / 2
             //implicitWidth: 5
             implicitHeight: slider.height
-            width: 5
+            width: 4
             height: slider.availableHeight
             radius: 2
             color: trackColor
@@ -75,7 +77,7 @@ Slider
             {
                 width: parent.width
                 height: slider.visualPosition * parent.height
-                color: "#bdbebf"
+                color: UISettings.bgLight
                 radius: 2
             }
         }
@@ -89,8 +91,8 @@ Slider
             implicitWidth: Math.min(UISettings.iconSizeDefault * slider.scaleFactor, slider.width)
             implicitHeight: implicitWidth * 0.75
             gradient: pressed ? handleGradientHover : handleGradient
-            border.color: "#5c5c5c"
+            border.color: UISettings.lineColor
             border.width: 1
-            radius: 4
+            radius: UISettings.controlRadius
         }
 }

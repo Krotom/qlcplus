@@ -26,8 +26,8 @@ Rectangle
     width: implicitWidth
     height: UISettings.listItemHeight * 0.8
     radius: 5
-    color: highlighted ? "#0550AA" : "#1A1A3A"
-    border.color: highlighted ? "#0978FF" : "#333366"
+    color: highlighted ? UISettings.highlightPressed : UISettings.bgStrong
+    border.color: highlighted ? UISettings.highlight : UISettings.lineColor
 
     Text
     {
@@ -36,6 +36,6 @@ Rectangle
         text: previewButton.label
         font.family: UISettings.robotoFontName
         font.pixelSize: UISettings.textSizeDefault * 0.78
-        color: previewButton.highlighted ? "white" : "#AAAACC"
+        color: previewButton.highlighted ? UISettings.fgMain : UISettings.fgLight
     }
 }
