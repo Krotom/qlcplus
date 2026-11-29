@@ -284,6 +284,12 @@ jobs:
           brew install mad libsndfile libftdi
           brew link --overwrite python@3.14
 
+      # aqtinstall (used by the Qt action) failed under the pre-release Python that the runner image started to put first
+      - name: Python for the Qt installer
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
