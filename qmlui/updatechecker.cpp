@@ -17,6 +17,7 @@
 
 #include <QCryptographicHash>
 #include <QRegularExpression>
+#include <QSslSocket>
 #include <QDesktopServices>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -186,6 +187,19 @@ void UpdateChecker::checkNow()
         return;
 
     m_userRequested = true;
+
+    // https needs the TLS plugin of Qt (the tls folder next to the program); without it say so, instead of a
+    // message of the network layer
+    if (apiUrl().scheme() == QLatin1String("https") && QSslSocket::supportsSsl() == false)
+    {
+        const QString why = tr("This installation has no TLS support (the tls folder of Qt is missing next to the program).");
+        setMessage(why + QLatin1Char(' ') + tr("Open the release page to look for a new version."));
+        m_releaseUrl = QStringLiteral("https://github.com/") + repository() + QStringLiteral("/releases/latest");
+        emit updateChanged(); // the release page is there to be opened
+        emit checkFailed(why);
+        return;
+    }
+
     m_checking = true;
     emit checkingChanged();
     setMessage(tr("Looking for a new version..."));

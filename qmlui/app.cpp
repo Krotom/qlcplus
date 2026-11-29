@@ -369,16 +369,23 @@ void App::setLanguage(QString locale)
         locale = QLocale::system().name();
 
     m_translator = new QTranslator(QCoreApplication::instance());
-    if (m_translator->load("qlcplus_" + locale, translationPath) == true)
+    const bool appTranslated = m_translator->load("qlcplus_" + locale, translationPath);
+    if (appTranslated)
         QCoreApplication::installTranslator(m_translator);
 
+    // Qt's own texts (the standard dialog buttons, network errors...) follow the language of the application:
+    // with no QLC+ translation for the language (Turkish, for example) they used to come in that language
+    // next to an English interface, a mix of both. Without one, everything stays English.
     m_translator_base = new QTranslator(QCoreApplication::instance());
+    if (appTranslated)
+    {
 #if defined(Q_OS_MACOS) || defined(APPIMAGE)
-    if (m_translator_base->load("qtbase_" + locale, translationPath))
+        if (m_translator_base->load("qtbase_" + locale, translationPath))
 #else
-    if (m_translator_base->load("qt_" + locale, QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+        if (m_translator_base->load("qt_" + locale, QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
 #endif
-        QCoreApplication::installTranslator(m_translator_base);
+            QCoreApplication::installTranslator(m_translator_base);
+    }
 
     QSettings settings;
     settings.setValue(SETTINGS_LANGUAGE, locale);

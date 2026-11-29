@@ -115,6 +115,16 @@ CustomPopupDialog
                     onClicked: updateChecker.canInstall ? updateChecker.downloadAndInstall() : updateChecker.openReleasePage()
                 }
 
+                // when the check could not be done (no TLS, no network), or there is nothing new: the page of the releases
+                GenericButton
+                {
+                    visible: !updateChecker.updateAvailable && !updateChecker.checking && updateChecker.releaseUrl !== ""
+                    Layout.fillWidth: true
+                    implicitHeight: UISettings.iconSizeDefault
+                    label: qsTr("Open the release page")
+                    onClicked: updateChecker.openReleasePage()
+                }
+
                 GenericButton
                 {
                     visible: updateChecker.downloading
