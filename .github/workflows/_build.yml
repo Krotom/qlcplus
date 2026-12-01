@@ -286,7 +286,7 @@ jobs:
 
       # aqtinstall (used by the Qt action) failed under the pre-release Python that the runner image started to put first
       - name: Python for the Qt installer
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
