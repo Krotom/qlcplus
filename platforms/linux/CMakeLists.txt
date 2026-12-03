@@ -74,6 +74,9 @@ if(appimage)
             ${QT_LIBS_PATH}/libQt6SerialPort.so
             ${QT_LIBS_PATH}/libQt6XcbQpa.so
             ${QT_LIBS_PATH}/libQt6DBus.so
+            ${QT_LIBS_PATH}/libQt6WaylandClient.so
+            ${QT_LIBS_PATH}/libQt6WaylandEglClientHwIntegration.so
+            ${QT_LIBS_PATH}/libQt6WlShellIntegration.so
             ${QT_LIBS_PATH}/libQt6WebSockets.so)
     else()
         set(qtlibs_FILES
@@ -109,6 +112,11 @@ if(appimage)
             ${QT_LIBS_PATH}/libQt6QuickControls2Fusion.so
             ${QT_LIBS_PATH}/libQt6QuickControls2FusionStyleImpl.so
             ${QT_LIBS_PATH}/libQt6QuickTemplates2.so
+            # QtQuick.Effects (IconButton, ContextMenuEntry, TreeNodeDelegate) and Qt.labs.platform: when these are
+            # not in the AppImage, the QML plugin loads the copy of the host. On a distribution with another Qt
+            # version (Fedora) that fails with "Qt_6.xx_PRIVATE_API not found" and the window stays white
+            ${QT_LIBS_PATH}/libQt6QuickEffects.so
+            ${QT_LIBS_PATH}/libQt6LabsPlatform.so
             ${QT_LIBS_PATH}/libQt6QuickDialogs2.so
             ${QT_LIBS_PATH}/libQt6QuickDialogs2QuickImpl.so
             ${QT_LIBS_PATH}/libQt6QuickDialogs2Utils.so
@@ -170,6 +178,13 @@ if(appimage)
     )
 
     if (QT_VERSION_MAJOR GREATER 5)
+        # the platform plugin libqwayland.so needs these, otherwise it can not load and Qt falls back to XWayland
+        foreach (_wl wayland-decoration-client wayland-graphics-integration-client wayland-shell-integration)
+            file(GLOB _wl_FILES "${QT_PLUGINS_PATH}/${_wl}/*.so")
+            if (_wl_FILES)
+                install(FILES ${_wl_FILES} DESTINATION ${PLUGINS_DESTINATION}/${_wl})
+            endif()
+        endforeach()
         install(
             FILES ${QT_PLUGINS_PATH}/multimedia/libffmpegmediaplugin.so
             DESTINATION ${PLUGINS_DESTINATION}/multimedia

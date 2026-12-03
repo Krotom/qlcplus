@@ -122,6 +122,11 @@ jobs:
         run: |
           "./QLC+_Modern_${{ inputs.version }}_x86_64.AppImage" --platform offscreen --version
 
+      # a Qt library that is missing in the AppImage is taken from the system of the user, and fails there
+      # (white window on Fedora): the build machine has no other Qt, so only this check sees it
+      - name: Qt libraries are inside the AppImage
+        run: bash modern-ui/dev/appimage-libs.sh "$PWD/QLC+_Modern_${{ inputs.version }}_x86_64.AppImage"
+
       # the AppImage carries the Qt libraries, the install root alone does not start
       - name: QML smoke test (the application starts a project without QML errors)
         run: bash modern-ui/dev/qml-smoke.sh "$PWD/QLC+_Modern_${{ inputs.version }}_x86_64.AppImage" modern-ui/stage-config/stage.qxw
