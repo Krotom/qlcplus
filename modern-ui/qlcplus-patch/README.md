@@ -205,7 +205,7 @@ Measured on a laptop with an RTX 4050 and the Intel UHD 770 of the CPU: the 3D v
 It now runs on the RTX 4050 at 60 frames per second with that GPU about 35 % busy, and the picture is the same.
 
 * **GPU choice.** `main.cpp` exports `NvOptimusEnablement` and `AmdPowerXpressRequestHighPerformance` (Windows), which the NVIDIA and AMD drivers read to start the program on the discrete GPU. On a computer without a discrete GPU nothing reads them and the
-  integrated one is used. On Linux (Mesa) it sets `DRI_PRIME=1` unless `DRI_PRIME` or `QLCPLUS_DEFAULT_GPU` is already set (the Linux part is not tried). A GPU picked for the program in the Windows graphics settings still wins over the exports.
+  integrated one is used. On Linux (Mesa) it sets `DRI_PRIME=1` only when `QLCPLUS_PRIME_GPU` is set in the environment (opt-in: on by default it was suspected of leaving the window blank; the Linux part is not tried). A GPU picked for the program in the Windows graphics settings still wins over the exports.
 * **Dark fixtures cost nothing.** The shadow, shading, front depth and scattering passes of a head are switched off in the frame graph (`enabled`) while its light is off. Before, each head cleared a 1024x1024 RGBA32F texture and rebound framebuffers
   every frame, lit or not.
 * **Half the memory traffic.** The G-buffer, the light target, the bloom chain and the two post targets are RGBA16F instead of RGBA32F (the front depth keeps RGBA32F, it holds positions).

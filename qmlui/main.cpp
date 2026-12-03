@@ -72,12 +72,10 @@ void printVersion()
 int main(int argc, char *argv[])
 {
 #if defined(Q_OS_LINUX)
-    // Same on Linux with Mesa drivers: ask for the discrete GPU (DRI_PRIME=1). Mesa ignores it on a
-    // computer with a single GPU. Set DRI_PRIME yourself, or QLCPLUS_DEFAULT_GPU, to keep the default.
-    if (qEnvironmentVariableIsEmpty("DRI_PRIME") && !qEnvironmentVariableIsSet("QLCPLUS_DEFAULT_GPU"))
+    // On Linux, DRI_PRIME=1 (discrete GPU on Mesa hybrid laptops) is opt-in: forcing it by default can leave the
+    // window blank on some driver / compositor combinations. Set QLCPLUS_PRIME_GPU=1 to request it.
+    if (qEnvironmentVariableIsEmpty("DRI_PRIME") && qEnvironmentVariableIsSet("QLCPLUS_PRIME_GPU"))
         qputenv("DRI_PRIME", "1");
-#endif
-
     QApplication app(argc, argv);
 
     // Since Qt6, the default rendering backend is Rhi.
